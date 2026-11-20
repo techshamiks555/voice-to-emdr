@@ -119,9 +119,11 @@ def _matches(display: str, candidates: list[float]) -> bool:
 def _text_lines(path: Path) -> Iterator[tuple[int, str]]:
     if path.suffix == ".json":
         data = json.loads(path.read_text())
-        for key in ("claim", "summary", "headline"):
-            if isinstance(data.get(key), str):
-                yield 1, data[key]
+        items = data if isinstance(data, list) else [data]
+        for i, item in enumerate(items, 1):
+            for key in ("claim", "summary", "headline"):
+                if isinstance(item, dict) and isinstance(item.get(key), str):
+                    yield i, item[key]
         return
     in_fence = False
     for no, line in enumerate(path.read_text().splitlines(), 1):

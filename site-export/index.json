@@ -1,10 +1,10 @@
 [
   {
-    "claim": "No measured result yet. This module will measure the release-hash reproducibility check, seeded invalid change requests rejected out of planted, and recall@5 for each search strategy on a seeded question set.",
+    "claim": "LLM-routed retrieval reached recall@5 of 0.5641 [0.5256, 0.6026] on 624 deterministic questions over the device-problem ontology and 21 CFR 803 (OS-L020), run 2026-11-20 with nomic-embed-text and llama3.2:3b pinned by digest.",
     "id": "ontology-studio",
-    "last_updated": "2026-11-20",
+    "last_updated": "2026-11-21",
     "name": "Ontology Studio",
-    "status": "Design (not built)"
+    "status": "Runnable"
   },
   {
     "claim": "No measured result yet. This module will measure judge agreement (Gwet's AC2 and Krippendorff's alpha) against MT-Bench human judgments, and coding F1 for each serving configuration.",

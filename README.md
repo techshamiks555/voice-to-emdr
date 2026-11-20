@@ -2,7 +2,7 @@
 
 A regulatory intake and triage prototype for medical-device complaints, built from six self-contained modules and three core packages. The LLM proposes, deterministic code decides, a human signs.
 
-**Status: Design (not built)** (last updated 2026-11-20). No measured result yet.
+**Status of the product: Design (not built)** (last updated 2026-11-21). Module labels are in the table below; each is set by evidence.
 
 This is a demonstration. It is not a medical device, it is not a regulatory submission tool, and it is not fit for real adverse-event reporting. Nothing is sent to the FDA or any other regulator: the eMDR gateway is a local mock. All data is public-domain, openly licensed or synthetic, and synthetic data is labelled as synthetic.
 
@@ -16,7 +16,7 @@ Product folder: [`product/`](product/). Not built yet: it is composed after the 
 
 | Module | What it covers | Status |
 | --- | --- | --- |
-| [Ontology Studio](ontology-studio/) | Build, edit and search the device-problem ontology: SKOS, OWL, SHACL, SPARQL; RAG, GraphRAG, HyperGraphRAG | Design (not built) |
+| [Ontology Studio](ontology-studio/) | Build, edit and search the device-problem ontology: SKOS, OWL, SHACL, SPARQL; RAG, GraphRAG, HyperGraphRAG. LLM-routed retrieval recall@5 0.5641 [0.5256, 0.6026] on 624 questions (OS-L020); all 21 seeded invalid changes rejected (OS-L001) | Runnable |
 | [Fine-Tune and Eval](finetune-eval/) | Judge validation, preference-data audit, LoRA/QLoRA, DPO, GRPO, CAFT, serving Pareto | Design (not built) |
 | [Agent Harness](agent-harness/) | ReAct loop, prompt and context engineering, MCP, sandboxing, gateway, failure triage | Design (not built) |
 | [Enterprise Sandbox](enterprise-sandbox/) | Legacy enterprise in containers, Quality Workbench, verifiers, RL environment, governance aligned with ISO/IEC 42001 (self-assessed) | Design (not built) |

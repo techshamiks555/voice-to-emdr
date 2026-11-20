@@ -2,6 +2,12 @@
 
 Dated entries for all modules, newest first. Dates are UTC.
 
+## 2026-11-21
+
+- ontology-studio: Runnable. Deterministic build with PROV-O provenance and a reproducible release hash; SHACL, OWL 2 RL, immutable-ID and reference gates; recordkit-signed change requests; releases with diffs and rollback; six search strategies benchmarked on 624 questions; MCP server, HTTP API and review page; code-suggestion baseline; tag `ontology-studio/v0.1.0`.
+- Corrected before publication: ontology-studio raw results first recorded the laptop GPU in their hardware string, but CUDA initialisation fails on the build machine and every model call ran on CPU. Hardware strings now say CPU only, with a correction note in each raw file.
+- loopkit: cached model entries now keep no prompt or input text (an earlier patch had not applied); embeddings can be cached as float16.
+
 ## 2026-11-20
 
 - Core packages: `loopkit` (statistics with known-answer tests, agreement coefficients, betting e-process, ledger, claims-check, cached snapshot-pinned model client, OpenTelemetry GenAI traces), `mdrkit` (case model, grounding verifier, 21 CFR 803 rule engine, device-risk table, planner, data pipeline, synthetic generators), `recordkit` (Part 11-style records on PostgreSQL with database-enforced append-only rules and fail-closed export).

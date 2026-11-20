@@ -1,12 +1,23 @@
 {
-  "claim": "No measured result yet. This module will measure the release-hash reproducibility check, seeded invalid change requests rejected out of planted, and recall@5 for each search strategy on a seeded question set.",
+  "claim": "LLM-routed retrieval reached recall@5 of 0.5641 [0.5256, 0.6026] on 624 deterministic questions over the device-problem ontology and 21 CFR 803 (OS-L020), run 2026-11-20 with nomic-embed-text and llama3.2:3b pinned by digest.",
   "id": "ontology-studio",
-  "last_updated": "2026-11-20",
-  "ledger_ids": [],
+  "last_updated": "2026-11-21",
+  "ledger_ids": [
+    "OS-L001",
+    "OS-L002",
+    "OS-L003",
+    "OS-L004",
+    "OS-L005",
+    "OS-L010",
+    "OS-L020",
+    "OS-L051",
+    "OS-L085"
+  ],
   "links": {
+    "demo": "https://github.com/techshamiks555/voice-to-emdr/blob/main/ontology-studio/demo/demo.cast",
     "repository": "https://github.com/techshamiks555/ontology-studio",
     "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/ontology-studio"
   },
   "name": "Ontology Studio",
-  "status": "Design (not built)"
+  "status": "Runnable"
 }
