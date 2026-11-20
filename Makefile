@@ -40,10 +40,10 @@ test: ## lint, type-check and test everything, or one folder with P=<dir>
 	done; exit $$status
 
 ledgers: ## regenerate every ledger from cached model outputs, offline
-	$(call not_built,ledgers,phase 1 loopkit)
+	$(RUN) loopkit ledgers --root . --check
 
 claims-check: ## every published number maps to a ledger row
-	$(call not_built,claims-check,phase 1 loopkit)
+	$(RUN) loopkit claims-check --root . --extra .private/cv/projects.md
 
 aims-check: ## governance evidence complete and fresh; writes the SoA draft
 	$(call not_built,aims-check,phase 1 governance skeleton)
@@ -81,5 +81,7 @@ secret-scan: ## scan the tracked tree and the full git history for secrets
 
 verify: ## everything CI runs, plus the secret scan
 	$(MAKE) test
+	$(MAKE) ledgers
+	$(MAKE) claims-check
 	$(MAKE) secret-scan
 	$(MAKE) split-check
