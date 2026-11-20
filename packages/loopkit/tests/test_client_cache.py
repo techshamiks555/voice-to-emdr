@@ -116,6 +116,18 @@ def test_chat_caches_counts_and_traces(server, tmp_path: Path):
         offline.chat(msgs, seed=2)
 
 
+def test_cache_keeps_no_prompt_or_input_text_by_default(server, tmp_path: Path):
+    c = ModelClient(SNAP, tmp_path / "cache", base_url=server)
+    c.chat([{"role": "user", "content": "secret narrative text"}])
+    c.embed(["another private text"], dtype="float16")
+    raw = (tmp_path / "cache" / "live.jsonl").read_text()
+    assert "secret narrative" not in raw and "private text" not in raw
+    assert '"dtype": "float16"' in raw or '"dtype":"float16"' in raw
+    kept = ModelClient(SNAP, tmp_path / "kept", base_url=server, store_messages=True)
+    kept.chat([{"role": "user", "content": "synthetic prompt"}])
+    assert "synthetic prompt" in (tmp_path / "kept" / "live.jsonl").read_text()
+
+
 def test_snapshot_mismatch_blocks_live_calls(server, tmp_path: Path):
     FakeOllama.digest = "cd" * 32
     c = ModelClient(SNAP, tmp_path / "cache", base_url=server)

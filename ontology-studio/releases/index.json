@@ -1,0 +1,29 @@
+{
+  "current": "0.1.0",
+  "history": [
+    {
+      "event": "publish",
+      "version": "0.1.0"
+    }
+  ],
+  "releases": {
+    "0.1.0": {
+      "artifacts_sha256": {
+        "ontology.jsonld": "f6e26f7a69e55a34e511faa01f058b113805a2ad4fea8aa575fec2c1b7ba0262",
+        "ontology.nq": "0cdfc220c930665d734c794ba4b385fef980ec6857c43df46e47ff78fb6a6376",
+        "ontology.trig": "8c2eab9e96b7d34026a18b4c1f4979cb2923640987eecdab1196bc12635f43a0",
+        "ontology.ttl": "bce0d7dd81d668c811f38db73f5b80d3c76913ff4ca6e0997b9c0eca3558df14",
+        "pack-labels.json": "7691922e08bee736a22a966027ee50c9b179e1e28c783fa688b0cefc4080ae78"
+      },
+      "change_requests": [],
+      "ids_pack_sha256": "sha256:06d58750ad42c562e824e2dd76619d0113815034759585e81a382074a512c2aa",
+      "inputs": {
+        "code_digest": "51783655ed9a5592",
+        "run_id": "8199c617b0c032ea",
+        "terminology_sha256": "59359a90a6cbec9e293409fc1aff689a05e1516340b79b4d9200f915978bd111"
+      },
+      "parent": null,
+      "release_hash": "sha256:ac7236a9ed1345ab66d21fbb96349865c12daa256bd497e0adb2a616b284fada"
+    }
+  }
+}

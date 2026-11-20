@@ -187,7 +187,7 @@ class ModelClient:
         num_ctx: int | None = None,
         purpose: str = "",
     ) -> ChatResult:
-        request = {
+        request: dict[str, Any] = {
             "op": "chat",
             "snapshot": self.snapshot_id,
             "messages": messages,
@@ -214,10 +214,20 @@ class ModelClient:
             response = self._openai_chat(request)
         response["seconds"] = round(time.monotonic() - t0, 4)
         response["snapshot_id"] = self.snapshot_id
+        stored = (
+            request
+            if self.store_messages
+            else {
+                **request,
+                "messages": [
+                    {"role": m["role"], "chars": len(m["content"])} for m in request["messages"]
+                ],
+            }
+        )
         self.cache.put(
             {
                 "key": key,
-                "request": request,
+                "request": stored,
                 "response": response,
                 "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             }
@@ -274,8 +284,12 @@ class ModelClient:
             "finish_reason": str(choice.get("finish_reason", "stop")),
         }
 
-    def embed(self, texts: list[str], *, purpose: str = "") -> np.ndarray:
-        """Embeddings, cached per text, returned as a float32 matrix."""
+    def embed(self, texts: list[str], *, purpose: str = "", dtype: str = "float32") -> np.ndarray:
+        """Embeddings, cached per text, returned as a float32 matrix.
+
+        ``dtype="float16"`` halves the size of cached vectors; the returned matrix is
+        float32 either way.
+        """
         out: list[np.ndarray | None] = []
         missing: list[tuple[int, str, str]] = []
         for i, text in enumerate(texts):
@@ -285,7 +299,9 @@ class ModelClient:
                 out.append(None)
                 missing.append((i, text, key))
             else:
-                out.append(np.frombuffer(base64.b64decode(hit["response"]["vector"]), np.float32))
+                stored = np.dtype(hit["response"].get("dtype", "float32"))
+                raw = np.frombuffer(base64.b64decode(hit["response"]["vector"]), stored)
+                out.append(raw.astype(np.float32))
         if missing:
             if self.offline:
                 raise CacheMiss(f"offline and {len(missing)} embedding(s) not cached ({purpose})")
@@ -301,17 +317,24 @@ class ModelClient:
                 secs = (time.monotonic() - t0) / len(batch)
                 for (i, text, key), vec in zip(batch, data["embeddings"], strict=True):
                     arr = np.asarray(vec, dtype=np.float32)
+                    packed = arr.astype(np.dtype(dtype))
+                    stored_input = text if self.store_messages else {"chars": len(text)}
                     self.cache.put(
                         {
                             "key": key,
-                            "request": {"op": "embed", "input": text, "snapshot": self.snapshot_id},
+                            "request": {
+                                "op": "embed",
+                                "input": stored_input,
+                                "snapshot": self.snapshot_id,
+                            },
                             "response": {
-                                "vector": base64.b64encode(arr.tobytes()).decode(),
+                                "vector": base64.b64encode(packed.tobytes()).decode(),
+                                "dtype": dtype,
                                 "seconds": round(secs, 5),
                             },
                         }
                     )
-                    out[i] = arr
+                    out[i] = packed.astype(np.float32)
         return np.vstack([v for v in out if v is not None])
 
     def _log(self, result: ChatResult, purpose: str) -> None:

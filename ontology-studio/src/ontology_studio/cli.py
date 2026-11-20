@@ -1,0 +1,347 @@
+"""`onto`: build, check, edit, review, search and serve the ontology."""
+
+from __future__ import annotations
+
+import argparse
+import getpass
+import json
+import os
+import sys
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+from loopkit.client import ModelClient
+from loopkit.ledger import utc_now
+from ontology_studio import bench, corpus
+from ontology_studio.changes import load_request
+from ontology_studio.release import diff, release_notes
+from ontology_studio.search import STRATEGIES, build_index, index_docs_path, search
+from ontology_studio.studio import Studio
+
+# Pinned local models (Ollama manifest digests checked 2026-11-20). The embedding model
+# and the strategy chooser are both local; the chooser only picks a strategy.
+EMBED_SNAPSHOT = (
+    "ollama/nomic-embed-text:latest@sha256:"
+    "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f#F16"
+)
+CHOOSER_SNAPSHOT = (
+    "ollama/llama3.2:3b@sha256:"
+    "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72#Q4_K_M"
+)
+
+
+def _studio(args: argparse.Namespace) -> Studio:
+    return Studio.locate(args.root)
+
+
+def _clients(st: Studio) -> tuple[ModelClient, ModelClient]:
+    cache = st.root / "cache"
+    embed = ModelClient(EMBED_SNAPSHOT, cache / "embeddings")
+    chooser = ModelClient(CHOOSER_SNAPSHOT, cache / "chooser", store_messages=False)
+    return embed, chooser
+
+
+def cmd_fetch(args: argparse.Namespace) -> int:
+    print(_studio(args).fetch())
+    return 0
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    t0 = time.perf_counter()
+    version = st.init()
+    entry = st.releases.index()["releases"][version]
+    print(f"current release {version}: {entry['release_hash']} ({time.perf_counter() - t0:.1f} s)")
+    return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    ok, rebuilt, expected = st.check(args.version)
+    print(f"{'reproduced' if ok else 'MISMATCH'}: rebuilt {rebuilt}, index {expected}")
+    return 0 if ok else 1
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    v = st.validate(load_request(Path(args.request).read_text()))
+    print(json.dumps(v.summary(), indent=2, default=list))
+    return 0 if v.passed else 1
+
+
+def _records() -> Any:
+    from recordkit.db import connect, use_app_role
+    from recordkit.records import Records
+
+    if not os.environ.get("RECORDKIT_DSN"):
+        raise SystemExit("set RECORDKIT_DSN to a migrated records database to review changes")
+    conn = connect(autocommit=False)
+    use_app_role(conn)
+    return conn, Records(conn)
+
+
+def cmd_propose(args: argparse.Namespace) -> int:
+    from ontology_studio import review
+
+    st = _studio(args)
+    v = st.validate(load_request(Path(args.request).read_text()))
+    conn, records = _records()
+    with conn:
+        rid = review.submit(records, v)
+    print(
+        f"submitted {v.cr.cr_id} as record {rid} (gates passed: {v.passed}; "
+        f"approvals required: {2 if v.breaking else 1})"
+    )
+    return 0
+
+
+def _reviewers(st: Studio) -> Any:
+    from ontology_studio.review import Reviewers
+
+    return Reviewers(st.root / ".runtime" / "reviewers.json")
+
+
+def cmd_reviewer_add(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    phrase = getpass.getpass("New passphrase: ")
+    _reviewers(st).add(args.actor_id, args.display_name, phrase)
+    print(f"reviewer {args.actor_id} added (hash stored in .runtime, not committed)")
+    return 0
+
+
+def cmd_approve(args: argparse.Namespace) -> int:
+    from ontology_studio import review
+
+    st = _studio(args)
+    phrase = getpass.getpass(f"Passphrase for {args.actor_id} (re-authentication): ")
+    conn, records = _records()
+    with conn:
+        review.approve(records, _reviewers(st), uuid.UUID(args.record_id), args.actor_id, phrase)
+    print("signed (approval)")
+    return 0
+
+
+def cmd_apply(args: argparse.Namespace) -> int:
+    from ontology_studio import review
+
+    st = _studio(args)
+    conn, records = _records()
+    with conn:
+        version = review.apply(st, records, uuid.UUID(args.record_id), args.actor_id)
+    print(f"published release {version}")
+    return 0
+
+
+def cmd_diff(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    d = diff(st.store_for(args.old), st.store_for(args.new))
+    print(release_notes(args.new, args.old, d, []))
+    return 0
+
+
+def cmd_rollback(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    st.releases.rollback(args.version)
+    print(f"current release is now {args.version} (recorded in releases/index.json history)")
+    return 0
+
+
+def cmd_lookup(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    version = st.current or st.init()
+    store = st.store_for(version)
+    from ontology_studio.search import concept_rows
+
+    rows = concept_rows(store)
+    term = args.term.strip()
+    hits = [(c, r) for c, r in rows.items() if c == term.upper()] or [
+        (c, r)
+        for c, r in rows.items()
+        if any(
+            term.lower() in lab.lower() for lab in r.get("prefLabel", []) + r.get("altLabel", [])
+        )
+    ]
+    for code, r in sorted(hits)[: args.limit]:
+        print(
+            json.dumps(
+                {
+                    "code": code,
+                    "ontology_version": version,
+                    "pref_label": r.get("prefLabel"),
+                    "alt_labels": r.get("altLabel", []),
+                    "broader": r.get("broader", []),
+                }
+            )
+        )
+    return 0 if hits else 1
+
+
+def cmd_sparql(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    store = st.store_for(st.current or st.init())
+    res = store.query(args.query, use_default_graph_as_union=True)
+    for sol in res:  # type: ignore[union-attr]
+        print(
+            json.dumps(
+                {
+                    str(v.value): (sol[v].value if sol[v] is not None else None)
+                    for v in res.variables
+                }
+            )
+        )  # type: ignore[union-attr]
+    return 0
+
+
+def _index(st: Studio, embed: ModelClient | None) -> Any:
+    version = st.current or st.init()
+    paragraphs = corpus.load(st.root / "corpus" / "ecfr-part803.jsonl")
+    fn = (lambda texts: embed.embed(texts, purpose="index", dtype="float16")) if embed else None
+    index = build_index(st.store_for(version), paragraphs, version, fn)
+    index.save_docs(index_docs_path(st.root, version))
+    return index
+
+
+def cmd_search(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    embed, chooser = _clients(st)
+    index = _index(st, embed)
+    qvec = (
+        None
+        if args.strategy == "keyword"
+        else embed.embed(["search_query: " + args.query], dtype="float16")[0]
+    )
+    res = search(
+        index,
+        args.query,
+        args.strategy,
+        k=args.k,
+        qvec=qvec,
+        chat=lambda m: chooser.chat(m, max_tokens=8, purpose="choose strategy").text,
+    )
+    print(
+        json.dumps(
+            {
+                "ontology_version": res.ontology_version,
+                "strategy": res.strategy,
+                "chosen": res.chosen,
+                "hits": [h.__dict__ for h in res.hits],
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def cmd_bench(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    embed, chooser = _clients(st)
+    index = _index(st, embed)
+    version = index.version
+    questions = bench.make_questions(
+        st.store_for(version),
+        corpus.load(st.root / "corpus" / "ecfr-part803.jsonl"),
+        n_per_type=args.n,
+    )
+    config = {
+        "n_per_type": args.n,
+        "k": 10,
+        "runs": args.runs,
+        "strategies": list(STRATEGIES),
+        "ontology_version": version,
+        "release_hash": st.releases.index()["releases"][version]["release_hash"],
+    }
+    meta = bench.bench_meta(
+        f"{EMBED_SNAPSHOT} + {CHOOSER_SNAPSHOT}", config, st.root, args.run_date or utc_now()
+    )
+    raw = st.root / "ledger" / "raw" / f"search-{version}.jsonl"
+    t0 = time.perf_counter()
+    bench.run_benchmark(
+        index,
+        questions,
+        lambda text: embed.embed([text], purpose="query", dtype="float16")[0],
+        lambda m: chooser.chat(m, max_tokens=8, purpose="choose strategy").text,
+        raw,
+        meta,
+        runs=args.runs,
+    )
+    print(
+        f"{len(questions)} questions x {len(STRATEGIES)} strategies x {args.runs} runs -> "
+        f"{raw} ({time.perf_counter() - t0:.1f} s)"
+    )
+    return 0
+
+
+def cmd_ledger(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    total = 0
+    for raw in sorted((st.root / "ledger" / "raw").glob("search-*.jsonl")):
+        total += len(bench.write_ledger(raw, st.root))
+    print(f"{total} search ledger rows written")
+    return 0
+
+
+def cmd_corpus(args: argparse.Namespace) -> int:
+    st = _studio(args)
+    n = corpus.fetch(st.root / "corpus" / "ecfr-part803.jsonl")
+    print(f"{n} paragraphs")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="onto")
+    ap.add_argument("--root", help="ontology-studio folder (default: current directory)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def add(name: str, fn: Any, help_: str) -> argparse.ArgumentParser:
+        p = sub.add_parser(name, help=help_)
+        p.set_defaults(fn=fn)
+        return p
+
+    add("fetch", cmd_fetch, "download the pinned terminology file and check its checksum")
+    add("build", cmd_build, "build the first release from pinned sources (once) and report it")
+    p = add(
+        "check", cmd_check, "rebuild a release from sources and its change chain; compare hashes"
+    )
+    p.add_argument("--version")
+    p = add("validate", cmd_validate, "run gates, impact analysis and diff on a change request")
+    p.add_argument("request")
+    p = add("propose", cmd_propose, "submit a change request for human review (recordkit)")
+    p.add_argument("request")
+    p = add("reviewer-add", cmd_reviewer_add, "create a local reviewer passphrase")
+    p.add_argument("actor_id")
+    p.add_argument("display_name")
+    p = add("approve", cmd_approve, "sign a change request after re-authenticating")
+    p.add_argument("record_id")
+    p.add_argument("actor_id")
+    p = add("apply", cmd_apply, "publish an approved change request as a new release")
+    p.add_argument("record_id")
+    p.add_argument("actor_id")
+    p = add("diff", cmd_diff, "concept-level diff between two releases")
+    p.add_argument("old")
+    p.add_argument("new")
+    p = add("rollback", cmd_rollback, "make an earlier release current again")
+    p.add_argument("version")
+    p = add("lookup", cmd_lookup, "look up a code or a label")
+    p.add_argument("term")
+    p.add_argument("--limit", type=int, default=10)
+    p = add("sparql", cmd_sparql, "run a SPARQL query over the current release")
+    p.add_argument("query")
+    p = add("search", cmd_search, "search concepts and regulation paragraphs")
+    p.add_argument("query")
+    p.add_argument("--strategy", choices=STRATEGIES, default="hybrid")
+    p.add_argument("-k", type=int, default=10)
+    p = add("bench", cmd_bench, "run the search benchmark (cached model calls)")
+    p.add_argument("--n", type=int, default=200)
+    p.add_argument("--runs", type=int, default=3)
+    p.add_argument("--run-date")
+    add("ledger", cmd_ledger, "recompute ledger rows from raw benchmark results (offline)")
+    add("corpus", cmd_corpus, "refresh the Part 803 paragraph corpus from eCFR")
+    args = ap.parse_args(argv)
+    code: int = args.fn(args)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

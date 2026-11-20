@@ -67,7 +67,7 @@ class LedgerRow(BaseModel):
     def _pinned(cls, v: str) -> str:
         if v.startswith("n/a"):
             return v
-        if not all(_PINNED.search(part) for part in v.split(" vs ")):
+        if not all(_PINNED.search(part) for part in re.split(r"\s(?:vs|\+)\s", v)):
             raise ValueError(f"model snapshot {v!r} is not pinned to a digest or revision")
         return v
 
