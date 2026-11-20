@@ -27,7 +27,7 @@ setup: ## install the workspace and pre-commit hooks
 	$(RUN) pre-commit install
 
 data: ## download, pin, strip and scrub the datasets into data/
-	$(call not_built,data,phase 1 mdrkit)
+	$(RUN) mdrkit data --data-dir data
 
 test: ## lint, type-check and test everything, or one folder with P=<dir>
 	$(RUN) ruff check $(TEST_DIRS) scripts

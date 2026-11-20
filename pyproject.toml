@@ -44,7 +44,8 @@ extend-exclude = ["**/cache/**", "**/data/**"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
-ignore = ["RUF001", "RUF002", "RUF003"]
+# UP046: Pydantic generic models keep typing.Generic.
+ignore = ["RUF001", "RUF002", "RUF003", "UP046"]
 
 [tool.ruff.lint.isort]
 known-first-party = [
