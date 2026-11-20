@@ -1,0 +1,46 @@
+# Datasets that `make data` downloads, pins and processes. Nothing downloaded is committed:
+# data/ is git-ignored. Pins (size, SHA-256, download date) live in packages/mdrkit/datacards/.
+sources:
+  - name: foiclass
+    title: FDA product code classification file (foiclass)
+    url: https://www.accessdata.fda.gov/premarket/ftparea/foiclass.zip
+    filename: foiclass.zip
+    licence: Public domain (US government work; FDA Website Policies). The download page itself states no terms; whether the policy covers the accessdata host is not verified.
+    licence_url: https://www.fda.gov/about-fda/about-website/website-policies
+    page_url: https://www.fda.gov/medical-devices/classify-your-medical-device/download-product-code-classification-files
+    process: foiclass
+  - name: cdrh-ncit-subsets
+    title: NCI EVS FDA CDRH terminology subsets, version 26.08e archived 2026-08-31 (FDA codes, NCIt C-codes, IMDRF codes)
+    url: https://evs.nci.nih.gov/ftp1/FDA/CDRH/Archive/CDRH_2026/FDA-CDRH_NCIt_Terminology_Subsets_2026-08-31.txt
+    filename: FDA-CDRH_NCIt_Terminology_Subsets.txt
+    licence: NCI Thesaurus content is CC BY 4.0; the CDRH subset file carries no licence of its own (not verified). Used locally at build time; labels are not committed.
+    licence_url: https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/ThesaurusTermsofUse.htm
+    page_url: https://evs.nci.nih.gov/ftp1/FDA/CDRH/About.html
+    process: none
+  - name: device-event-2023q2-p7
+    title: openFDA device adverse event export, 2023 Q2 part 7 of 7
+    url: https://download.open.fda.gov/device/event/2023q2/device-event-0007-of-0007.json.zip
+    filename: device-event-2023q2-0007-of-0007.json.zip
+    licence: CC0 1.0 public domain dedication (openFDA terms), except GMDN content, which is stripped.
+    licence_url: https://open.fda.gov/license/
+    page_url: https://open.fda.gov/apis/device/event/
+    process: device_event
+    split: train
+  - name: device-event-2023q4-p7
+    title: openFDA device adverse event export, 2023 Q4 part 7 of 7
+    url: https://download.open.fda.gov/device/event/2023q4/device-event-0007-of-0007.json.zip
+    filename: device-event-2023q4-0007-of-0007.json.zip
+    licence: CC0 1.0 public domain dedication (openFDA terms), except GMDN content, which is stripped.
+    licence_url: https://open.fda.gov/license/
+    page_url: https://open.fda.gov/apis/device/event/
+    process: device_event
+    split: train
+  - name: device-event-2025q1-p8
+    title: openFDA device adverse event export, 2025 Q1 part 8 of 8
+    url: https://download.open.fda.gov/device/event/2025q1/device-event-0008-of-0008.json.zip
+    filename: device-event-2025q1-0008-of-0008.json.zip
+    licence: CC0 1.0 public domain dedication (openFDA terms), except GMDN content, which is stripped.
+    licence_url: https://open.fda.gov/license/
+    page_url: https://open.fda.gov/apis/device/event/
+    process: device_event
+    split: test

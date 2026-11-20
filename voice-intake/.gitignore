@@ -1,0 +1,11 @@
+# Ignore rules for this module, also when it is split into its own repository.
+/data/
+.runtime/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env
+**/cache/**/live.jsonl

@@ -2,7 +2,8 @@
 .claude/
 AGENTS.md
 .env
-data/
+/data/
+/*/data/
 .venv/
 __pycache__/
 *.pyc

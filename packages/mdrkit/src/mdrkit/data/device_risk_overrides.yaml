@@ -1,0 +1,25 @@
+# Curated malfunction-risk labels for product codes used in this project. Each label says
+# whether a malfunction of this device type would be likely to cause or contribute to a
+# death or serious injury if it recurred (21 CFR 803.50(a)(2)). Labels were written by
+# the build agent from the FDA 2016 MDR guidance criteria (section 2.14) and await owner
+# review. The rule engine reads them; it never judges likelihood itself.
+status: curated by the build agent, awaiting owner review
+entries:
+  LZG:
+    malfunction_risk: likely
+    rationale: Failure of the essential function (insulin delivery) compromises therapy; under- or over-delivery can lead to serious injury (guidance 2.14, essential-function criterion).
+  QFG:
+    malfunction_risk: likely
+    rationale: Same essential function as LZG insulin pumps (guidance 2.14, essential-function criterion).
+  FRN:
+    malfunction_risk: likely
+    rationale: Infusion pumps deliver drugs and fluids; delivery failure compromises therapy (guidance 2.14, essential-function criterion).
+  QBJ:
+    malfunction_risk: likely
+    rationale: Inaccurate glucose readings drive insulin dosing decisions; a recurring error could contribute to serious injury (guidance 2.14, monitoring-effectiveness criterion).
+  DXY:
+    malfunction_risk: likely
+    rationale: Pacing failure in a pacemaker-dependent patient can cause or contribute to death (guidance 2.14); the implant flag alone would not make it reportable.
+  FLL:
+    malfunction_risk: not_likely
+    rationale: A thermometer reading error in isolation is not expected to cause or contribute to death or serious injury; treated as not likely for this demonstration.
