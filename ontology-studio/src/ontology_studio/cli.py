@@ -300,6 +300,47 @@ def cmd_suggest(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_suggest_batch(args: argparse.Namespace) -> int:
+    """Export ranked candidate codes for sampled reports: a pinned artifact for finetune-eval."""
+    from ontology_studio import suggest
+
+    st = _studio(args)
+    embed, _ = _clients(st)
+    index = _index(st, embed)
+    release = st.releases.index()["releases"][index.version]["release_hash"]
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    n = 0
+    with out.open("w") as fh:
+        for data in args.data:
+            reports = suggest.silver_reports(
+                Path(data), st.store_for(index.version), args.n, seed=args.seed
+            )
+            for rep in reports:
+                qvec = embed.embed(
+                    ["search_query: " + rep["narrative"]], purpose="narrative", dtype="float16"
+                )[0]
+                codes = suggest.suggest(index, rep["narrative"], "hybrid", qvec=qvec, k=args.k)
+                fh.write(
+                    json.dumps(
+                        {
+                            "report_number": rep["report_number"],
+                            "source": Path(data).name,
+                            "gold": rep["gold"],
+                            "candidates": codes,
+                            "strategy": "hybrid",
+                            "ontology_version": index.version,
+                            "release_hash": release,
+                        },
+                        sort_keys=True,
+                    )
+                    + "\n"
+                )
+                n += 1
+    print(f"{n} reports -> {out}")
+    return 0
+
+
 def cmd_suggest_eval(args: argparse.Namespace) -> int:
     from ontology_studio import suggest
 
@@ -557,6 +598,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("narrative")
     p.add_argument("--strategy", choices=["keyword", "vector", "hybrid"], default="hybrid")
     p.add_argument("-k", type=int, default=5)
+    p = add("suggest-batch", cmd_suggest_batch, "export candidate codes for sampled reports")
+    p.add_argument("--data", nargs="+", required=True)
+    p.add_argument("--n", type=int, default=300)
+    p.add_argument("--seed", type=int, default=20261120)
+    p.add_argument("--k", type=int, default=20)
+    p.add_argument("--out", required=True)
     p = add("suggest-eval", cmd_suggest_eval, "evaluate code suggestion on openFDA silver labels")
     p.add_argument("--data", default="../data/processed/device-event-2025q1-p8.jsonl.gz")
     p.add_argument("--n", type=int, default=300)
