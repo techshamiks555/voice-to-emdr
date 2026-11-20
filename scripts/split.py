@@ -32,9 +32,9 @@ MODULES = [
 CORE = {"v2e-loopkit": "loopkit", "v2e-mdrkit": "mdrkit", "v2e-recordkit": "recordkit"}
 
 
-def git(*args: str, cwd: Path = ROOT) -> str:
+def git(*args: str, cwd: Path = ROOT, check: bool = True) -> str:
     return subprocess.run(
-        ["git", *args], cwd=cwd, capture_output=True, text=True, check=True
+        ["git", *args], cwd=cwd, capture_output=True, text=True, check=check
     ).stdout.strip()
 
 
@@ -88,7 +88,20 @@ def split(folder: str, branch: str) -> str:
         try:
             rewrite_tree(wt, "github")
             git("add", "-A", cwd=wt)
+            # A fresh clone may have no committer identity; the split commit is generated
+            # by this script, so fall back to a neutral one rather than fail.
+            ident = (
+                []
+                if git("config", "user.name", check=False)
+                else [
+                    "-c",
+                    "user.name=voice-to-emdr split script",
+                    "-c",
+                    "user.email=split@localhost",
+                ]
+            )
             git(
+                *ident,
                 "commit",
                 "-q",
                 "-m",
