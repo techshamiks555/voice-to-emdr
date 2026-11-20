@@ -1,4 +1,48 @@
-# Eval manifest read by release-gate. Suites are added as they are built.
+# Eval manifest read by release-gate. Every suite replays from committed raw results or
+# cached model outputs; none needs a model server or a key.
 module: ontology-studio
 ledger_prefix: OS
-suites: []
+ledger_commands:
+  - uv run --frozen onto ledger
+suites:
+  - name: change-gates
+    description: Seeded invalid change requests on the real release must all be rejected; seeded valid ones must pass.
+    metrics: [seeded_invalid_rejected_share, valid_false_reject_share]
+    ledger_ids: [OS-L001, OS-L002]
+    item_scores: ledger/raw/gates-0.1.0.jsonl
+    gate:
+      - kind: zero_misses
+        metric: seeded_invalid_rejected_share
+        note: any seeded invalid change that passes the gates blocks the release
+  - name: impact-analysis
+    description: Contracts that fail on seeded changes must have been predicted by the impact analysis.
+    metrics: [impact_recall, impact_precision]
+    ledger_ids: [OS-L003, OS-L004]
+    item_scores: ledger/raw/impact-0.1.0.jsonl
+    gate:
+      - kind: zero_misses
+        metric: impact_recall
+        note: an unpredicted contract failure blocks the release
+  - name: reproducibility
+    description: Rebuilding the release from pinned sources and its change chain reproduces the release hash.
+    metrics: [release_hash_reproduced]
+    ledger_ids: [OS-L005]
+    replay_command: uv run --frozen onto check
+    gate:
+      - kind: zero_misses
+        metric: release_hash_reproduced
+  - name: search
+    description: Recall@5 and MRR per strategy on deterministic questions; retrieval latency per strategy.
+    metrics: [recall_at_5, mrr_at_10, latency_p50_ms, latency_p95_ms]
+    replay_command: LOOPKIT_OFFLINE=1 uv run --frozen onto bench --runs 1 --out .runtime/search-replay.jsonl
+    item_scores: ledger/raw/search-0.1.0.jsonl
+    gate:
+      - kind: paired_bootstrap
+        metric: recall_at_5
+        direction: higher_is_better
+        alpha: 0.05
+        note: a candidate whose paired recall@5 interval lies below the baseline blocks the release
+      - kind: slo_max
+        metric: latency_p95_ms
+        threshold: 500
+        note: hybrid retrieval p95 with the query vector cached

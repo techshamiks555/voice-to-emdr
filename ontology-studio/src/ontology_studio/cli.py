@@ -323,6 +323,63 @@ def cmd_suggest_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_demo_review(args: argparse.Namespace) -> int:
+    """Scripted review in a throwaway database and a scratch copy of the module.
+
+    The reviewer is a fixture account labelled as scripted; nothing here touches the
+    committed releases.
+    """
+    import shutil
+    import tempfile
+
+    import psycopg
+
+    from ontology_studio import review
+    from ontology_studio.changes import ChangeRequest
+    from recordkit.db import connect, migrate, use_app_role
+    from recordkit.records import Records
+    from recordkit.testing import throwaway_postgres
+
+    st = _studio(args)
+    with tempfile.TemporaryDirectory() as tmp, throwaway_postgres() as dsn:
+        scratch = Path(tmp) / "ontology-studio"
+        shutil.copytree(
+            st.root, scratch, ignore=shutil.ignore_patterns(".runtime", "cache", "ledger")
+        )
+        demo = Studio(scratch)
+        with connect(dsn) as conn:
+            migrate(conn)
+        conn = connect(dsn, autocommit=True)
+        use_app_role(conn)
+        records = Records(conn)
+        reviewers = review.Reviewers(Path(tmp) / "reviewers.json")
+        phrase = "scripted fixture passphrase"
+        reviewers.add(
+            "human:reviewer-scripted", "Scripted Reviewer (fixture)", phrase, scripted=True
+        )
+        cr = ChangeRequest.model_validate_json(Path(args.request).read_text())
+        v = demo.validate(cr)
+        rid = review.submit(records, v)
+        print(
+            f"submitted {cr.cr_id} by {cr.author_type} {cr.author_id}: gates passed={v.passed}, "
+            f"next version {v.next_version}"
+        )
+        try:
+            review.apply(demo, records, rid, "human:reviewer-scripted")
+        except psycopg.Error as exc:
+            print(f"apply before signature refused by the database: {str(exc).splitlines()[0]}")
+        else:
+            raise RuntimeError("apply succeeded without a human signature")
+        review.approve(records, reviewers, rid, "human:reviewer-scripted", phrase)
+        print("scripted fixture reviewer re-authenticated and signed (approval)")
+        version = review.apply(demo, records, rid, "human:reviewer-scripted")
+        print(f"published release {version} in the scratch copy")
+        for e in records.audit_trail(rid):
+            print(f"  audit #{e['seq']} {e['actor_type']:6} {e['action']:8} {e['actor_id']}")
+        conn.close()
+    return 0
+
+
 def cmd_eval(args: argparse.Namespace) -> int:
     from ontology_studio import evals
 
@@ -430,6 +487,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--run-date")
     p.add_argument("--out", help="write raw results here and compare with the committed run")
+    p = add("demo-review", cmd_demo_review, "scripted signed review in a throwaway database")
+    p.add_argument("request")
     p = add("suggest", cmd_suggest, "suggest IMDRF device-problem codes for a narrative")
     p.add_argument("narrative")
     p.add_argument("--strategy", choices=["keyword", "vector", "hybrid"], default="hybrid")

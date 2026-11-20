@@ -262,6 +262,7 @@ def ledger_rows(raw: Path, module_root: Path, start_id: int = 10) -> list[Ledger
         ("graph", "hybrid"),
         ("hypergraph", "hybrid"),
         ("agentic", "hybrid"),
+        ("agentic", "keyword"),
     ):
         res = paired_bootstrap(recall[a], recall[b], seed=SEED)
         add(
@@ -277,14 +278,16 @@ def ledger_rows(raw: Path, module_root: Path, start_id: int = 10) -> list[Ledger
     for strategy in STRATEGIES:
         runs: dict[int, list[float]] = defaultdict(list)
         for r in rows:
-            if r["strategy"] == strategy:
+            # The agentic strategy's first run includes a live LLM call per question; later
+            # runs replay that call from the cache, so only the first run is a fair timing.
+            if r["strategy"] == strategy and (strategy != "agentic" or r["run"] == 0):
                 runs[r["run"]].append(r["seconds"] * 1000)
         lat = latency_percentiles(list(runs.values()), seed=SEED)
         for q in (50.0, 95.0):
             ci = lat[q]
             add(
                 f"retrieval latency p{int(q)}, strategy {strategy} (query vector cached, "
-                "concurrency 1)",
+                f"concurrency 1{', includes a live LLM call' if strategy == 'agentic' else ''})",
                 ci.estimate,
                 ci.low,
                 ci.high,

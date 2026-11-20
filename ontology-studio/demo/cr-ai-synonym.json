@@ -1,0 +1,11 @@
+{
+  "cr_id": "cr-demo-synonym",
+  "base_release": "0.1.0",
+  "author_id": "ai:enrichment-demo",
+  "author_type": "ai",
+  "model_snapshot_id": "ollama/llama3.2:3b@sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72#Q4_K_M",
+  "prompt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "rationale": "Demonstration proposal: add a synonym for a device-problem code.",
+  "evidence": [{"source": "demonstration", "quote": "pump stopped giving insulin"}],
+  "operations": [{"op": "set_label", "code": "A140801", "label": "Stopped delivering", "kind": "alt"}]
+}

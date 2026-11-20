@@ -69,10 +69,12 @@ entries:
     kind: clause
     label: Planning changes to the management system
     applicable: true
-    reason: Model, prompt, index and ontology changes go through the release gate.
-    status: planned
+    reason: Model, prompt, index and ontology changes go through gates and human sign-off.
+    status: partial
     evidence:
       - file: release-gate/docs/design.md
+      - test: ontology-studio/tests/test_review.py
+      - ledger: OS-L001
   - id: "7"
     kind: clause
     label: Support, competence, communication and documented information
@@ -152,6 +154,7 @@ entries:
     status: implemented
     evidence:
       - file: packages/mdrkit/datacards/pins.json
+      - file: enterprise-sandbox/governance/cards/models.md
       - test: packages/loopkit/tests/test_client_cache.py
   - id: A.5
     kind: annex_a
@@ -170,6 +173,8 @@ entries:
     evidence:
       - ci_job: test
       - file: release-gate/docs/design.md
+      - file: ontology-studio/releases/index.json
+      - test: ontology-studio/tests/test_build_edit.py
   - id: A.7
     kind: annex_a
     label: Data for AI systems (provenance, quality, preparation)
@@ -180,6 +185,7 @@ entries:
       - file: packages/mdrkit/datacards/device-event-2025q1-p8.md
         covers: [packages/mdrkit/src/mdrkit/datasets.py, packages/mdrkit/src/mdrkit/pii.py]
       - test: packages/mdrkit/tests/test_data_synthetic.py
+      - file: enterprise-sandbox/governance/cards/data.md
   - id: A.8
     kind: annex_a
     label: Information for interested parties

@@ -21,7 +21,7 @@ risks:
     controls: ["A.6", "A.7"]
     checks:
       - test: packages/mdrkit/tests/test_data_synthetic.py
-      - planned: SHACL guardrail in ontology-studio
+      - test: ontology-studio/tests/test_interfaces.py
     status: open
   - id: R-03
     title: Personal data leaks from complaint narratives
@@ -73,7 +73,10 @@ risks:
     treatment: Change requests pass SHACL, reasoner, ID and reference gates, show impact analysis and need a human signature (two for breaking changes).
     controls: ["A.6", "6.3"]
     checks:
-      - untested: ontology-studio change gates not built yet
+      - test: ontology-studio/tests/test_build_edit.py
+      - test: ontology-studio/tests/test_review.py
+      - ledger: OS-L001
+      - ledger: OS-L003
     status: open
   - id: R-08
     title: Upstream model or data changes, including FDA's move of MAUDE to AEMS

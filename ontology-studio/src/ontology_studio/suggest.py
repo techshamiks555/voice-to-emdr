@@ -110,7 +110,7 @@ def run_eval(
                 )
 
 
-def ledger_rows(raw: Path, module_root: Path, start_id: int = 60) -> list[LedgerRow]:
+def ledger_rows(raw: Path, module_root: Path, start_id: int = 80) -> list[LedgerRow]:
     lines = [json.loads(x) for x in raw.read_text().splitlines() if x.strip()]
     meta, rows = lines[0]["meta"], lines[1:]
     common = dict(

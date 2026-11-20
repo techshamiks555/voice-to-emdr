@@ -1,0 +1,8 @@
+{
+  "cr_id": "cr-demo-cycle",
+  "base_release": "0.1.0",
+  "author_id": "human:demo",
+  "author_type": "human",
+  "rationale": "Demonstration of a rejected change: makes a code its own ancestor.",
+  "operations": [{"op": "move", "code": "A14", "broader": ["A140801"]}]
+}
