@@ -1,0 +1,12 @@
+{
+  "id": "enterprise-sandbox",
+  "name": "Enterprise Sandbox",
+  "status": "Design (not built)",
+  "last_updated": "2026-11-21",
+  "claim": "No measured result yet. This module will measure verifier and hidden-check pass rates for a random policy and local models, and the reward-hack log.",
+  "ledger_ids": [],
+  "links": {
+    "repository": "https://github.com/techshamiks555/enterprise-sandbox",
+    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/enterprise-sandbox"
+  }
+}

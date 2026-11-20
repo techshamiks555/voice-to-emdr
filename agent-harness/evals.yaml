@@ -1,0 +1,4 @@
+# Eval manifest read by release-gate. Suites are added as they are built.
+module: agent-harness
+ledger_prefix: AH
+suites: []

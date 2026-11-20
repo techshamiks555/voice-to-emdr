@@ -1,0 +1,61 @@
+# Umbrella CI. Makes no model calls, runs no load tests and needs no secrets: every
+# figure replays from cached outputs. A changes job maps paths to module folders so
+# only touched modules are tested; core package changes test everything.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      dirs: ${{ steps.map.outputs.dirs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: map
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          all='["packages/loopkit","packages/mdrkit","packages/recordkit","ontology-studio","finetune-eval","agent-harness","enterprise-sandbox","voice-intake","release-gate","product"]'
+          if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null; then echo "dirs=$all" >> "$GITHUB_OUTPUT"; exit 0; fi
+          changed=$(git diff --name-only "$base" HEAD)
+          if echo "$changed" | grep -qE '^(packages/|pyproject.toml|uv.lock|Makefile|scripts/)'; then echo "dirs=$all" >> "$GITHUB_OUTPUT"; exit 0; fi
+          dirs=$(echo "$changed" | cut -d/ -f1 | sort -u | grep -xE 'ontology-studio|finetune-eval|agent-harness|enterprise-sandbox|voice-intake|release-gate|product' | jq -R . | jq -sc . || echo '[]')
+          echo "dirs=${dirs:-[]}" >> "$GITHUB_OUTPUT"
+  test:
+    needs: changes
+    if: needs.changes.outputs.dirs != '[]'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJSON(needs.changes.outputs.dirs) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - run: uv sync --all-packages --frozen
+      - run: make test P=${{ matrix.dir }}
+  secret-scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - run: uv sync --all-packages --frozen
+      - run: make secret-scan
+  split-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - run: uv sync --all-packages --frozen
+      - run: |
+          git config user.name ci && git config user.email ci@localhost
+          make split-check

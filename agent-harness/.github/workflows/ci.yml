@@ -1,0 +1,17 @@
+# CI for agent-harness once it is split into its own repository. Inert inside the umbrella,
+# where the root workflow runs this module's checks. Makes no model calls and needs no secrets.
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - run: uv sync --all-extras  # no lockfile until the owner locks the split repository
+      - run: uv run ruff check .
+      - run: uv run pytest tests

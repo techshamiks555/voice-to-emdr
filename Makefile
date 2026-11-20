@@ -1,0 +1,84 @@
+# Command contract from AGENTS.md section 8. Every target runs from the repository root.
+SHELL := bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DEFAULT_GOAL := help
+
+UV ?= uv
+RUN := $(UV) run --frozen
+CORE := packages/loopkit packages/mdrkit packages/recordkit
+MODULES := ontology-studio finetune-eval agent-harness enterprise-sandbox voice-intake release-gate product
+P ?=
+M ?=
+TEST_DIRS := $(if $(P),$(P),$(CORE) $(MODULES))
+TYPED := $(foreach d,$(TEST_DIRS),$(if $(filter packages/%,$(d)),$(d)/src,))
+
+define not_built
+	@echo "$(1): not built yet ($(2)). See .private/BUILD_STATE.md." >&2; exit 2
+endef
+
+.PHONY: help setup data test ledgers claims-check aims-check audit-verify diagrams demos e2e \
+	workbench split-check split site-export cv-export verify secret-scan
+
+help:
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
+
+setup: ## install the workspace and pre-commit hooks
+	$(UV) sync --all-packages --frozen
+	$(RUN) pre-commit install
+
+data: ## download, pin, strip and scrub the datasets into data/
+	$(call not_built,data,phase 1 mdrkit)
+
+test: ## lint, type-check and test everything, or one folder with P=<dir>
+	$(RUN) ruff check $(TEST_DIRS) scripts
+	$(RUN) ruff format --check $(TEST_DIRS) scripts
+	$(if $(strip $(TYPED)),$(RUN) mypy $(TYPED),@true)
+	@status=0; for d in $(TEST_DIRS); do \
+	  if compgen -G "$$d/tests/test_*.py" > /dev/null; then \
+	    echo "== pytest $$d"; $(RUN) pytest $$d/tests || status=1; \
+	  else echo "== pytest $$d: no tests yet"; fi; \
+	done; exit $$status
+
+ledgers: ## regenerate every ledger from cached model outputs, offline
+	$(call not_built,ledgers,phase 1 loopkit)
+
+claims-check: ## every published number maps to a ledger row
+	$(call not_built,claims-check,phase 1 loopkit)
+
+aims-check: ## governance evidence complete and fresh; writes the SoA draft
+	$(call not_built,aims-check,phase 1 governance skeleton)
+
+audit-verify: ## recompute audit hash chains and check signatures
+	$(call not_built,audit-verify,phase 1 recordkit)
+
+diagrams: ## regenerate the README Mermaid diagrams from code
+	$(call not_built,diagrams,phase 8 product)
+
+demos: ## re-record demos from their committed scripts
+	$(call not_built,demos,module Show steps)
+
+e2e: ## run the Voice-to-eMDR flow end to end from cached outputs
+	$(call not_built,e2e,phase 8 product)
+
+workbench: ## start the Quality Workbench and its database locally
+	$(call not_built,workbench,phase 4 enterprise-sandbox)
+
+split-check: ## split each module (or M=<dir>), install it alone, run its tests and quickstart
+	$(RUN) python scripts/split_check.py $(M)
+
+split: ## update the local split branch split/<dir> for M=<dir>
+	@test -n "$(M)" || { echo "usage: make split M=<dir>" >&2; exit 2; }
+	$(RUN) python scripts/split.py $(M)
+
+site-export: ## write site-export/ from project.json and docs/page.md
+	$(call not_built,site-export,phase 2 close)
+
+cv-export: ## write .private/cv/ from project.json, ledgers and the owner's links
+	$(call not_built,cv-export,phase 10)
+
+secret-scan: ## scan the tracked tree and the full git history for secrets
+	$(RUN) python scripts/secret_scan.py --tree --history
+
+verify: ## everything CI runs, plus the secret scan
+	$(MAKE) test
+	$(MAKE) secret-scan

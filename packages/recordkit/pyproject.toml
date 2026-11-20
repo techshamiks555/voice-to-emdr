@@ -1,0 +1,21 @@
+[project]
+name = "v2e-recordkit"
+version = "0.1.0"
+description = "Part 11-style records for the Voice-to-eMDR modules: versions, append-only audit trail, e-signatures, write-once artifacts"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "psycopg[binary]>=3.2,<4",
+]
+
+[project.scripts]
+recordkit = "recordkit.cli:main"
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/recordkit"]

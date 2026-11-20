@@ -1,0 +1,24 @@
+[project]
+name = "v2e-loopkit"
+version = "0.1.0"
+description = "Statistics, ledger, cached model client and trace export for the Voice-to-eMDR modules"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "numpy>=2.2,<3",
+  "scipy>=1.14,<2",
+  "pydantic>=2.10,<3",
+  "pyyaml>=6,<7",
+]
+
+[project.scripts]
+loopkit = "loopkit.cli:main"
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/loopkit"]

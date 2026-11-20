@@ -1,0 +1,4 @@
+# Eval manifest read by release-gate. Suites are added as they are built.
+module: ontology-studio
+ledger_prefix: OS
+suites: []

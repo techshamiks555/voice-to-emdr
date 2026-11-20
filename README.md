@@ -1,0 +1,46 @@
+# Voice-to-eMDR
+
+A regulatory intake and triage prototype for medical-device complaints, built from six self-contained modules and three core packages. The LLM proposes, deterministic code decides, a human signs.
+
+**Status: Design (not built)** (last updated 2026-11-21). No measured result yet.
+
+This is a demonstration. It is not a medical device, it is not a regulatory submission tool, and it is not fit for real adverse-event reporting. Nothing is sent to the FDA or any other regulator: the eMDR gateway is a local mock. All data is public-domain, openly licensed or synthetic, and synthetic data is labelled as synthetic.
+
+## The product
+
+A caller reports a device problem by voice. The agent asks follow-up questions chosen by a deterministic planner, fills a Form 3500A-shaped case record in which every field cites a timed quote from the transcript, and triages reportability under 21 CFR 803 with a rule engine that cites the paragraph behind each decision. A human reviewer checks the evidence and signs the exact record version before a mock eMDR is built.
+
+Product folder: [`product/`](product/). Not built yet: it is composed after the six modules close.
+
+## Modules
+
+| Module | What it covers | Status |
+| --- | --- | --- |
+| [Ontology Studio](ontology-studio/) | Build, edit and search the device-problem ontology: SKOS, OWL, SHACL, SPARQL; RAG, GraphRAG, HyperGraphRAG | Design (not built) |
+| [Fine-Tune and Eval](finetune-eval/) | Judge validation, preference-data audit, LoRA/QLoRA, DPO, GRPO, CAFT, serving Pareto | Design (not built) |
+| [Agent Harness](agent-harness/) | ReAct loop, prompt and context engineering, MCP, sandboxing, gateway, failure triage | Design (not built) |
+| [Enterprise Sandbox](enterprise-sandbox/) | Legacy enterprise in containers, Quality Workbench, verifiers, RL environment, governance aligned with ISO/IEC 42001 (self-assessed) | Design (not built) |
+| [Voice Intake](voice-intake/) | Speech-to-text, text-to-speech, follow-up questioning, transcript grounding | Design (not built) |
+| [Release Gate](release-gate/) | Reproducible bundles, gated promotion, canary and rollback, observability, audit | Design (not built) |
+
+Core packages in [`packages/`](packages/): `loopkit` (statistics, ledger, cached model client, traces), `mdrkit` (case model, grounding, 803 rules and triage, follow-up planner, data tools), `recordkit` (Part 11-style records: versions, append-only audit trail, e-signatures, write-once artifacts). Part 11-style means modeled on 21 CFR 11.10(e), 11.50 and 11.70; the records layer is not validated and makes no compliance claim.
+
+## Governance
+
+Governance evidence lives in [`enterprise-sandbox/governance/`](enterprise-sandbox/). Not built yet. When built, it is aligned with ISO/IEC 42001, self-assessed; it is not certified.
+
+## Status labels
+
+Every module carries one of three labels: **Runnable**, **Demo on bundled data**, or **Design (not built)**. A label is set by evidence at close-out. Every published number cites a ledger row with its raw result file, run date, model snapshot and interval.
+
+## Commands
+
+See the [Makefile](Makefile): `make setup`, `make test`, `make verify`, `make split-check`. Targets for later phases report "not built yet" until their phase lands.
+
+## Authorship
+
+Built with AI coding agents under my direction and review. I set the design, the evaluation method and the acceptance checks, and I answer for every published number.
+
+## Licence
+
+AGPL-3.0-or-later. See [LICENSE](LICENSE).

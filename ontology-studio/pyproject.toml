@@ -1,0 +1,23 @@
+[project]
+name = "v2e-ontology-studio"
+version = "0.0.1"
+description = "Ontology Studio: part of the Voice-to-eMDR demonstration prototype"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "v2e-loopkit>=0.1,<0.2",
+  "v2e-recordkit>=0.1,<0.2",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ontology_studio"]
+
+[tool.uv.sources]
+v2e-loopkit = { workspace = true }
+v2e-recordkit = { workspace = true }
