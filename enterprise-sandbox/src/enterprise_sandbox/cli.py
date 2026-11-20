@@ -144,7 +144,7 @@ def cmd_baselines(args: argparse.Namespace) -> int:
 
 def ledger_rows(root: Path) -> list[LedgerRow]:
     rows: list[LedgerRow] = []
-    order = ["oracle", "naive-v1", "naive", "random"]
+    order = ["oracle", "naive-v1", "naive", "random-v1", "random"]
     raws = sorted(
         (root / "ledger" / "raw").glob("episodes-*.jsonl"),
         key=lambda p: (order.index(p.stem[9:]) if p.stem[9:] in order else 9, p.stem),
