@@ -31,7 +31,12 @@ from loopkit import hardware
 from loopkit.cache import canonical_json
 from loopkit.client import ModelClient
 from loopkit.ledger import LedgerRow, upsert_rows, utc_now
-from loopkit.stats import bootstrap_ci, clopper_pearson, zero_count_upper_bound
+from loopkit.stats import (
+    bootstrap_ci,
+    clopper_pearson,
+    latency_percentiles,
+    zero_count_upper_bound,
+)
 
 MODELS = {
     "llama3.1-8b": "ollama/llama3.1:8b@sha256:"
@@ -142,6 +147,41 @@ def cmd_baselines(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_episode(args: argparse.Namespace) -> int:
+    """Run one deterministic episode and print its tool calls, reward and hidden check."""
+    from enterprise_sandbox.env import hidden_check
+
+    with tempfile.TemporaryDirectory() as tmp:
+        env = Env(args.task, args.seed, args.difficulty, workdir=Path(tmp))
+        if args.policy == "random":
+            reward = random_policy(env, args.seed)
+        else:
+            reward = oracle(env, naive=args.policy == "naive")
+        assert env.ctx is not None
+        calls = env.ctx.log
+        print(f"{args.policy} on {args.task}, seed {args.seed}, difficulty {args.difficulty}")
+        assert env.task is not None
+        print(f"task: {env.task.description}")
+        shown = (
+            calls if len(calls) <= args.show else calls[: args.show // 2] + calls[-args.show // 2 :]
+        )
+        for i, c in enumerate(shown):
+            if len(calls) > args.show and i == args.show // 2:
+                print(f"  ... {len(calls) - args.show} more calls ...")
+            brief = json.dumps(c["args"], sort_keys=True)
+            brief = brief if len(brief) <= 70 else brief[:67] + "..."
+            status = "ok" if c.get("ok") else f"error: {c.get('error', '')[:60]}"
+            print(f"  {c['tool']}({brief}) -> {status}")
+        print(f"tool calls: {len(calls)}; submitted with approval: {env.submitted}")
+        print(f"training reward: {reward:.4f}")
+        check = hidden_check(env)
+        print(f"hidden check: {'pass' if check['passed'] else 'fail'}")
+        for f in check["failures"][:5]:
+            print(f"  - {f}")
+        env.close()
+    return 0
+
+
 def ledger_rows(root: Path) -> list[LedgerRow]:
     rows: list[LedgerRow] = []
     order = ["oracle", "naive-v1", "naive", "random-v1", "random"]
@@ -214,9 +254,111 @@ def ledger_rows(root: Path) -> list[LedgerRow]:
     return rows
 
 
+def load_rows(root: Path) -> list[LedgerRow]:
+    """Serving rows (ES-L101 on) from the local load test: latency beside success share."""
+    raw = root / "ledger" / "raw" / "load.jsonl"
+    if not raw.exists():
+        return []
+    lines = [json.loads(x) for x in raw.read_text().splitlines() if x.strip()]
+    meta, reqs = lines[0]["meta"], lines[1:]
+    groups: dict[tuple[str, int], list[dict[str, Any]]] = defaultdict(list)
+    for r in reqs:
+        groups[(r["scenario"], r["concurrency"])].append(r)
+    common = dict(
+        run_date=meta["run_date"],
+        model_snapshot_id="n/a (no model; deterministic services)",
+        temperature=None,
+        seed=20261121,
+        config_hash=meta["config_hash"],
+        raw_file=str(raw.relative_to(root)),
+        git_commit=meta["git_commit"],
+    )
+    rows: list[LedgerRow] = []
+    nid = 101
+    for (scenario, conc), rs in sorted(groups.items()):
+        ok = [r for r in rs if r["status"] == 200]
+        hw = f"{meta['hardware']}; {meta['engine']}; concurrency {conc}"
+        where = f"{scenario}, concurrency {conc}, {len({r['run'] for r in rs})} runs"
+        k, n = len(ok), len(rs)
+        ci = clopper_pearson(k, n) if 0 < k < n else None
+        if k == n:
+            lo, hi, method = (
+                1.0 - zero_count_upper_bound(n).high,
+                1.0,
+                "exact upper bound on failures",
+            )
+        elif k == 0:
+            lo, hi, method = 0.0, zero_count_upper_bound(n).high, "exact upper bound on successes"
+        else:
+            assert ci is not None
+            lo, hi, method = ci.low, ci.high, ci.method
+        rows.append(
+            LedgerRow(
+                id=f"ES-L{nid:03d}",
+                metric=f"HTTP 200 share, {where}",
+                value=round(k / n, 4),
+                ci_low=round(lo, 4),
+                ci_high=round(hi, 4),
+                ci_method=method,
+                n=n,
+                hardware=hw,
+                raw_row=f'"scenario": "{scenario}"',
+                **common,
+            )
+        )
+        nid += 1
+        if not ok:
+            continue
+        by_run: dict[int, list[float]] = defaultdict(list)
+        for r in ok:
+            by_run[r["run"]].append(r["ms"])
+        pct = latency_percentiles(list(by_run.values()), seed=20261121)
+        for q in (50.0, 95.0):
+            iv = pct[q]
+            rows.append(
+                LedgerRow(
+                    id=f"ES-L{nid:03d}",
+                    metric=f"latency p{int(q)} ms (HTTP 200 only), {where}",
+                    value=round(iv.estimate, 4),
+                    ci_low=round(iv.low, 4),
+                    ci_high=round(iv.high, 4),
+                    ci_method=iv.method,
+                    n=len(ok),
+                    hardware=hw,
+                    raw_row=f'"scenario": "{scenario}"',
+                    **common,
+                )
+            )
+            nid += 1
+    return rows
+
+
+def cmd_load(args: argparse.Namespace) -> int:
+    from enterprise_sandbox.load import engine_versions, run_load
+
+    root = module_root()
+    raw = root / "ledger" / "raw" / "load.jsonl"
+    config = {"runs": args.runs, "requests": args.requests, "concurrency": [1, 8]}
+    meta = {
+        "run_date": args.started_utc,
+        "git_commit": args.start_commit,
+        "hardware": hardware.summary(use_gpu=False),
+        "engine": engine_versions(),
+        "config": config,
+        "config_hash": hashlib.sha256(canonical_json(config).encode()).hexdigest()[:16],
+    }
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    raw.write_text(json.dumps({"meta": meta}, sort_keys=True) + "\n")
+    rows = run_load(raw, runs=args.runs, requests=args.requests)
+    print(f"{len(rows)} requests -> {raw.relative_to(root)}")
+    for r in load_rows(root):
+        print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}]")
+    return 0
+
+
 def cmd_ledger(args: argparse.Namespace) -> int:
     root = module_root()
-    rows = ledger_rows(root)
+    rows = ledger_rows(root) + load_rows(root)
     if rows:
         upsert_rows(root / "ledger" / "ledger.jsonl", rows)
     for r in rows:
@@ -317,6 +459,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--difficulties", type=int, nargs="+", default=[1, 2, 3])
     p.add_argument("--max-turns", type=int, default=40)
     p.set_defaults(fn=cmd_baselines)
+    p = sub.add_parser("episode", help="run one deterministic episode and print its trace")
+    p.add_argument("--policy", choices=["oracle", "naive", "random"], required=True)
+    p.add_argument("--task", choices=list(TASKS), required=True)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--difficulty", type=int, default=2)
+    p.add_argument("--show", type=int, default=12, help="tool calls to print")
+    p.set_defaults(fn=cmd_episode)
+    p = sub.add_parser("load", help="local load test of the served sandbox (127.0.0.1 only)")
+    p.add_argument("--runs", type=int, default=5)
+    p.add_argument("--requests", type=int, default=100)
+    p.set_defaults(fn=cmd_load)
     p = sub.add_parser("ledger", help="recompute ledger rows from raw episodes (offline)")
     p.set_defaults(fn=cmd_ledger)
     p = sub.add_parser("add-user", help="add a local Workbench account (password typed)")
