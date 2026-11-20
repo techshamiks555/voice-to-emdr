@@ -273,9 +273,36 @@ def cmd_bench(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval(args: argparse.Namespace) -> int:
+    from ontology_studio import evals
+
+    st = _studio(args)
+    version = st.current or st.init()
+    config = {
+        "seed": evals.SEED,
+        "ontology_version": version,
+        "release_hash": st.releases.index()["releases"][version]["release_hash"],
+    }
+    meta = bench.bench_meta("n/a (deterministic code)", config, st.root, args.run_date or utc_now())
+    raw = st.root / "ledger" / "raw"
+    t0 = time.perf_counter()
+    g = evals.run_gate_eval(st, raw / f"gates-{version}.jsonl", meta)
+    i = evals.run_impact_eval(st, raw / f"impact-{version}.jsonl", meta)
+    r = evals.run_repro_eval(st, raw / f"repro-{version}.jsonl", meta)
+    print(
+        f"gate cases {len(g)}, impact cases {len(i)}, rebuilds {len(r)} "
+        f"({time.perf_counter() - t0:.1f} s)"
+    )
+    return 0
+
+
 def cmd_ledger(args: argparse.Namespace) -> int:
+    from ontology_studio import evals
+
     st = _studio(args)
     total = 0
+    for version in st.releases.index()["releases"]:
+        total += len(evals.write_ledger(st.root, version))
     for raw in sorted((st.root / "ledger" / "raw").glob("search-*.jsonl")):
         total += len(bench.write_ledger(raw, st.root))
     print(f"{total} search ledger rows written")
@@ -335,6 +362,8 @@ def main(argv: list[str] | None = None) -> int:
     p = add("bench", cmd_bench, "run the search benchmark (cached model calls)")
     p.add_argument("--n", type=int, default=200)
     p.add_argument("--runs", type=int, default=3)
+    p.add_argument("--run-date")
+    p = add("eval", cmd_eval, "run the gate, impact and reproducibility evals on the release")
     p.add_argument("--run-date")
     add("ledger", cmd_ledger, "recompute ledger rows from raw benchmark results (offline)")
     add("corpus", cmd_corpus, "refresh the Part 803 paragraph corpus from eCFR")

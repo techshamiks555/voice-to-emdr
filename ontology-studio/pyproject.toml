@@ -17,10 +17,16 @@ dependencies = [
   "rank-bm25>=0.2.2,<0.3",
   "numpy>=2.2,<3",
   "pyyaml>=6,<7",
+  # MCP SDK pinned exactly: AI infrastructure, API checked at this version (2.x renamed FastMCP).
+  "mcp==2.3.0",
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.32,<1",
+  "httpx>=0.28,<1",
 ]
 
 [project.scripts]
 onto = "ontology_studio.cli:main"
+onto-mcp = "ontology_studio.mcp_server:main"
 
 [build-system]
 requires = ["hatchling==1.33.0"]
