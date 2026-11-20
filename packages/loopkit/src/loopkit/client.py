@@ -62,6 +62,21 @@ class Snapshot:
     def __str__(self) -> str:
         return f"{self.provider}/{self.model}@{self.digest}#{self.quantization}"
 
+    def with_adapter(self, adapter_digest: str, config_hash: str) -> Snapshot:
+        """Snapshot of a fine-tuned model: base weights plus adapter digest and config hash."""
+        for d in (adapter_digest, config_hash):
+            if not d.startswith("sha256:"):
+                raise ValueError("adapter and config digests must be sha256:<hex>")
+        quant = f"{self.quantization}+adapter={adapter_digest}+config={config_hash}"
+        return Snapshot(self.provider, self.model, self.digest, quant)
+
+    @property
+    def adapter(self) -> str | None:
+        for part in self.quantization.split("+"):
+            if part.startswith("adapter="):
+                return part.split("=", 1)[1]
+        return None
+
     @property
     def family(self) -> str:
         """Model family used to keep judges and systems under test apart."""

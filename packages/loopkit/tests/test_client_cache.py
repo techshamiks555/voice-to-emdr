@@ -83,6 +83,9 @@ def test_snapshot_parsing():
     assert Snapshot.parse("ollama/qwen3:8b@sha256:" + "0" * 64 + "#Q4_K_M").family == "qwen"
     with pytest.raises(ValueError):
         Snapshot.parse("ollama/qwen3:8b")
+    tuned = s.with_adapter("sha256:" + "1" * 64, "sha256:" + "2" * 64)
+    assert Snapshot.parse(str(tuned)) == tuned
+    assert tuned.adapter == "sha256:" + "1" * 64 and tuned.digest == s.digest
 
 
 def test_chat_caches_counts_and_traces(server, tmp_path: Path):
