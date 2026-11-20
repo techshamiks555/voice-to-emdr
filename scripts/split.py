@@ -65,7 +65,7 @@ def rewrite_pyproject(text: str, mode: str, rev: str | None = None) -> str:
     if "dependency-groups" not in data:
         dev = tomllib.loads(root)["dependency-groups"]["dev"]
         extra.append("[dependency-groups]\ndev = [\n" + "".join(f'  "{d}",\n' for d in dev) + "]\n")
-    for table in ("tool.ruff", "tool.ruff.lint", "tool.pytest.ini_options"):
+    for table in ("tool.ruff", "tool.ruff.lint", "tool.ruff.lint.isort", "tool.pytest.ini_options"):
         head = f"[{table}]"
         if head not in text:
             block = root.split(head, 1)[1].split("\n[", 1)[0]
