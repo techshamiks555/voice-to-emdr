@@ -57,3 +57,6 @@
 {"input_tokens": 893, "item": "q123-t1-vicuna-13b-v1.2-vs-gpt-4", "item_key": "q123-t1-vicuna-13b-v1.2-vs-gpt-4|0|0", "output_tokens": 8, "seconds": 27.8371, "seed": 0, "swap": false, "verdict": "A", "winner": "model_a"}
 {"input_tokens": 893, "item": "q123-t1-vicuna-13b-v1.2-vs-gpt-4", "item_key": "q123-t1-vicuna-13b-v1.2-vs-gpt-4|0|1", "output_tokens": 8, "seconds": 26.097, "seed": 0, "swap": true, "verdict": "B", "winner": "model_a"}
 {"input_tokens": 2422, "item": "q123-t2-llama-13b-vs-vicuna-13b-v1.2", "item_key": "q123-t2-llama-13b-vs-vicuna-13b-v1.2|0|0", "output_tokens": 8, "seconds": 71.3919, "seed": 0, "swap": false, "verdict": "B", "winner": "model_b"}
+{"input_tokens": 2422, "item": "q123-t2-llama-13b-vs-vicuna-13b-v1.2", "item_key": "q123-t2-llama-13b-vs-vicuna-13b-v1.2|0|1", "output_tokens": 8, "seconds": 55.3634, "seed": 0, "swap": true, "verdict": "B", "winner": "model_a"}
+{"input_tokens": 598, "item": "q124-t1-vicuna-13b-v1.2-vs-alpaca-13b", "item_key": "q124-t1-vicuna-13b-v1.2-vs-alpaca-13b|0|0", "output_tokens": 8, "seconds": 12.4213, "seed": 0, "swap": false, "verdict": "A", "winner": "model_a"}
+{"input_tokens": 598, "item": "q124-t1-vicuna-13b-v1.2-vs-alpaca-13b", "item_key": "q124-t1-vicuna-13b-v1.2-vs-alpaca-13b|0|1", "output_tokens": 8, "seconds": 8.338, "seed": 0, "swap": true, "verdict": "B", "winner": "model_a"}

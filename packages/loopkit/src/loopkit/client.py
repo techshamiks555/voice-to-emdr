@@ -238,6 +238,11 @@ class ModelClient:
 
     def _ollama_chat(self, request: dict[str, Any]) -> dict[str, Any]:
         options: dict[str, Any] = {"temperature": request["temperature"], "seed": request["seed"]}
+        # CPU thread count is a speed setting, not part of the request identity, so it is
+        # left out of the cache key; LOOPKIT_OLLAMA_NUM_THREAD sets it when present.
+        threads = os.environ.get("LOOPKIT_OLLAMA_NUM_THREAD")
+        if threads:
+            options["num_thread"] = int(threads)
         if request["max_tokens"] is not None:
             options["num_predict"] = request["max_tokens"]
         if request["num_ctx"] is not None:
