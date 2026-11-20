@@ -104,6 +104,9 @@ def split(folder: str, branch: str) -> str:
                 *ident,
                 "commit",
                 "-q",
+                # The umbrella's pre-commit hooks expect the umbrella workspace; this
+                # generated commit on the split tree is checked by split-check instead.
+                "--no-verify",
                 "-m",
                 f"chore({folder}): install core packages from umbrella release tags",
                 cwd=wt,
