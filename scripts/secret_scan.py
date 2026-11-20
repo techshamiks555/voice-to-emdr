@@ -1,7 +1,9 @@
 """Secret scan over the tracked tree and over the full git history.
 
-Combines detect-secrets plugins with a few explicit token patterns. Findings print the
-commit, file and line number only, never the matched value.
+Combines the detect-secrets pattern plugins with a few explicit token patterns. The two
+entropy plugins are left out: the repository is full of SHA-256 content hashes and
+checksums, which they flag by design. Findings print the commit, file and line number
+only, never the matched value.
 
 Usage: python scripts/secret_scan.py [--tree] [--history]
 Exit status is 1 when anything is found.
@@ -18,7 +20,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from detect_secrets.core.scan import scan_line
+from detect_secrets.core.plugins.util import get_mapping_from_secret_type_to_class
+from detect_secrets.plugins.base import BasePlugin
 from detect_secrets.settings import default_settings
 
 PATTERNS = {
@@ -65,10 +68,23 @@ def _allowlist() -> set[str]:
     }
 
 
-def scan_text_line(path: str, line: str) -> list[str]:
+def _plugins() -> list[BasePlugin]:
+    return [
+        cls()
+        for cls in get_mapping_from_secret_type_to_class().values()
+        if "Entropy" not in cls.__name__
+    ]
+
+
+def scan_text_line(plugins: list[BasePlugin], path: str, line: str, no: int) -> list[str]:
     kinds = [name for name, rx in PATTERNS.items() if rx.search(line)]
     if len(line) < 4000:
-        kinds.extend(sorted({s.type for s in scan_line(line)}))
+        found = {
+            s.type
+            for p in plugins
+            for s in p.analyze_line(filename=path, line=line, line_number=no)
+        }
+        kinds.extend(sorted(found))
     return kinds
 
 
@@ -76,7 +92,7 @@ def _skip(path: str) -> bool:
     return Path(path).suffix in SKIP_SUFFIXES
 
 
-def scan_tree() -> Iterator[Finding]:
+def scan_tree(plugins: list[BasePlugin]) -> Iterator[Finding]:
     files = (
         subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True)
         .stdout.decode()
@@ -90,14 +106,14 @@ def scan_tree() -> Iterator[Finding]:
         except UnicodeDecodeError:
             continue
         for no, line in enumerate(text.splitlines(), 1):
-            for kind in scan_text_line(path, line):
+            for kind in scan_text_line(plugins, path, line, no):
                 yield Finding("tree", path, no, kind, _fingerprint(path, line))
 
 
 _HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
 
-def scan_history() -> Iterator[Finding]:
+def scan_history(plugins: list[BasePlugin]) -> Iterator[Finding]:
     proc = subprocess.Popen(
         ["git", "log", "--all", "-p", "--no-color", "--unified=0", "--format=COMMIT %H"],
         stdout=subprocess.PIPE,
@@ -114,7 +130,7 @@ def scan_history() -> Iterator[Finding]:
             line_no = int(m.group(1))
         elif line.startswith("+") and not line.startswith("+++"):
             if not _skip(path):
-                for kind in scan_text_line(path, line[1:]):
+                for kind in scan_text_line(plugins, path, line[1:], line_no):
                     yield Finding(commit, path, line_no, kind, _fingerprint(path, line[1:]))
             line_no += 1
     proc.wait()
@@ -130,10 +146,11 @@ def main() -> int:
     allow = _allowlist()
     found: list[Finding] = []
     with default_settings():
+        plugins = _plugins()
         if args.tree:
-            found += [f for f in scan_tree() if f.fingerprint not in allow]
+            found += [f for f in scan_tree(plugins) if f.fingerprint not in allow]
         if args.history:
-            found += [f for f in scan_history() if f.fingerprint not in allow]
+            found += [f for f in scan_history(plugins) if f.fingerprint not in allow]
     for f in found:
         print(f.render())
     scopes = " and ".join(s for s, on in (("tree", args.tree), ("history", args.history)) if on)
