@@ -2,7 +2,7 @@
   "id": "agent-harness",
   "name": "Agent Harness",
   "status": "Design (not built)",
-  "last_updated": "2026-11-21",
+  "last_updated": "2026-11-20",
   "claim": "No measured result yet. This module will measure hidden-check pass^k on enterprise-sandbox tasks and sandbox escape probes blocked out of attempted.",
   "ledger_ids": [],
   "links": {

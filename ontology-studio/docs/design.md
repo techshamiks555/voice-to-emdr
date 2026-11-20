@@ -1,6 +1,6 @@
 # Ontology Studio: design note
 
-Status: Design (not built). Last updated 2026-11-21.
+Status: Design (not built). Last updated 2026-11-20.
 
 ## Problem
 

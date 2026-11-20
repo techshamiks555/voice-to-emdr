@@ -1,6 +1,6 @@
 # Agent Harness (`agent-harness/`)
 
-**Status: Design (not built)** (last updated 2026-11-21)
+**Status: Design (not built)** (last updated 2026-11-20)
 
 **Claim:** No measured result yet. This module will measure hidden-check pass^k on enterprise-sandbox tasks and sandbox escape probes blocked out of attempted.
 

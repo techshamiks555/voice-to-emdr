@@ -2,7 +2,7 @@
 
 A regulatory intake and triage prototype for medical-device complaints, built from six self-contained modules and three core packages. The LLM proposes, deterministic code decides, a human signs.
 
-**Status: Design (not built)** (last updated 2026-11-21). No measured result yet.
+**Status: Design (not built)** (last updated 2026-11-20). No measured result yet.
 
 This is a demonstration. It is not a medical device, it is not a regulatory submission tool, and it is not fit for real adverse-event reporting. Nothing is sent to the FDA or any other regulator: the eMDR gateway is a local mock. All data is public-domain, openly licensed or synthetic, and synthetic data is labelled as synthetic.
 

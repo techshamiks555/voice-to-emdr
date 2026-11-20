@@ -1,6 +1,6 @@
 # Enterprise Sandbox (`enterprise-sandbox/`)
 
-**Status: Design (not built)** (last updated 2026-11-21)
+**Status: Design (not built)** (last updated 2026-11-20)
 
 **Claim:** No measured result yet. This module will measure verifier and hidden-check pass rates for a random policy and local models, and the reward-hack log.
 

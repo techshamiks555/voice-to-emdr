@@ -2,7 +2,7 @@
   "id": "finetune-eval",
   "name": "Fine-Tune and Eval",
   "status": "Design (not built)",
-  "last_updated": "2026-11-21",
+  "last_updated": "2026-11-20",
   "claim": "No measured result yet. This module will measure judge agreement (Gwet's AC2 and Krippendorff's alpha) against MT-Bench human judgments, and coding F1 for each serving configuration.",
   "ledger_ids": [],
   "links": {

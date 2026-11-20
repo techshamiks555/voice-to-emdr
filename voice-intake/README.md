@@ -1,6 +1,6 @@
 # Voice Intake (`voice-intake/`)
 
-**Status: Design (not built)** (last updated 2026-11-21)
+**Status: Design (not built)** (last updated 2026-11-20)
 
 **Claim:** No measured result yet. This module will measure critical-token accuracy for lot numbers, serial numbers and dates on synthetic calls, and per-stage latency p50 and p95.
 

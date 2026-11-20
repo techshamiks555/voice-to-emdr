@@ -2,7 +2,7 @@
   "id": "release-gate",
   "name": "Release Gate",
   "status": "Design (not built)",
-  "last_updated": "2026-11-21",
+  "last_updated": "2026-11-20",
   "claim": "No measured result yet. This module will measure seeded regressions caught out of planted and false blocks on clean changes.",
   "ledger_ids": [],
   "links": {

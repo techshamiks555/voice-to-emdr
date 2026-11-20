@@ -1,6 +1,6 @@
 # Fine-Tune and Eval (`finetune-eval/`)
 
-**Status: Design (not built)** (last updated 2026-11-21)
+**Status: Design (not built)** (last updated 2026-11-20)
 
 **Claim:** No measured result yet. This module will measure judge agreement (Gwet's AC2 and Krippendorff's alpha) against MT-Bench human judgments, and coding F1 for each serving configuration.
 

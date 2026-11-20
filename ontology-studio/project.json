@@ -2,7 +2,7 @@
   "id": "ontology-studio",
   "name": "Ontology Studio",
   "status": "Design (not built)",
-  "last_updated": "2026-11-21",
+  "last_updated": "2026-11-20",
   "claim": "No measured result yet. This module will measure the release-hash reproducibility check, seeded invalid change requests rejected out of planted, and recall@5 for each search strategy on a seeded question set.",
   "ledger_ids": [],
   "links": {

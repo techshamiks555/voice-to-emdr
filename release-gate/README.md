@@ -1,6 +1,6 @@
 # Release Gate (`release-gate/`)
 
-**Status: Design (not built)** (last updated 2026-11-21)
+**Status: Design (not built)** (last updated 2026-11-20)
 
 **Claim:** No measured result yet. This module will measure seeded regressions caught out of planted and false blocks on clean changes.
 

@@ -2,7 +2,7 @@
   "id": "voice-intake",
   "name": "Voice Intake",
   "status": "Design (not built)",
-  "last_updated": "2026-11-21",
+  "last_updated": "2026-11-20",
   "claim": "No measured result yet. This module will measure critical-token accuracy for lot numbers, serial numbers and dates on synthetic calls, and per-stage latency p50 and p95.",
   "ledger_ids": [],
   "links": {

@@ -2,7 +2,7 @@
   "id": "product",
   "name": "Voice-to-eMDR",
   "status": "Design (not built)",
-  "last_updated": "2026-11-21",
+  "last_updated": "2026-11-20",
   "claim": "No measured result yet. This module will measure end-to-end triage recall by category on seeded synthetic calls, reported as misses out of reportable cases with an upper bound.",
   "ledger_ids": [],
   "links": {
