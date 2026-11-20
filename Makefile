@@ -49,7 +49,9 @@ aims-check: ## governance evidence complete and fresh; writes the SoA draft
 	$(call not_built,aims-check,phase 1 governance skeleton)
 
 audit-verify: ## recompute audit hash chains and check signatures
-	$(call not_built,audit-verify,phase 1 recordkit)
+	@if [ -n "$${RECORDKIT_DSN:-}" ]; then $(RUN) recordkit audit-verify; \
+	else echo "RECORDKIT_DSN unset: verifying a throwaway database from the scripted flow"; \
+	$(RUN) recordkit audit-verify --demo; fi
 
 diagrams: ## regenerate the README Mermaid diagrams from code
 	$(call not_built,diagrams,phase 8 product)
@@ -83,5 +85,6 @@ verify: ## everything CI runs, plus the secret scan
 	$(MAKE) test
 	$(MAKE) ledgers
 	$(MAKE) claims-check
+	$(MAKE) audit-verify
 	$(MAKE) secret-scan
 	$(MAKE) split-check

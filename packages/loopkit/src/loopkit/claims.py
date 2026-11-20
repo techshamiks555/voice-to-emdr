@@ -35,7 +35,8 @@ _ALLOW = [
     r"\b(19|20)\d{2}-\d{2}(-\d{2})?(T[\d:.]+Z?)?\b",
     r"\b(19|20)\d{2}\b",
     r"\bv?\d+\.\d+\.\d+([-.+][0-9A-Za-z.]+)?\b",
-    r"\b(Python|python|uv|CPython|Pydantic|Ollama|PostgreSQL|Postgres) \d+(\.\d+)*\b",
+    r"\b(Python|python|uv|CPython|Pydantic|Ollama|PostgreSQL|Postgres|psycopg|OWL|SPARQL)"
+    r" \d+(\.\d+)*\b",
     r"\b\d{4}\.\d{4,5}(v\d+)?\b",
     r"\b[0-9a-f]{7,64}\b",
     r"^\s*\d+\.\s",
