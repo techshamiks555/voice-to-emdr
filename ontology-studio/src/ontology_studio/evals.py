@@ -298,6 +298,9 @@ def ledger_rows(module_root: Path, version: str) -> list[LedgerRow]:
                 **_common(meta, repro, module_root),
             )
         )
+    first = module_root / "ledger" / "raw" / f"impact-{version}-v1.jsonl"
+    if first.exists():
+        rows += _impact_rows(first, module_root, ("OS-L006", "OS-L007"), "first version")
     if impact.exists():
         meta, res = _load(impact)
         common = _common(meta, impact, module_root)
@@ -335,6 +338,39 @@ def ledger_rows(module_root: Path, version: str) -> list[LedgerRow]:
                 )
             )
     return rows
+
+
+def _impact_rows(raw: Path, module_root: Path, ids: tuple[str, str], label: str) -> list[LedgerRow]:
+    meta, res = _load(raw)
+    common = _common(meta, raw, module_root)
+    tp = sum(len(set(r["predicted"]) & set(r["actual"])) for r in res)
+    fp = sum(len(set(r["predicted"]) - set(r["actual"])) for r in res)
+    fn = sum(len(set(r["actual"]) - set(r["predicted"])) for r in res)
+    rec, prec = clopper_pearson(tp, tp + fn), clopper_pearson(tp, tp + fp)
+    return [
+        LedgerRow(
+            id=ids[0],
+            metric=f"impact analysis recall ({label})",
+            value=round(rec.estimate, 4),
+            ci_low=round(rec.low, 4),
+            ci_high=round(rec.high, 4),
+            ci_method=rec.method,
+            n=tp + fn,
+            raw_row='"actual"',
+            **common,
+        ),
+        LedgerRow(
+            id=ids[1],
+            metric=f"impact analysis precision ({label})",
+            value=round(prec.estimate, 4),
+            ci_low=round(prec.low, 4),
+            ci_high=round(prec.high, 4),
+            ci_method=prec.method,
+            n=tp + fp,
+            raw_row='"predicted"',
+            **common,
+        ),
+    ]
 
 
 def _common(meta: dict[str, Any], raw: Path, module_root: Path) -> dict[str, Any]:

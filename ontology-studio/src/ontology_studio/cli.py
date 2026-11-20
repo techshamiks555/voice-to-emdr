@@ -255,7 +255,8 @@ def cmd_bench(args: argparse.Namespace) -> int:
     meta = bench.bench_meta(
         f"{EMBED_SNAPSHOT} + {CHOOSER_SNAPSHOT}", config, st.root, args.run_date or utc_now()
     )
-    raw = st.root / "ledger" / "raw" / f"search-{version}.jsonl"
+    committed = st.root / "ledger" / "raw" / f"search-{version}.jsonl"
+    raw = Path(args.out) if args.out else committed
     t0 = time.perf_counter()
     bench.run_benchmark(
         index,
@@ -270,6 +271,55 @@ def cmd_bench(args: argparse.Namespace) -> int:
         f"{len(questions)} questions x {len(STRATEGIES)} strategies x {args.runs} runs -> "
         f"{raw} ({time.perf_counter() - t0:.1f} s)"
     )
+    if raw != committed and committed.exists():
+        summary = bench.compare_runs(committed, raw)
+        print(json.dumps(summary, indent=2))
+        return 0 if summary["identical_share"] == 1.0 else 1
+    return 0
+
+
+def cmd_suggest(args: argparse.Namespace) -> int:
+    from ontology_studio.suggest import suggest
+
+    st = _studio(args)
+    embed, _ = _clients(st)
+    index = _index(st, embed)
+    qvec = embed.embed(["search_query: " + args.narrative], dtype="float16")[0]
+    print(
+        json.dumps(
+            {
+                "ontology_version": index.version,
+                "codes": suggest(index, args.narrative, args.strategy, qvec=qvec, k=args.k),
+            }
+        )
+    )
+    return 0
+
+
+def cmd_suggest_eval(args: argparse.Namespace) -> int:
+    from ontology_studio import suggest
+
+    st = _studio(args)
+    embed, _ = _clients(st)
+    index = _index(st, embed)
+    reports = suggest.silver_reports(Path(args.data), st.store_for(index.version), args.n)
+    config = {
+        "n": args.n,
+        "seed": suggest.SEED,
+        "data": Path(args.data).name,
+        "ontology_version": index.version,
+        "narrative_chars": 1500,
+    }
+    meta = bench.bench_meta(EMBED_SNAPSHOT, config, st.root, args.run_date or utc_now())
+    raw = st.root / "ledger" / "raw" / f"suggest-{index.version}.jsonl"
+    suggest.run_eval(
+        index,
+        reports,
+        lambda text: embed.embed([text], purpose="narrative", dtype="float16")[0],
+        raw,
+        meta,
+    )
+    print(f"{len(reports)} reports -> {raw}")
     return 0
 
 
@@ -286,9 +336,21 @@ def cmd_eval(args: argparse.Namespace) -> int:
     meta = bench.bench_meta("n/a (deterministic code)", config, st.root, args.run_date or utc_now())
     raw = st.root / "ledger" / "raw"
     t0 = time.perf_counter()
-    g = evals.run_gate_eval(st, raw / f"gates-{version}.jsonl", meta)
-    i = evals.run_impact_eval(st, raw / f"impact-{version}.jsonl", meta)
-    r = evals.run_repro_eval(st, raw / f"repro-{version}.jsonl", meta)
+    g = (
+        evals.run_gate_eval(st, raw / f"gates-{version}.jsonl", meta)
+        if "gates" in args.only
+        else []
+    )
+    i = (
+        evals.run_impact_eval(st, raw / f"impact-{version}.jsonl", meta)
+        if "impact" in args.only
+        else []
+    )
+    r = (
+        evals.run_repro_eval(st, raw / f"repro-{version}.jsonl", meta)
+        if "repro" in args.only
+        else []
+    )
     print(
         f"gate cases {len(g)}, impact cases {len(i)}, rebuilds {len(r)} "
         f"({time.perf_counter() - t0:.1f} s)"
@@ -305,6 +367,10 @@ def cmd_ledger(args: argparse.Namespace) -> int:
         total += len(evals.write_ledger(st.root, version))
     for raw in sorted((st.root / "ledger" / "raw").glob("search-*.jsonl")):
         total += len(bench.write_ledger(raw, st.root))
+    from ontology_studio import suggest
+
+    for raw in sorted((st.root / "ledger" / "raw").glob("suggest-*.jsonl")):
+        total += len(suggest.write_ledger(raw, st.root))
     print(f"{total} search ledger rows written")
     return 0
 
@@ -363,8 +429,23 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--n", type=int, default=200)
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--run-date")
+    p.add_argument("--out", help="write raw results here and compare with the committed run")
+    p = add("suggest", cmd_suggest, "suggest IMDRF device-problem codes for a narrative")
+    p.add_argument("narrative")
+    p.add_argument("--strategy", choices=["keyword", "vector", "hybrid"], default="hybrid")
+    p.add_argument("-k", type=int, default=5)
+    p = add("suggest-eval", cmd_suggest_eval, "evaluate code suggestion on openFDA silver labels")
+    p.add_argument("--data", default="../data/processed/device-event-2025q1-p8.jsonl.gz")
+    p.add_argument("--n", type=int, default=300)
+    p.add_argument("--run-date")
     p = add("eval", cmd_eval, "run the gate, impact and reproducibility evals on the release")
     p.add_argument("--run-date")
+    p.add_argument(
+        "--only",
+        nargs="+",
+        default=["gates", "impact", "repro"],
+        choices=["gates", "impact", "repro"],
+    )
     add("ledger", cmd_ledger, "recompute ledger rows from raw benchmark results (offline)")
     add("corpus", cmd_corpus, "refresh the Part 803 paragraph corpus from eCFR")
     args = ap.parse_args(argv)

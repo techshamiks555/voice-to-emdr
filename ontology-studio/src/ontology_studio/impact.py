@@ -131,11 +131,19 @@ def analyse(
         for iri in sorted(links)
         if iri.removeprefix(IMDRF) in codes or iri.rsplit(":", 1)[-1] in codes
     }
+    # Contracts check existence, deprecation and parent, so only operations that can change
+    # those count: label, definition and mapping edits cannot break a contract, and a
+    # replacement concept is not itself changed by a deprecation.
+    breaking = set()
+    for op in cr.operations:
+        if isinstance(op, Deprecate | DeleteConcept | Move):
+            breaking.add(op.code)
+            breaking |= descendants(base, op.code)
     contracts = sorted(
         {
             e.key
             for e in expectations
-            if e.code in codes or (e.broader is not None and e.broader in codes)
+            if e.code in breaking or (e.broader is not None and e.broader in breaking)
         }
     )
     entries = None

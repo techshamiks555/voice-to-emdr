@@ -314,3 +314,20 @@ def bench_meta(
         "git_commit": git_commit(module_root),
         "run_date": run_date,
     }
+
+
+def compare_runs(committed: Path, replay: Path) -> dict[str, Any]:
+    """Compare a replay with the committed run: identical retrieval, and recall@5 per strategy."""
+    _, a = load_raw(committed)
+    _, b = load_raw(replay)
+    old = {(r["qid"], r["strategy"]): r["retrieved"] for r in a if r["run"] == 0}
+    new = {(r["qid"], r["strategy"]): r for r in b if r["run"] == 0}
+    same = sum(1 for k, r in new.items() if old.get(k) == r["retrieved"])
+    recall: dict[str, list[float]] = defaultdict(list)
+    for r in new.values():
+        recall[r["strategy"]].append(recall_at(r["retrieved"], r["gold"], 5))
+    return {
+        "rows": len(new),
+        "identical_share": same / len(new) if new else 0.0,
+        "recall_at_5": {s: round(float(np.mean(v)), 4) for s, v in sorted(recall.items())},
+    }

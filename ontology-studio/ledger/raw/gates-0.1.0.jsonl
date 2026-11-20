@@ -1,0 +1,31 @@
+{"meta": {"config": {"ontology_version": "0.1.0", "release_hash": "sha256:ac7236a9ed1345ab66d21fbb96349865c12daa256bd497e0adb2a616b284fada", "seed": 20261120}, "config_hash": "ca44212efd1012b3", "git_commit": "f3cc36539b46", "hardware": "12th Gen Intel(R) Core(TM) i5-12500H (16 threads); 46.7 GiB RAM; NVIDIA GeForce RTX 4050 Laptop GPU 6141 MiB VRAM, driver 580.178.04", "run_date": "2026-11-20T22:17:50Z", "seed": 20261120, "snapshot": "n/a (deterministic code)"}}
+{"case": "cycle-0", "expected": "reject", "gates_failed": ["shacl"], "kind": "cycle", "ontology_version": "0.1.0", "rejected": true}
+{"case": "dangling_mapping-0", "expected": "reject", "gates_failed": ["shacl"], "kind": "dangling_mapping", "ontology_version": "0.1.0", "rejected": true}
+{"case": "duplicate_pref_label-0", "expected": "reject", "gates_failed": ["shacl"], "kind": "duplicate_pref_label", "ontology_version": "0.1.0", "rejected": true}
+{"case": "delete_used_concept-0", "expected": "reject", "gates_failed": ["ids", "references"], "kind": "delete_used_concept", "ontology_version": "0.1.0", "rejected": true}
+{"case": "deprecate_used_without_replacement-0", "expected": "reject", "gates_failed": ["references", "shacl"], "kind": "deprecate_used_without_replacement", "ontology_version": "0.1.0", "rejected": true}
+{"case": "empty_definition-0", "expected": "reject", "gates_failed": ["shacl"], "kind": "empty_definition", "ontology_version": "0.1.0", "rejected": true}
+{"case": "missing_replacement-0", "expected": "reject", "gates_failed": ["shacl"], "kind": "missing_replacement", "ontology_version": "0.1.0", "rejected": true}
+{"case": "add_alt_label-0", "expected": "accept", "gates_failed": [], "kind": "add_alt_label", "ontology_version": "0.1.0", "rejected": false}
+{"case": "add_concept-0", "expected": "accept", "gates_failed": [], "kind": "add_concept", "ontology_version": "0.1.0", "rejected": false}
+{"case": "deprecate_with_replacement-0", "expected": "accept", "gates_failed": [], "kind": "deprecate_with_replacement", "ontology_version": "0.1.0", "rejected": false}
+{"case": "cycle-1", "expected": "reject", "gates_failed": ["shacl"], "kind": "cycle", "ontology_version": "0.1.0", "rejected": true}
+{"case": "dangling_mapping-1", "expected": "reject", "gates_failed": ["shacl"], "kind": "dangling_mapping", "ontology_version": "0.1.0", "rejected": true}
+{"case": "duplicate_pref_label-1", "expected": "reject", "gates_failed": ["shacl"], "kind": "duplicate_pref_label", "ontology_version": "0.1.0", "rejected": true}
+{"case": "delete_used_concept-1", "expected": "reject", "gates_failed": ["ids", "references"], "kind": "delete_used_concept", "ontology_version": "0.1.0", "rejected": true}
+{"case": "deprecate_used_without_replacement-1", "expected": "reject", "gates_failed": ["references", "shacl"], "kind": "deprecate_used_without_replacement", "ontology_version": "0.1.0", "rejected": true}
+{"case": "empty_definition-1", "expected": "reject", "gates_failed": ["shacl"], "kind": "empty_definition", "ontology_version": "0.1.0", "rejected": true}
+{"case": "missing_replacement-1", "expected": "reject", "gates_failed": ["shacl"], "kind": "missing_replacement", "ontology_version": "0.1.0", "rejected": true}
+{"case": "add_alt_label-1", "expected": "accept", "gates_failed": [], "kind": "add_alt_label", "ontology_version": "0.1.0", "rejected": false}
+{"case": "add_concept-1", "expected": "accept", "gates_failed": [], "kind": "add_concept", "ontology_version": "0.1.0", "rejected": false}
+{"case": "deprecate_with_replacement-1", "expected": "accept", "gates_failed": [], "kind": "deprecate_with_replacement", "ontology_version": "0.1.0", "rejected": false}
+{"case": "cycle-2", "expected": "reject", "gates_failed": ["shacl"], "kind": "cycle", "ontology_version": "0.1.0", "rejected": true}
+{"case": "dangling_mapping-2", "expected": "reject", "gates_failed": ["shacl"], "kind": "dangling_mapping", "ontology_version": "0.1.0", "rejected": true}
+{"case": "duplicate_pref_label-2", "expected": "reject", "gates_failed": ["shacl"], "kind": "duplicate_pref_label", "ontology_version": "0.1.0", "rejected": true}
+{"case": "delete_used_concept-2", "expected": "reject", "gates_failed": ["ids", "references"], "kind": "delete_used_concept", "ontology_version": "0.1.0", "rejected": true}
+{"case": "deprecate_used_without_replacement-2", "expected": "reject", "gates_failed": ["references", "shacl"], "kind": "deprecate_used_without_replacement", "ontology_version": "0.1.0", "rejected": true}
+{"case": "empty_definition-2", "expected": "reject", "gates_failed": ["shacl"], "kind": "empty_definition", "ontology_version": "0.1.0", "rejected": true}
+{"case": "missing_replacement-2", "expected": "reject", "gates_failed": ["shacl"], "kind": "missing_replacement", "ontology_version": "0.1.0", "rejected": true}
+{"case": "add_alt_label-2", "expected": "accept", "gates_failed": [], "kind": "add_alt_label", "ontology_version": "0.1.0", "rejected": false}
+{"case": "add_concept-2", "expected": "accept", "gates_failed": [], "kind": "add_concept", "ontology_version": "0.1.0", "rejected": false}
+{"case": "deprecate_with_replacement-2", "expected": "accept", "gates_failed": [], "kind": "deprecate_with_replacement", "ontology_version": "0.1.0", "rejected": false}
