@@ -1,0 +1,51 @@
+[
+  {
+    "claim": "No measured result yet. This module will measure the release-hash reproducibility check, seeded invalid change requests rejected out of planted, and recall@5 for each search strategy on a seeded question set.",
+    "id": "ontology-studio",
+    "last_updated": "2026-11-20",
+    "name": "Ontology Studio",
+    "status": "Design (not built)"
+  },
+  {
+    "claim": "No measured result yet. This module will measure judge agreement (Gwet's AC2 and Krippendorff's alpha) against MT-Bench human judgments, and coding F1 for each serving configuration.",
+    "id": "finetune-eval",
+    "last_updated": "2026-11-20",
+    "name": "Fine-Tune and Eval",
+    "status": "Design (not built)"
+  },
+  {
+    "claim": "No measured result yet. This module will measure hidden-check pass^k on enterprise-sandbox tasks and sandbox escape probes blocked out of attempted.",
+    "id": "agent-harness",
+    "last_updated": "2026-11-20",
+    "name": "Agent Harness",
+    "status": "Design (not built)"
+  },
+  {
+    "claim": "No measured result yet. This module will measure verifier and hidden-check pass rates for a random policy and local models, and the reward-hack log.",
+    "id": "enterprise-sandbox",
+    "last_updated": "2026-11-20",
+    "name": "Enterprise Sandbox",
+    "status": "Design (not built)"
+  },
+  {
+    "claim": "No measured result yet. This module will measure critical-token accuracy for lot numbers, serial numbers and dates on synthetic calls, and per-stage latency p50 and p95.",
+    "id": "voice-intake",
+    "last_updated": "2026-11-20",
+    "name": "Voice Intake",
+    "status": "Design (not built)"
+  },
+  {
+    "claim": "No measured result yet. This module will measure seeded regressions caught out of planted and false blocks on clean changes.",
+    "id": "release-gate",
+    "last_updated": "2026-11-20",
+    "name": "Release Gate",
+    "status": "Design (not built)"
+  },
+  {
+    "claim": "No measured result yet. This module will measure end-to-end triage recall by category on seeded synthetic calls, reported as misses out of reportable cases with an upper bound.",
+    "id": "product",
+    "last_updated": "2026-11-20",
+    "name": "Voice-to-eMDR",
+    "status": "Design (not built)"
+  }
+]

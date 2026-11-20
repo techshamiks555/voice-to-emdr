@@ -1,0 +1,12 @@
+{
+  "claim": "No measured result yet. This module will measure hidden-check pass^k on enterprise-sandbox tasks and sandbox escape probes blocked out of attempted.",
+  "id": "agent-harness",
+  "last_updated": "2026-11-20",
+  "ledger_ids": [],
+  "links": {
+    "repository": "https://github.com/techshamiks555/agent-harness",
+    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/agent-harness"
+  },
+  "name": "Agent Harness",
+  "status": "Design (not built)"
+}

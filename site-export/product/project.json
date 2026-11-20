@@ -1,0 +1,12 @@
+{
+  "claim": "No measured result yet. This module will measure end-to-end triage recall by category on seeded synthetic calls, reported as misses out of reportable cases with an upper bound.",
+  "id": "product",
+  "last_updated": "2026-11-20",
+  "ledger_ids": [],
+  "links": {
+    "repository": "https://github.com/techshamiks555/voice-to-emdr",
+    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/product"
+  },
+  "name": "Voice-to-eMDR",
+  "status": "Design (not built)"
+}

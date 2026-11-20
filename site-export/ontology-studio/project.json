@@ -1,0 +1,12 @@
+{
+  "claim": "No measured result yet. This module will measure the release-hash reproducibility check, seeded invalid change requests rejected out of planted, and recall@5 for each search strategy on a seeded question set.",
+  "id": "ontology-studio",
+  "last_updated": "2026-11-20",
+  "ledger_ids": [],
+  "links": {
+    "repository": "https://github.com/techshamiks555/ontology-studio",
+    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/ontology-studio"
+  },
+  "name": "Ontology Studio",
+  "status": "Design (not built)"
+}

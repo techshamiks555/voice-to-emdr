@@ -73,7 +73,7 @@ split: ## update the local split branch split/<dir> for M=<dir>
 	$(RUN) python scripts/split.py $(M)
 
 site-export: ## write site-export/ from project.json and docs/page.md
-	$(call not_built,site-export,phase 2 close)
+	$(RUN) python scripts/site_export.py
 
 cv-export: ## write .private/cv/ from project.json, ledgers and the owner's links
 	$(call not_built,cv-export,phase 10)

@@ -253,7 +253,11 @@ def cmd_bench(args: argparse.Namespace) -> int:
         "release_hash": st.releases.index()["releases"][version]["release_hash"],
     }
     meta = bench.bench_meta(
-        f"{EMBED_SNAPSHOT} + {CHOOSER_SNAPSHOT}", config, st.root, args.run_date or utc_now()
+        f"{EMBED_SNAPSHOT} + {CHOOSER_SNAPSHOT}",
+        config,
+        st.root,
+        args.run_date or args.started_utc,
+        commit=args.start_commit,
     )
     committed = st.root / "ledger" / "raw" / f"search-{version}.jsonl"
     raw = Path(args.out) if args.out else committed
@@ -310,7 +314,9 @@ def cmd_suggest_eval(args: argparse.Namespace) -> int:
         "ontology_version": index.version,
         "narrative_chars": 1500,
     }
-    meta = bench.bench_meta(EMBED_SNAPSHOT, config, st.root, args.run_date or utc_now())
+    meta = bench.bench_meta(
+        EMBED_SNAPSHOT, config, st.root, args.run_date or args.started_utc, commit=args.start_commit
+    )
     raw = st.root / "ledger" / "raw" / f"suggest-{index.version}.jsonl"
     suggest.run_eval(
         index,
@@ -401,7 +407,13 @@ def cmd_enrich_eval(args: argparse.Namespace) -> int:
         "ontology_version": version,
         "narratives": Path(args.narratives).name,
     }
-    meta = bench.bench_meta(ENRICH_SNAPSHOT, config, st.root, args.run_date or utc_now())
+    meta = bench.bench_meta(
+        ENRICH_SNAPSHOT,
+        config,
+        st.root,
+        args.run_date or args.started_utc,
+        commit=args.start_commit,
+    )
     service = Service(st)
     raw = st.root / "ledger" / "raw" / f"enrich-{version}.jsonl"
     res = enrich.run(
@@ -432,7 +444,13 @@ def cmd_eval(args: argparse.Namespace) -> int:
         "ontology_version": version,
         "release_hash": st.releases.index()["releases"][version]["release_hash"],
     }
-    meta = bench.bench_meta("n/a (deterministic code)", config, st.root, args.run_date or utc_now())
+    meta = bench.bench_meta(
+        "n/a (deterministic code)",
+        config,
+        st.root,
+        args.run_date or args.started_utc,
+        commit=args.start_commit,
+    )
     raw = st.root / "ledger" / "raw"
     t0 = time.perf_counter()
     g = (
@@ -558,6 +576,10 @@ def main(argv: list[str] | None = None) -> int:
     add("ledger", cmd_ledger, "recompute ledger rows from raw benchmark results (offline)")
     add("corpus", cmd_corpus, "refresh the Part 803 paragraph corpus from eCFR")
     args = ap.parse_args(argv)
+    # Run metadata is captured when the process starts, so a long run records the code
+    # and the time it actually started from, not those of a later commit.
+    args.started_utc = utc_now()
+    args.start_commit = bench.git_commit(Path.cwd())
     code: int = args.fn(args)
     return code
 

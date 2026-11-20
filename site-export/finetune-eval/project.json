@@ -1,0 +1,12 @@
+{
+  "claim": "No measured result yet. This module will measure judge agreement (Gwet's AC2 and Krippendorff's alpha) against MT-Bench human judgments, and coding F1 for each serving configuration.",
+  "id": "finetune-eval",
+  "last_updated": "2026-11-20",
+  "ledger_ids": [],
+  "links": {
+    "repository": "https://github.com/techshamiks555/finetune-eval",
+    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/finetune-eval"
+  },
+  "name": "Fine-Tune and Eval",
+  "status": "Design (not built)"
+}

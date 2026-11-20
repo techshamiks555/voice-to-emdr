@@ -1,0 +1,12 @@
+{
+  "claim": "No measured result yet. This module will measure critical-token accuracy for lot numbers, serial numbers and dates on synthetic calls, and per-stage latency p50 and p95.",
+  "id": "voice-intake",
+  "last_updated": "2026-11-20",
+  "ledger_ids": [],
+  "links": {
+    "repository": "https://github.com/techshamiks555/voice-intake",
+    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/voice-intake"
+  },
+  "name": "Voice Intake",
+  "status": "Design (not built)"
+}

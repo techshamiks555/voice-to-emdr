@@ -306,15 +306,22 @@ def write_ledger(raw: Path, module_root: Path, start_id: int = 10) -> list[Ledge
 
 
 def bench_meta(
-    snapshot: str, config: dict[str, Any], module_root: Path, run_date: str
+    snapshot: str,
+    config: dict[str, Any],
+    module_root: Path,
+    run_date: str,
+    commit: str | None = None,
 ) -> dict[str, Any]:
     return {
         "snapshot": snapshot,
         "seed": SEED,
         "config_hash": hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()[:16],
         "config": config,
-        "hardware": hardware.summary(use_gpu=True),
-        "git_commit": git_commit(module_root),
+        # The GPU is listed only when a step really ran on it; this build's model calls
+        # ran on CPU because CUDA initialisation failed (see DECISIONS.md).
+        "hardware": hardware.summary(use_gpu=False)
+        + ("; model calls served by Ollama on CPU" if snapshot.startswith("ollama/") else ""),
+        "git_commit": commit or git_commit(module_root),
         "run_date": run_date,
     }
 
