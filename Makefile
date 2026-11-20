@@ -12,7 +12,8 @@ M ?=
 TEST_DIRS := $(if $(P),$(P),$(CORE) $(MODULES))
 # Statistics code outside the core packages is type-checked too (AGENTS.md section 7).
 STATS := finetune-eval/src/finetune_eval/judge.py finetune-eval/src/finetune_eval/judge_report.py \
-	finetune-eval/src/finetune_eval/prefaudit.py
+	finetune-eval/src/finetune_eval/prefaudit.py finetune-eval/src/finetune_eval/coding.py \
+	finetune-eval/src/finetune_eval/coding_report.py
 TYPED := $(foreach d,$(TEST_DIRS),$(if $(filter packages/%,$(d)),$(d)/src,)) \
 	$(foreach f,$(STATS),$(if $(filter $(firstword $(subst /, ,$(f))),$(TEST_DIRS)),$(f),))
 

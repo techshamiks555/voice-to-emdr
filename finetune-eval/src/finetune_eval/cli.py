@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from finetune_eval import judge, judge_report, mtbench, prefaudit
+from finetune_eval import coding, judge, judge_report, mtbench, prefaudit
 from loopkit import hardware
 from loopkit.cache import canonical_json
 from loopkit.checkpoint import run_items
@@ -194,6 +194,85 @@ def cmd_prefaudit(args: argparse.Namespace) -> int:
     return 0
 
 
+CODERS = {
+    **JUDGES,
+    "qwen3-8b": "ollama/qwen3:8b@sha256:"
+    "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41#Q4_K_M",
+}
+CANDIDATES = "artifacts/candidates-test-2025q1.jsonl"
+TEST_DATA = "processed/device-event-2025q1-p8.jsonl.gz"
+
+
+def coding_inputs(root: Path) -> tuple[list[coding.Example], dict[str, Any]]:
+    from mdrkit.terminology import find_file, load_terms
+
+    examples = coding.load_examples(root / CANDIDATES, [data_dir(root) / TEST_DATA])
+    terms = load_terms(find_file(root, root.parent, root / "data", root.parent / "data"))
+    return examples, terms
+
+
+def cmd_coding_run(args: argparse.Namespace) -> int:
+    root = module_root()
+    examples, terms = coding_inputs(root)
+    examples = examples[: args.n]
+    snapshot = CODERS[args.model]
+    mode = "structured" if args.structured else "free"
+    client = ModelClient(snapshot, root / "cache" / f"coding-{args.model}")
+    raw = root / "ledger" / "raw" / f"coding-{args.model}-{mode}.jsonl"
+    config = {
+        "model": args.model,
+        "mode": mode,
+        "n": len(examples),
+        "candidates": CANDIDATES,
+        "candidates_sha256": coding.artifact_sha256(root / CANDIDATES),
+        "temperature": 0.0,
+        "max_tokens": 60,
+    }
+    meta_path = raw.with_suffix(".meta.json")
+    if not meta_path.exists():
+        raw.parent.mkdir(parents=True, exist_ok=True)
+        meta_path.write_text(
+            json.dumps(meta(args, snapshot, config), indent=2, sort_keys=True) + "\n"
+        )
+
+    def work(ex: coding.Example) -> dict[str, Any]:
+        res = client.chat(
+            coding.prompt(ex, terms),
+            temperature=0.0,
+            seed=0,
+            max_tokens=60,
+            json_schema=coding.schema(ex.candidates) if args.structured else None,
+            think=False if "qwen3" in snapshot else None,
+            purpose="coding",
+        )
+        codes = coding.parse_codes(res.text)
+        return {
+            "report_number": ex.report_number,
+            "pred": codes or [],
+            "parse_ok": codes is not None,
+            "seconds": res.seconds,
+            "input_tokens": res.input_tokens,
+            "output_tokens": res.output_tokens,
+        }
+
+    t0 = time.perf_counter()
+    rows = run_items(examples, lambda e: e.report_number, work, raw)
+    print(f"{args.model} {mode}: {len(rows)} reports ({time.perf_counter() - t0:.0f} s)")
+    return 0
+
+
+def cmd_coding_report(args: argparse.Namespace) -> int:
+    from finetune_eval import coding_report
+
+    root = module_root()
+    examples, terms = coding_inputs(root)
+    rows = coding_report.ledger_rows(root, examples, set(terms))
+    coding_report.write(root, rows)
+    for r in rows:
+        print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fe-eval")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -209,6 +288,13 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("prefaudit", help="audit a preference dataset and write its card")
     p.add_argument("--dataset", choices=["mtbench-human", "coding-pairs"], default="mtbench-human")
     p.set_defaults(fn=cmd_prefaudit)
+    p = sub.add_parser("coding-run", help="run one serving configuration on the coding eval")
+    p.add_argument("--model", choices=list(CODERS), required=True)
+    p.add_argument("--structured", action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument("--n", type=int, default=100)
+    p.set_defaults(fn=cmd_coding_run)
+    p = sub.add_parser("coding-report", help="coding scores, serving latency and ledger rows")
+    p.set_defaults(fn=cmd_coding_report)
     args = ap.parse_args(argv)
     args.started_utc = utc_now()
     args.start_commit = git_commit(Path.cwd())

@@ -12,8 +12,10 @@ import io
 from dataclasses import dataclass
 from pathlib import Path
 
-URL = ("https://evs.nci.nih.gov/ftp1/FDA/CDRH/Archive/CDRH_2026/"
-       "FDA-CDRH_NCIt_Terminology_Subsets_2026-08-31.txt")
+URL = (
+    "https://evs.nci.nih.gov/ftp1/FDA/CDRH/Archive/CDRH_2026/"
+    "FDA-CDRH_NCIt_Terminology_Subsets_2026-08-31.txt"
+)
 SHA256 = "59359a90a6cbec9e293409fc1aff689a05e1516340b79b4d9200f915978bd111"
 FILENAME = "FDA-CDRH_NCIt_Terminology_Subsets.txt"
 
@@ -53,9 +55,15 @@ def load_terms(path: Path, *, verify: bool = True) -> dict[str, Term]:
             continue
         code = r[8].strip().removeprefix("IMDRF:")
         alt = r[3].strip() if r[3].strip().lower() != r[5].strip().lower() else ""
-        terms[code] = Term(code=code, subset=r[1].strip(), label=r[5].strip(), alt_label=alt,
-                           definition=r[7].strip() or r[4].strip(), fda_code=r[6].strip(),
-                           ncit_code=r[2].strip())
+        terms[code] = Term(
+            code=code,
+            subset=r[1].strip(),
+            label=r[5].strip(),
+            alt_label=alt,
+            definition=r[7].strip() or r[4].strip(),
+            fda_code=r[6].strip(),
+            ncit_code=r[2].strip(),
+        )
     return terms
 
 
