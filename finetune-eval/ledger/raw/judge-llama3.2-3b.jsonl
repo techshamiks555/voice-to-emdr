@@ -98,3 +98,7 @@
 {"input_tokens": 532, "item": "q140-t1-alpaca-13b-vs-llama-13b", "item_key": "q140-t1-alpaca-13b-vs-llama-13b|0|1", "output_tokens": 8, "seconds": 4.2496, "seed": 0, "swap": true, "verdict": "B", "winner": "model_a"}
 {"input_tokens": 1013, "item": "q140-t1-vicuna-13b-v1.2-vs-gpt-4", "item_key": "q140-t1-vicuna-13b-v1.2-vs-gpt-4|0|0", "output_tokens": 8, "seconds": 11.9313, "seed": 0, "swap": false, "verdict": "B", "winner": "model_b"}
 {"input_tokens": 1013, "item": "q140-t1-vicuna-13b-v1.2-vs-gpt-4", "item_key": "q140-t1-vicuna-13b-v1.2-vs-gpt-4|0|1", "output_tokens": 8, "seconds": 12.5364, "seed": 0, "swap": true, "verdict": "A", "winner": "model_b"}
+{"input_tokens": 1455, "item": "q140-t2-gpt-3.5-turbo-vs-alpaca-13b", "item_key": "q140-t2-gpt-3.5-turbo-vs-alpaca-13b|0|0", "output_tokens": 8, "seconds": 21.1315, "seed": 0, "swap": false, "verdict": "A", "winner": "model_a"}
+{"input_tokens": 1455, "item": "q140-t2-gpt-3.5-turbo-vs-alpaca-13b", "item_key": "q140-t2-gpt-3.5-turbo-vs-alpaca-13b|0|1", "output_tokens": 8, "seconds": 19.8337, "seed": 0, "swap": true, "verdict": "B", "winner": "model_a"}
+{"input_tokens": 713, "item": "q141-t1-gpt-3.5-turbo-vs-gpt-4", "item_key": "q141-t1-gpt-3.5-turbo-vs-gpt-4|0|0", "output_tokens": 8, "seconds": 11.1312, "seed": 0, "swap": false, "verdict": "A", "winner": "model_a"}
+{"input_tokens": 713, "item": "q141-t1-gpt-3.5-turbo-vs-gpt-4", "item_key": "q141-t1-gpt-3.5-turbo-vs-gpt-4|0|1", "output_tokens": 8, "seconds": 10.4393, "seed": 0, "swap": true, "verdict": "A", "winner": "model_b"}

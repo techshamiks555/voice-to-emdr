@@ -1,0 +1,232 @@
+"""`sandbox`: baselines, ledger rows, the Workbench and the eMDR gateway, locally."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import time
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from enterprise_sandbox.env import TASKS, Env, episode_record
+from enterprise_sandbox.policies import model_policy, oracle, random_policy
+from loopkit import hardware
+from loopkit.cache import canonical_json
+from loopkit.client import ModelClient
+from loopkit.ledger import LedgerRow, upsert_rows, utc_now
+from loopkit.stats import bootstrap_ci, clopper_pearson, zero_count_upper_bound
+
+MODELS = {
+    "llama3.1-8b": "ollama/llama3.1:8b@sha256:"
+    "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e#Q4_K_M",
+    "qwen3-8b": "ollama/qwen3:8b@sha256:"
+    "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41#Q4_K_M",
+    "qwen3-4b": "ollama/qwen3:4b@sha256:"
+    "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M",
+}
+
+
+def module_root() -> Path:
+    here = Path.cwd()
+    for cand in (here, here / "enterprise-sandbox"):
+        if (cand / "evals.yaml").exists() and (cand / "src" / "enterprise_sandbox").exists():
+            return cand
+    raise SystemExit("run from the enterprise-sandbox folder")
+
+
+def git_commit(root: Path) -> str:
+    out = subprocess.run(
+        ["git", "rev-parse", "--short=12", "HEAD"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain", "--", "src"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    return (out + ("+dirty" if dirty else "")) if out else "unknown"
+
+
+def cmd_baselines(args: argparse.Namespace) -> int:
+    root = module_root()
+    snapshot = MODELS[args.model] if args.policy == "model" else "n/a (deterministic code)"
+    name = args.policy if args.policy != "model" else f"model-{args.model}"
+    raw = root / "ledger" / "raw" / f"episodes-{name}.jsonl"
+    meta = {
+        "snapshot": snapshot,
+        "policy": name,
+        "tasks": args.tasks,
+        "seeds": args.seeds,
+        "difficulties": args.difficulties,
+        "run_date": args.started_utc,
+        "git_commit": args.start_commit,
+        "hardware": hardware.summary(use_gpu=False)
+        + ("; model calls served by Ollama on CPU" if args.policy == "model" else ""),
+    }
+    meta["config_hash"] = hashlib.sha256(
+        canonical_json({k: meta[k] for k in ("policy", "tasks", "seeds", "difficulties")}).encode()
+    ).hexdigest()[:16]
+    done: set[tuple[str, int, int]] = set()
+    if raw.exists():
+        for line in raw.read_text().splitlines()[1:]:
+            r = json.loads(line)
+            done.add((r["task"], r["seed"], r["difficulty"]))
+    else:
+        raw.parent.mkdir(parents=True, exist_ok=True)
+        raw.write_text(json.dumps({"meta": meta}, sort_keys=True) + "\n")
+    client = None
+    if args.policy == "model":
+        client = ModelClient(snapshot, root / "cache" / f"policy-{args.model}")
+    t0 = time.perf_counter()
+    for task in args.tasks:
+        for difficulty in args.difficulties:
+            for seed in args.seeds:
+                if (task, seed, difficulty) in done:
+                    continue
+                with tempfile.TemporaryDirectory() as tmp:
+                    env = Env(task, seed, difficulty, workdir=Path(tmp))
+                    if args.policy == "oracle":
+                        reward = oracle(env)
+                    elif args.policy == "naive":
+                        reward = oracle(env, naive=True)
+                    elif args.policy == "random":
+                        reward = random_policy(env, seed)
+                    else:
+                        assert client is not None
+
+                        def chat(messages: list[dict[str, str]]) -> str:
+                            return client.chat(
+                                messages,
+                                temperature=0.0,
+                                seed=seed,
+                                max_tokens=300,
+                                think=False if "qwen3" in snapshot else None,
+                                purpose="sandbox policy",
+                            ).text
+
+                        reward = model_policy(env, chat, max_turns=args.max_turns)
+                    rec = episode_record(env, name, reward)
+                with raw.open("a") as fh:
+                    fh.write(json.dumps(rec, sort_keys=True) + "\n")
+                print(
+                    f"{name} {task} d{difficulty} s{seed}: reward {rec['reward']}, "
+                    f"hidden {'pass' if rec['hidden_passed'] else 'fail'}"
+                )
+    print(f"done in {time.perf_counter() - t0:.0f} s -> {raw}")
+    return 0
+
+
+def ledger_rows(root: Path) -> list[LedgerRow]:
+    rows: list[LedgerRow] = []
+    order = ["oracle", "naive", "random"]
+    raws = sorted(
+        (root / "ledger" / "raw").glob("episodes-*.jsonl"),
+        key=lambda p: (order.index(p.stem[9:]) if p.stem[9:] in order else 9, p.stem),
+    )
+    nid = 1
+    for raw in raws:
+        lines = [json.loads(x) for x in raw.read_text().splitlines() if x.strip()]
+        meta, eps = lines[0]["meta"], lines[1:]
+        name = meta["policy"]
+        by_task: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for e in eps:
+            by_task[e["task"]].append(e)
+        common = dict(
+            run_date=meta["run_date"],
+            model_snapshot_id=meta["snapshot"],
+            temperature=0.0 if name.startswith("model") else None,
+            seed=None,
+            config_hash=meta["config_hash"],
+            hardware=meta["hardware"],
+            raw_file=str(raw.relative_to(root)),
+            git_commit=meta["git_commit"],
+        )
+        for task in TASKS:
+            es = by_task.get(task, [])
+            if not es:
+                continue
+            passes = sum(e["hidden_passed"] for e in es)
+            if passes == 0:
+                ub = zero_count_upper_bound(len(es))
+                lo, hi, method = 0.0, ub.high, ub.method
+            else:
+                cp = clopper_pearson(passes, len(es))
+                lo, hi, method = cp.low, cp.high, cp.method
+            rows.append(
+                LedgerRow(
+                    id=f"ES-L{nid:03d}",
+                    metric=f"hidden-check pass rate, {name}, "
+                    f"task {task}, difficulties {sorted({e['difficulty'] for e in es})}",
+                    value=round(passes / len(es), 4),
+                    ci_low=round(lo, 4),
+                    ci_high=round(hi, 4),
+                    ci_method=method,
+                    n=len(es),
+                    raw_row=f'"task": "{task}"',
+                    **common,
+                )
+            )
+            nid += 1
+            rewards = np.array([e["reward"] for e in es])
+            ci = bootstrap_ci(rewards, seed=20261120)
+            rows.append(
+                LedgerRow(
+                    id=f"ES-L{nid:03d}",
+                    metric=f"mean training reward, {name}, task {task}",
+                    value=round(ci.estimate, 4),
+                    ci_low=round(ci.low, 4),
+                    ci_high=round(ci.high, 4),
+                    ci_method=ci.method,
+                    n=ci.n,
+                    raw_row=f'"task": "{task}"',
+                    **common,
+                )
+            )
+            nid += 1
+    return rows
+
+
+def cmd_ledger(args: argparse.Namespace) -> int:
+    root = module_root()
+    rows = ledger_rows(root)
+    if rows:
+        upsert_rows(root / "ledger" / "ledger.jsonl", rows)
+    for r in rows:
+        print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="sandbox")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("baselines", help="run a policy over tasks, seeds and difficulties")
+    p.add_argument("--policy", choices=["oracle", "naive", "random", "model"], required=True)
+    p.add_argument("--model", choices=list(MODELS), default="qwen3-8b")
+    p.add_argument("--tasks", nargs="+", default=list(TASKS))
+    p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    p.add_argument("--difficulties", type=int, nargs="+", default=[1, 2, 3])
+    p.add_argument("--max-turns", type=int, default=40)
+    p.set_defaults(fn=cmd_baselines)
+    p = sub.add_parser("ledger", help="recompute ledger rows from raw episodes (offline)")
+    p.set_defaults(fn=cmd_ledger)
+    args = ap.parse_args(argv)
+    args.started_utc = utc_now()
+    args.start_commit = git_commit(Path.cwd())
+    code: int = args.fn(args)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
