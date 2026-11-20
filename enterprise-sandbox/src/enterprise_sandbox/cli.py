@@ -106,7 +106,7 @@ def cmd_baselines(args: argparse.Namespace) -> int:
                     else:
                         assert client is not None
 
-                        def chat(messages: list[dict[str, str]]) -> str:
+                        def chat(messages: list[dict[str, str]], seed: int = seed) -> str:
                             return client.chat(
                                 messages,
                                 temperature=0.0,
@@ -130,7 +130,7 @@ def cmd_baselines(args: argparse.Namespace) -> int:
 
 def ledger_rows(root: Path) -> list[LedgerRow]:
     rows: list[LedgerRow] = []
-    order = ["oracle", "naive", "random"]
+    order = ["oracle", "naive-v1", "naive", "random"]
     raws = sorted(
         (root / "ledger" / "raw").glob("episodes-*.jsonl"),
         key=lambda p: (order.index(p.stem[9:]) if p.stem[9:] in order else 9, p.stem),
@@ -139,7 +139,9 @@ def ledger_rows(root: Path) -> list[LedgerRow]:
     for raw in raws:
         lines = [json.loads(x) for x in raw.read_text().splitlines() if x.strip()]
         meta, eps = lines[0]["meta"], lines[1:]
-        name = meta["policy"]
+        # The file name carries the variant (for example naive-v1, run against the first
+        # training verifier), so rows from before and after a verifier patch stay apart.
+        name = raw.stem.removeprefix("episodes-")
         by_task: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for e in eps:
             by_task[e["task"]].append(e)

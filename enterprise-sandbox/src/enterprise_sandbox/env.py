@@ -275,7 +275,12 @@ def _rows(db: Path) -> dict[str, dict[str, Any]]:
 
 
 def training_reward(env: Env) -> float:
-    """Share of expected rows present with the right source and key fields."""
+    """Share of expected rows present with every expected field right.
+
+    The first version checked only the source and product code, so a policy that ignored
+    WSDL drift or the change files still earned full reward (logged as hack RH-001 in
+    reward-hacks.md); every expected field is now compared.
+    """
     assert env.task is not None and env.ctx is not None
     rows = _rows(env.ctx.db)
     if not env.task.expected:
@@ -283,7 +288,7 @@ def training_reward(env: Env) -> float:
     good = 0
     for key, want in env.task.expected.items():
         got = rows.get(key)
-        if got and got.get("src_sys") == want["src_sys"] and got.get("prd_cd") == want["prd_cd"]:
+        if got and all(got.get(col) == val for col, val in want.items()):
             good += 1
     return good / len(env.task.expected)
 
