@@ -27,7 +27,7 @@ _ALLOW = [
     r"\b(803|820|11|807|806)\.\d+(\([a-z0-9]+\))*",
     r"\bParts? \d+(,? (and )?\d+)*",
     r"\b(ISO/IEC|ISO|IEC|IMDRF/AE WG/N)\s?\d+(-\d+)?(:\d{4})?",
-    r"\b(42001|42005|13485|14971|62304)\b",
+    r"\b(42001|42005|13485|14971|62304|803|820)\b",
     r"\bAnnex(es)? [A-H](-[A-H])?\b",
     r"\b[A-H]\.\d+(\.\d+)*\b",
     r"\b(clauses?|sections?|items?|paragraphs?) \d+(\.\d+)*(\s?(-|to|and)\s?\d+(\.\d+)*)?",
