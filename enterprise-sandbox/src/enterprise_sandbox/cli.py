@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import getpass
 import hashlib
 import json
+import os
+import secrets
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -48,6 +52,8 @@ def module_root() -> Path:
 
 
 def git_commit(root: Path) -> str:
+    if shutil.which("git") is None:
+        return "unknown"
     out = subprocess.run(
         ["git", "rev-parse", "--short=12", "HEAD"],
         cwd=root,
@@ -218,6 +224,86 @@ def cmd_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_add_user(args: argparse.Namespace) -> int:
+    from enterprise_sandbox.serve import add_user
+
+    if args.password_stdin:
+        password = sys.stdin.readline().rstrip("\n")
+    else:
+        password = getpass.getpass(f"password for {args.sub} (typed, not echoed): ")
+        if password != getpass.getpass("again: "):
+            raise SystemExit("passwords differ")
+    add_user(
+        Path(args.runtime) / "oidc" / "users.json",
+        args.sub,
+        args.name,
+        args.role,
+        password,
+        scripted=args.scripted,
+    )
+    print(f"account {args.sub} ({args.role}) stored as an scrypt hash")
+    return 0
+
+
+def cmd_stack_init(args: argparse.Namespace) -> int:
+    """Write the Compose .env and the SFTP client key locally; never prints either."""
+    root = module_root()
+    env = root / ".env"
+    if not env.exists():
+        env.write_text(f"POSTGRES_PASSWORD={secrets.token_urlsafe(24)}\n")
+        env.chmod(0o600)
+        print(f"wrote {env.name} (git-ignored)")
+    key = root / ".runtime" / "sftp" / "feed_key"
+    if not key.exists():
+        key.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "sandbox-feed", "-f", str(key)],
+            check=True,
+        )
+        print(f"wrote {key.relative_to(root)} and .pub (git-ignored)")
+    return 0
+
+
+def _wait_for_db(dsn: str, timeout: float = 60.0) -> None:
+    import psycopg
+
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            with psycopg.connect(dsn, connect_timeout=2):
+                return
+        except psycopg.OperationalError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(1)
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    from enterprise_sandbox.serve import start
+    from recordkit.testing import throwaway_postgres
+
+    def run(dsn: str, label: str) -> None:
+        stack = start(dsn, Path(args.runtime), host=args.host, public_host=args.public_host)
+        print(f"database: {label}; seeded {stack.seeded_cases} synthetic cases")
+        for name, url in stack.urls.items():
+            print(f"  {name:9s} {url}")
+        print("local only; Ctrl-C stops every service")
+        try:
+            while True:
+                time.sleep(3600)
+        except KeyboardInterrupt:
+            stack.stop()
+
+    dsn = os.environ.get("RECORDKIT_DSN")
+    if dsn:
+        _wait_for_db(dsn)
+        run(dsn, "RECORDKIT_DSN")
+    else:
+        with throwaway_postgres() as tmp_dsn:
+            run(tmp_dsn, "throwaway PostgreSQL container, removed on exit")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="sandbox")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -233,6 +319,21 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_baselines)
     p = sub.add_parser("ledger", help="recompute ledger rows from raw episodes (offline)")
     p.set_defaults(fn=cmd_ledger)
+    p = sub.add_parser("add-user", help="add a local Workbench account (password typed)")
+    p.add_argument("sub")
+    p.add_argument("--name", required=True)
+    p.add_argument("--role", choices=["reviewer", "approver"], required=True)
+    p.add_argument("--scripted", action="store_true", help="label as a scripted fixture account")
+    p.add_argument("--password-stdin", action="store_true", help="read the password from stdin")
+    p.add_argument("--runtime", default=".runtime")
+    p.set_defaults(fn=cmd_add_user)
+    p = sub.add_parser("serve", help="run legacy services, OIDC, gateway mock and Workbench")
+    p.add_argument("--runtime", default=".runtime")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--public-host", default=None, help="host name browsers use (Compose)")
+    p.set_defaults(fn=cmd_serve)
+    p = sub.add_parser("stack-init", help="write the Compose .env and SFTP key (local only)")
+    p.set_defaults(fn=cmd_stack_init)
     args = ap.parse_args(argv)
     args.started_utc = utc_now()
     args.start_commit = git_commit(Path.cwd())

@@ -1,0 +1,17 @@
+# Allowlist: images get only what they install. .private/, data and caches never enter one.
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!*/pyproject.toml
+!*/README.md
+!packages/
+!enterprise-sandbox/
+enterprise-sandbox/cache/
+enterprise-sandbox/ledger/
+enterprise-sandbox/demo/
+enterprise-sandbox/.runtime/
+enterprise-sandbox/.env
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/

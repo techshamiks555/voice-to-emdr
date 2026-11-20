@@ -1,0 +1,57 @@
+# Local sandbox enterprise. Every port binds to 127.0.0.1; never expose it publicly.
+# First run: `sandbox stack-init` (writes .env and the SFTP key under .runtime/, both
+# git-ignored), add an account with
+# `docker compose run --rm app sandbox add-user <name> --name ... --role reviewer --runtime /runtime`,
+# then `docker compose up -d`; `docker compose down -v` removes everything.
+# Status: the image builds and the db and sftp services start under podman 3.4.4 with
+# podman-compose 1.6.0, but that pairing creates a network without service-name DNS, so
+# the app cannot reach `db` there. The full stack has not been verified; `sandbox serve`
+# on the host (`make workbench`) is the verified path.
+name: v2e-enterprise-sandbox
+
+services:
+  db:
+    image: docker.io/library/postgres:16-alpine@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run sandbox stack-init first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: ..
+      dockerfile: enterprise-sandbox/docker/Dockerfile
+    image: localhost/v2e-enterprise-sandbox:dev
+    environment:
+      RECORDKIT_DSN: postgresql://postgres:${POSTGRES_PASSWORD:?run sandbox stack-init first}@db:5432/postgres
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - runtime:/runtime
+      - drop:/runtime/drop
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8090:8090"
+      - "127.0.0.1:8091:8091"
+      - "127.0.0.1:8092:8092"
+      - "127.0.0.1:8093:8093"
+
+  sftp:
+    image: docker.io/atmoz/sftp:alpine@sha256:c5fb9e4beb8b7054a4c0b65c5e11df47cc20da95ad6002e88aecff62bab06372
+    command: feed::1001
+    volumes:
+      - drop:/home/feed/drop:ro
+      - ./.runtime/sftp/feed_key.pub:/home/feed/.ssh/keys/feed_key.pub:ro
+    ports:
+      - "127.0.0.1:2222:22"
+
+volumes:
+  pgdata:
+  runtime:
+  drop:
