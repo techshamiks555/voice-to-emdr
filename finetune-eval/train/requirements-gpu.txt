@@ -1,0 +1,10 @@
+# Pinned training stack for a CUDA machine (checked on PyPI 2026-11-21). Install in a
+# separate environment: uv venv && uv pip install -r requirements-gpu.txt
+# torch 2.14.x wheels on PyPI target CUDA 13.0; use the matching PyTorch index for older drivers.
+torch==2.14.0
+transformers==5.22.0
+trl==1.18.2
+peft==0.22.0
+accelerate==1.16.0
+bitsandbytes==0.50.2
+datasets==5.2.0

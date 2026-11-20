@@ -273,6 +273,108 @@ def cmd_coding_report(args: argparse.Namespace) -> int:
     return 0
 
 
+TRAIN_DATA = [
+    "processed/device-event-2023q2-p7.jsonl.gz",
+    "processed/device-event-2023q4-p7.jsonl.gz",
+]
+TRAIN_CANDIDATES = "artifacts/candidates-train-2023.jsonl"
+
+
+def cmd_training_data(args: argparse.Namespace) -> int:
+    from finetune_eval import trainingdata
+    from mdrkit.terminology import find_file, load_terms
+
+    root = module_root()
+    terms = load_terms(find_file(root, root.parent, root / "data", root.parent / "data"))
+    examples = coding.load_examples(
+        root / TRAIN_CANDIDATES, [data_dir(root) / d for d in TRAIN_DATA]
+    )
+    out = root / "data" / "train"
+    sft = trainingdata.sft_records(examples, terms)
+    pairs = trainingdata.preference_pairs(examples, terms)
+    trainingdata.write_jsonl(out / "sft.jsonl", sft)
+    trainingdata.write_jsonl(out / "dpo.jsonl", pairs)
+    trainingdata.write_jsonl(
+        out / "grpo.jsonl",
+        [
+            {"prompt": r["messages"][:-1], "gold": list(ex.gold)}
+            for r, ex in zip(sft, examples, strict=True)
+        ],
+    )
+    (out / "known_codes.json").write_text(json.dumps(sorted(terms)))
+    pair_dir = root / "data" / "pairs"
+    trainingdata.write_jsonl(pair_dir / "coding-dpo-pairs.jsonl", pairs)
+    print(f"{len(sft)} SFT records, {len(pairs)} preference pairs from the 2023 training period")
+    return 0
+
+
+def cmd_caft_check(args: argparse.Namespace) -> int:
+    import numpy as np
+
+    from finetune_eval import trainingdata
+    from loopkit.ledger import LedgerRow, upsert_rows
+    from loopkit.stats import bootstrap_ci, paired_bootstrap
+    from mdrkit.terminology import find_file, load_terms
+
+    root = module_root()
+    terms = load_terms(find_file(root, root.parent, root / "data", root.parent / "data"))
+    code_of = {t.label.lower(): c for c, t in terms.items() if c.startswith("A")}
+    res = trainingdata.manufacturer_signal([data_dir(root) / d for d in TRAIN_DATA], code_of)
+    raw = root / "ledger" / "raw" / "caft-check.json"
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    m = meta(
+        args,
+        "n/a (deterministic code)",
+        {"seed": SEED, "split": "80/20 seeded", "data": TRAIN_DATA},
+    )
+    raw.write_text(json.dumps({"meta": m, "result": res}, sort_keys=True) + "\n")
+    hits, base = np.array(res["hits"], float), np.array(res["hits_base"], float)
+    ci = bootstrap_ci(hits, seed=SEED)
+    diff = paired_bootstrap(hits, base, seed=SEED)
+    common = dict(
+        run_date=m["run_date"],
+        model_snapshot_id=m["snapshot"],
+        temperature=None,
+        seed=SEED,
+        config_hash=m["config_hash"],
+        hardware=m["hardware"],
+        raw_file="ledger/raw/caft-check.json",
+        git_commit=m["git_commit"],
+    )
+    rows = [
+        LedgerRow(
+            id="FE-L200",
+            metric="top-1 code accuracy from manufacturer identity alone, "
+            "2023 training period (held-out 20%)",
+            value=round(ci.estimate, 4),
+            ci_low=round(ci.low, 4),
+            ci_high=round(ci.high, 4),
+            ci_method=ci.method,
+            n=ci.n,
+            raw_row='"acc_manufacturer"',
+            **common,
+        ),
+        LedgerRow(
+            id="FE-L201",
+            metric="manufacturer-only accuracy minus most-frequent-code "
+            "accuracy, 2023 training period",
+            value=round(diff.estimate, 4),
+            ci_low=round(diff.interval.low, 4),
+            ci_high=round(diff.interval.high, 4),
+            ci_method=diff.interval.method,
+            n=diff.interval.n,
+            raw_row='"acc_majority"',
+            notes=f"most frequent code accuracy {res['acc_majority']:.4f}; "
+            f"{res['manufacturers']} manufacturers",
+            **common,
+        ),
+    ]
+    upsert_rows(root / "ledger" / "ledger.jsonl", rows)
+    for r in rows:
+        print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n} {r.notes}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fe-eval")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -295,6 +397,10 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_coding_run)
     p = sub.add_parser("coding-report", help="coding scores, serving latency and ledger rows")
     p.set_defaults(fn=cmd_coding_report)
+    p = sub.add_parser("training-data", help="build SFT, preference and GRPO data (2023 only)")
+    p.set_defaults(fn=cmd_training_data)
+    p = sub.add_parser("caft-check", help="does manufacturer identity predict codes in training?")
+    p.set_defaults(fn=cmd_caft_check)
     args = ap.parse_args(argv)
     args.started_utc = utc_now()
     args.start_commit = git_commit(Path.cwd())
