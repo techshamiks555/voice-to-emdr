@@ -46,7 +46,7 @@ claims-check: ## every published number maps to a ledger row
 	$(RUN) loopkit claims-check --root . --extra .private/cv/projects.md
 
 aims-check: ## governance evidence complete and fresh; writes the SoA draft
-	$(call not_built,aims-check,phase 1 governance skeleton)
+	$(RUN) aims check --root .
 
 audit-verify: ## recompute audit hash chains and check signatures
 	@if [ -n "$${RECORDKIT_DSN:-}" ]; then $(RUN) recordkit audit-verify; \
@@ -85,6 +85,7 @@ verify: ## everything CI runs, plus the secret scan
 	$(MAKE) test
 	$(MAKE) ledgers
 	$(MAKE) claims-check
+	$(MAKE) aims-check
 	$(MAKE) audit-verify
 	$(MAKE) secret-scan
 	$(MAKE) split-check

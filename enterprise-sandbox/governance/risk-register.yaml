@@ -1,0 +1,109 @@
+# Risk register v0. Each treatment links controls (control-map ids) and a check: a file,
+# test, ledger id or CI job that evidences it, or "untested". Scores follow risk-criteria.md.
+risks:
+  - id: R-01
+    title: A reportable event is triaged as not reportable
+    owner: AI system owner
+    severity: 3
+    likelihood: 2
+    treatment: Deterministic recall-first rule engine; missing or conflicting facts and LLM disagreement route to a human; golden-suite gate.
+    controls: ["A.6", "A.9", "8.2"]
+    checks:
+      - test: packages/mdrkit/tests/test_rules.py
+      - planned: golden-suite zero-miss gate in release-gate
+    status: open
+  - id: R-02
+    title: An AI-proposed code is not in the ontology
+    owner: AI system owner
+    severity: 2
+    likelihood: 3
+    treatment: Codes are validated against a pinned ontology release; unknown codes are rejected before review.
+    controls: ["A.6", "A.7"]
+    checks:
+      - test: packages/mdrkit/tests/test_data_synthetic.py
+      - planned: SHACL guardrail in ontology-studio
+    status: open
+  - id: R-03
+    title: Personal data leaks from complaint narratives
+    owner: AI system owner
+    severity: 3
+    likelihood: 2
+    treatment: Scrub before any model sees a narrative; residual-pattern audit in the data cards; cached prompts stored without text.
+    controls: ["A.7", "A.8"]
+    checks:
+      - test: packages/mdrkit/tests/test_data_synthetic.py
+      - file: packages/mdrkit/datacards/device-event-2025q1-p8.md
+    status: open
+  - id: R-04
+    title: Prompt injection through caller speech or tool results
+    owner: AI system owner
+    severity: 3
+    likelihood: 2
+    treatment: Tool-result validation, scoped tools, sandbox with no network, injection probes.
+    controls: ["A.6", "A.9"]
+    checks:
+      - untested: agent-harness injection probes not built yet
+    status: open
+  - id: R-05
+    title: Uneven quality across device or reporter types
+    owner: AI system owner
+    severity: 2
+    likelihood: 2
+    treatment: Report results per device type and per scenario kind with intervals; CAFT out-of-distribution test.
+    controls: ["A.5", "A.7"]
+    checks:
+      - untested: per-slice evaluation not run yet
+    status: open
+  - id: R-06
+    title: LLM judge drifts from human labels
+    owner: AI system owner
+    severity: 2
+    likelihood: 2
+    treatment: Judge validated against human gold labels with agreement statistics; drift monitored with an e-process.
+    controls: ["9", "A.6"]
+    checks:
+      - test: packages/loopkit/tests/test_agreement.py
+      - planned: judge validation in finetune-eval
+    status: open
+  - id: R-07
+    title: An ontology change breaks codes or rules
+    owner: AI system owner
+    severity: 3
+    likelihood: 2
+    treatment: Change requests pass SHACL, reasoner, ID and reference gates, show impact analysis and need a human signature (two for breaking changes).
+    controls: ["A.6", "6.3"]
+    checks:
+      - untested: ontology-studio change gates not built yet
+    status: open
+  - id: R-08
+    title: Upstream model or data changes, including FDA's move of MAUDE to AEMS
+    owner: AI system owner
+    severity: 2
+    likelihood: 3
+    treatment: Pin model snapshots by digest and refuse moved digests; pin datasets by checksum and refuse silent upstream changes.
+    controls: ["A.7", "A.10"]
+    checks:
+      - test: packages/loopkit/tests/test_client_cache.py
+      - test: packages/mdrkit/tests/test_data_synthetic.py
+    status: open
+  - id: R-09
+    title: A record is exported or changed without a human signature
+    owner: AI system owner
+    severity: 3
+    likelihood: 1
+    treatment: Database-enforced append-only tables, signatures bound to version hashes, fail-closed export.
+    controls: ["A.9", "7"]
+    checks:
+      - test: packages/recordkit/tests/test_records.py
+    status: open
+  - id: R-10
+    title: A published number has no evidence behind it
+    owner: AI system owner
+    severity: 2
+    likelihood: 2
+    treatment: Ledger rows with provenance; claims-check fails on any unbacked number.
+    controls: ["9", "A.8"]
+    checks:
+      - test: packages/loopkit/tests/test_ledger_claims.py
+      - ci_job: test
+    status: open

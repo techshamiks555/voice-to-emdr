@@ -633,6 +633,7 @@ name = "v2e-enterprise-sandbox"
 version = "0.0.1"
 source = { editable = "enterprise-sandbox" }
 dependencies = [
+    { name = "pyyaml" },
     { name = "v2e-loopkit" },
     { name = "v2e-mdrkit" },
     { name = "v2e-recordkit" },
@@ -640,6 +641,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "pyyaml", specifier = ">=6,<7" },
     { name = "v2e-loopkit", editable = "packages/loopkit" },
     { name = "v2e-mdrkit", editable = "packages/mdrkit" },
     { name = "v2e-recordkit", editable = "packages/recordkit" },

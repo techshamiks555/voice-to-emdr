@@ -1,0 +1,3 @@
+# Gate failures, judge-drift alerts and verifier failures, each with its corrective action
+# and the commit that closed it. Entries are appended, never edited.
+incidents: []

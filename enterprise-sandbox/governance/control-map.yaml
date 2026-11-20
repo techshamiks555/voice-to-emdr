@@ -1,0 +1,209 @@
+# Control map v0: clauses 4-10 and Annex A objectives A.2-A.10 of ISO/IEC 42001:2023,
+# aligned with ISO/IEC 42001, self-assessed. Identifiers only, not checked against the
+# standard text: the labels are my own short descriptions, not the standard's titles or
+# wording. Public summaries disagree on the Annex A control count (38 or 39); this map
+# works at objective level and does not state a count. Catalogue page:
+# https://www.iso.org/standard/42001
+#
+# Evidence kinds: file (a path that must exist; with `covers`, it must be at least as new
+# as the last change to those paths), test (a test file that must exist and runs in CI),
+# ledger (a ledger id), ci_job (a job id in .github/workflows/ci.yml), manual (how a
+# person checks it). Status: implemented, partial or planned.
+note: identifiers only, not checked against the standard text
+standard_page: https://www.iso.org/standard/42001
+entries:
+  - id: "4"
+    kind: clause
+    label: Context, interested parties and scope of the management system
+    applicable: true
+    reason: The project defines what the AI system is for and what is out of bounds.
+    status: implemented
+    evidence:
+      - file: enterprise-sandbox/governance/scope.md
+      - file: README.md
+  - id: "5"
+    kind: clause
+    label: Leadership, AI policy and roles
+    applicable: true
+    reason: One owner answers for the system; the policy and roles are written down.
+    status: partial
+    evidence:
+      - file: enterprise-sandbox/governance/policy.md
+      - file: enterprise-sandbox/governance/roles.md
+      - manual: The owner records approval of policy.md and roles.md in approvals.yaml; until then both stay drafts.
+  - id: "6.1.2"
+    kind: clause
+    label: How AI risks are identified and assessed
+    applicable: true
+    reason: Missed reportable events and leaked personal data are the main harms to assess.
+    status: implemented
+    evidence:
+      - file: enterprise-sandbox/governance/risk-criteria.md
+      - file: enterprise-sandbox/governance/risk-register.yaml
+  - id: "6.1.3"
+    kind: clause
+    label: How AI risks are treated, with a Statement of Applicability
+    applicable: true
+    reason: Each risk needs a treatment with a check; the SoA draft is generated from this map.
+    status: implemented
+    evidence:
+      - file: enterprise-sandbox/governance/risk-register.yaml
+      - ci_job: aims-check
+  - id: "6.1.4"
+    kind: clause
+    label: How the impact of the AI system on people is assessed
+    applicable: true
+    reason: Callers, patients and reviewers can be affected by wrong or leaked information.
+    status: partial
+    evidence:
+      - file: enterprise-sandbox/governance/impact-assessment.md
+  - id: "6.2"
+    kind: clause
+    label: Measurable AI objectives and plans to meet them
+    applicable: true
+    reason: Objectives are tied to automated checks and ledger rows.
+    status: partial
+    evidence:
+      - file: enterprise-sandbox/governance/objectives.md
+  - id: "6.3"
+    kind: clause
+    label: Planning changes to the management system
+    applicable: true
+    reason: Model, prompt, index and ontology changes go through the release gate.
+    status: planned
+    evidence:
+      - file: release-gate/docs/design.md
+  - id: "7"
+    kind: clause
+    label: Support, competence, communication and documented information
+    applicable: true
+    reason: Records, decisions and citations are kept as documented information.
+    status: implemented
+    evidence:
+      - file: DECISIONS.md
+      - file: CITATIONS.md
+      - test: packages/recordkit/tests/test_records.py
+  - id: "8.2"
+    kind: clause
+    label: Running AI risk assessments in operation
+    applicable: true
+    reason: Every case is triaged by the rule engine, with uncertainty routed to a human.
+    status: implemented
+    evidence:
+      - test: packages/mdrkit/tests/test_rules.py
+  - id: "8.3"
+    kind: clause
+    label: Running AI risk treatments in operation
+    applicable: true
+    reason: Grounding, human sign-off and fail-closed export run on every case.
+    status: implemented
+    evidence:
+      - test: packages/mdrkit/tests/test_grounding_planner.py
+      - test: packages/recordkit/tests/test_records.py
+  - id: "8.4"
+    kind: clause
+    label: Running AI system impact assessments in operation
+    applicable: true
+    reason: Review triggers in the impact assessment fire on model, data or rule changes.
+    status: planned
+    evidence:
+      - file: enterprise-sandbox/governance/impact-assessment.md
+  - id: "9"
+    kind: clause
+    label: Monitoring, measurement, internal audit and management review
+    applicable: true
+    reason: Published numbers are measured with intervals; an internal audit closes the build.
+    status: partial
+    evidence:
+      - test: packages/loopkit/tests/test_stats.py
+      - ci_job: test
+      - manual: The internal audit at the end of the build samples control-map entries and risk treatments and records findings in governance/audit-<date>.md.
+  - id: "10"
+    kind: clause
+    label: Improvement, nonconformities and corrective actions
+    applicable: true
+    reason: Gate and verifier failures are logged with corrective actions and closing commits.
+    status: implemented
+    evidence:
+      - file: enterprise-sandbox/governance/incident-log.yaml
+      - file: CHANGELOG.md
+  - id: A.2
+    kind: annex_a
+    label: AI policy
+    applicable: true
+    reason: The project has a written AI policy.
+    status: partial
+    evidence:
+      - file: enterprise-sandbox/governance/policy.md
+  - id: A.3
+    kind: annex_a
+    label: Internal organisation and roles
+    applicable: true
+    reason: Roles separate proposing, reviewing and approving.
+    status: implemented
+    evidence:
+      - file: enterprise-sandbox/governance/roles.md
+      - test: packages/recordkit/tests/test_records.py
+  - id: A.4
+    kind: annex_a
+    label: Resources for AI systems (data, tools, compute, people)
+    applicable: true
+    reason: Hardware, models and data sources are recorded and pinned.
+    status: implemented
+    evidence:
+      - file: packages/mdrkit/datacards/pins.json
+      - test: packages/loopkit/tests/test_client_cache.py
+  - id: A.5
+    kind: annex_a
+    label: Assessing impacts of AI systems
+    applicable: true
+    reason: The impact assessment covers callers, patients and reviewers.
+    status: partial
+    evidence:
+      - file: enterprise-sandbox/governance/impact-assessment.md
+  - id: A.6
+    kind: annex_a
+    label: AI system life cycle (design, verification, release, operation)
+    applicable: true
+    reason: Every component is built, tested and released through gates.
+    status: partial
+    evidence:
+      - ci_job: test
+      - file: release-gate/docs/design.md
+  - id: A.7
+    kind: annex_a
+    label: Data for AI systems (provenance, quality, preparation)
+    applicable: true
+    reason: Datasets are pinned, GMDN content is stripped and narratives are scrubbed.
+    status: implemented
+    evidence:
+      - file: packages/mdrkit/datacards/device-event-2025q1-p8.md
+        covers: [packages/mdrkit/src/mdrkit/datasets.py, packages/mdrkit/src/mdrkit/pii.py]
+      - test: packages/mdrkit/tests/test_data_synthetic.py
+  - id: A.8
+    kind: annex_a
+    label: Information for interested parties
+    applicable: true
+    reason: READMEs state status labels, limits, authorship and that this is a demonstration.
+    status: implemented
+    evidence:
+      - file: README.md
+      - ci_job: test
+  - id: A.9
+    kind: annex_a
+    label: Responsible use of AI systems
+    applicable: true
+    reason: The AI never signs; triage comes from rules; humans sign every outcome.
+    status: implemented
+    evidence:
+      - test: packages/recordkit/tests/test_records.py
+      - test: packages/mdrkit/tests/test_rules.py
+  - id: A.10
+    kind: annex_a
+    label: Third parties and customers (suppliers of models, data and tools)
+    applicable: true
+    reason: Third-party models, datasets and packages are pinned and their licences recorded.
+    status: partial
+    evidence:
+      - file: CITATIONS.md
+      - file: uv.lock

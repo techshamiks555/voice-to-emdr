@@ -94,7 +94,9 @@ def throwaway_postgres() -> Iterator[str]:
             .splitlines()[0]
         )
         port = port_line.rsplit(":", 1)[1]
-        dsn = f"postgresql://postgres:{password}@127.0.0.1:{port}/postgres"
+        dsn = psycopg.conninfo.make_conninfo(
+            host="127.0.0.1", port=port, user="postgres", password=password, dbname="postgres"
+        )
         _wait(dsn)
         yield dsn
     finally:

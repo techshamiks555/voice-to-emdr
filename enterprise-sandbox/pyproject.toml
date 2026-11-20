@@ -10,7 +10,11 @@ dependencies = [
   "v2e-loopkit>=0.1,<0.2",
   "v2e-mdrkit>=0.1,<0.2",
   "v2e-recordkit>=0.1,<0.2",
+  "pyyaml>=6,<7",
 ]
+
+[project.scripts]
+aims = "enterprise_sandbox.governance.cli:main"
 
 [build-system]
 requires = ["hatchling==1.33.0"]

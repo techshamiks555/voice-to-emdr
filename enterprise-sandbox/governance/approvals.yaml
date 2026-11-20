@@ -1,0 +1,10 @@
+# Owner approvals of governance documents. A document listed as draft must carry the
+# marker "draft, awaiting owner approval"; aims check enforces it. Only the owner changes
+# a status to approved, with the date and how the approval was recorded.
+documents:
+  policy.md: draft
+  scope.md: draft
+  roles.md: draft
+  objectives.md: draft
+  risk-criteria.md: draft
+  impact-assessment.md: draft

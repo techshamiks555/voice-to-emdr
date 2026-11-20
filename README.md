@@ -27,7 +27,7 @@ Core packages in [`packages/`](packages/): `loopkit` (statistics, ledger, cached
 
 ## Governance
 
-Governance evidence lives in [`enterprise-sandbox/governance/`](enterprise-sandbox/). Not built yet. When built, it is aligned with ISO/IEC 42001, self-assessed; it is not certified.
+Governance evidence lives in [`enterprise-sandbox/governance/`](enterprise-sandbox/governance/), aligned with ISO/IEC 42001, self-assessed; it is not certified. The skeleton is in place: policy, scope, roles, objectives, risk criteria and impact assessment (drafts awaiting owner approval), a risk register, a control map over clauses 4-10 and Annex A objectives A.2-A.10 (identifiers only, not checked against the standard text), an incident log, and `make aims-check`, which fails on missing or stale evidence and writes a draft Statement of Applicability.
 
 ## Status labels
 

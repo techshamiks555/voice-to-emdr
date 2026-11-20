@@ -48,6 +48,27 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
       - run: uv sync --all-packages --frozen
       - run: make secret-scan
+  gates:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - run: uv sync --all-packages --frozen
+      - run: make ledgers
+      - run: make claims-check
+      - run: make audit-verify
+  aims-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - run: uv sync --all-packages --frozen
+      - run: make aims-check
+      - run: git diff --exit-code enterprise-sandbox/governance/soa.md enterprise-sandbox/governance/evidence-index.md
   split-check:
     runs-on: ubuntu-24.04
     steps:
