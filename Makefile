@@ -82,3 +82,4 @@ secret-scan: ## scan the tracked tree and the full git history for secrets
 verify: ## everything CI runs, plus the secret scan
 	$(MAKE) test
 	$(MAKE) secret-scan
+	$(MAKE) split-check

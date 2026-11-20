@@ -52,7 +52,9 @@ def core_source(dist: str, mode: str, rev: str | None = None) -> str:
     return f'{dist} = {{ git = "file://{ROOT}", rev = "{rev}", subdirectory = "{sub}" }}'
 
 
-_WS = re.compile(r"^(v2e-[a-z]+)\s*=\s*\{\s*workspace\s*=\s*true\s*\}\s*$", re.M)
+# A core package source line in either form: the workspace form in the umbrella, or
+# the git form already written on a split branch.
+_WS = re.compile(r"^(v2e-(?:loopkit|mdrkit|recordkit))\s*=\s*\{.*\}\s*$", re.M)
 
 
 def rewrite_pyproject(text: str, mode: str, rev: str | None = None) -> str:
