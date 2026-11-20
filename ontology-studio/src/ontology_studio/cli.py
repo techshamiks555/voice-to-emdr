@@ -380,6 +380,48 @@ def cmd_demo_review(args: argparse.Namespace) -> int:
     return 0
 
 
+ENRICH_SNAPSHOT = (
+    "ollama/qwen3:8b@sha256:500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41#Q4_K_M"
+)
+
+
+def cmd_enrich_eval(args: argparse.Namespace) -> int:
+    from ontology_studio import enrich
+    from ontology_studio.service import Service
+
+    st = _studio(args)
+    version = st.current or st.init()
+    store = st.store_for(version)
+    client = ModelClient(ENRICH_SNAPSHOT, st.root / "cache" / "enrich")
+    held = enrich.holdout(store, args.frac)
+    narratives = enrich.narrative_index(Path(args.narratives))
+    config = {
+        "frac": args.frac,
+        "seed": enrich.SEED,
+        "ontology_version": version,
+        "narratives": Path(args.narratives).name,
+    }
+    meta = bench.bench_meta(ENRICH_SNAPSHOT, config, st.root, args.run_date or utc_now())
+    service = Service(st)
+    raw = st.root / "ledger" / "raw" / f"enrich-{version}.jsonl"
+    res = enrich.run(
+        store,
+        held,
+        lambda m: client.chat(
+            m, json_schema=enrich.SCHEMA, think=False, max_tokens=200, purpose="enrichment"
+        ),
+        narratives,
+        ENRICH_SNAPSHOT,
+        version,
+        raw,
+        meta,
+        file_request=service.propose,
+    )
+    filed = sum(1 for r in res if r["status"] != "no proposal")
+    print(f"{len(res)} held-out concepts, {filed} change requests filed (awaiting review) -> {raw}")
+    return 0
+
+
 def cmd_eval(args: argparse.Namespace) -> int:
     from ontology_studio import evals
 
@@ -428,6 +470,10 @@ def cmd_ledger(args: argparse.Namespace) -> int:
 
     for raw in sorted((st.root / "ledger" / "raw").glob("suggest-*.jsonl")):
         total += len(suggest.write_ledger(raw, st.root))
+    from ontology_studio import enrich
+
+    for raw in sorted((st.root / "ledger" / "raw").glob("enrich-*.jsonl")):
+        total += len(enrich.write_ledger(raw, st.root))
     print(f"{total} search ledger rows written")
     return 0
 
@@ -496,6 +542,10 @@ def main(argv: list[str] | None = None) -> int:
     p = add("suggest-eval", cmd_suggest_eval, "evaluate code suggestion on openFDA silver labels")
     p.add_argument("--data", default="../data/processed/device-event-2025q1-p8.jsonl.gz")
     p.add_argument("--n", type=int, default=300)
+    p.add_argument("--run-date")
+    p = add("enrich-eval", cmd_enrich_eval, "run the enrichment agent on held-out synonyms")
+    p.add_argument("--frac", type=float, default=0.1)
+    p.add_argument("--narratives", default="../data/processed/device-event-2023q2-p7.jsonl.gz")
     p.add_argument("--run-date")
     p = add("eval", cmd_eval, "run the gate, impact and reproducibility evals on the release")
     p.add_argument("--run-date")
