@@ -1,0 +1,15 @@
+# Consumer contract: IMDRF codes the seeded synthetic scenarios (packages/mdrkit/synthetic.py)
+# expect, by product code. Codes only; labels are not redistributed. Impact analysis reads
+# every contract, and the contract check fails if a code is missing, deprecated, or no
+# longer under the expected parent.
+consumer: mdrkit synthetic scenarios
+file: packages/mdrkit/src/mdrkit/synthetic.py
+expectations:
+  - {product_code: LZG, code: A140801, broader: A1408}
+  - {product_code: LZG, code: E1205}
+  - {product_code: QBJ, code: A090807, broader: A0908}
+  - {product_code: FRN, code: A140505, broader: A1405}
+  - {product_code: DXY, code: A071204, broader: A0712}
+  - {product_code: DXY, code: E011902}
+  - {product_code: FLL, code: A090808, broader: A0908}
+  - {product_code: FNL, code: A0506, broader: A05}

@@ -1,0 +1,10 @@
+{
+  "terminology": {
+    "title": "NCI EVS FDA CDRH terminology subsets, version 26.08e (archived 2026-08-31)",
+    "url": "https://evs.nci.nih.gov/ftp1/FDA/CDRH/Archive/CDRH_2026/FDA-CDRH_NCIt_Terminology_Subsets_2026-08-31.txt",
+    "filename": "FDA-CDRH_NCIt_Terminology_Subsets.txt",
+    "sha256": "59359a90a6cbec9e293409fc1aff689a05e1516340b79b4d9200f915978bd111",
+    "bytes": 638353,
+    "licence": "NCIt content CC BY 4.0; the CDRH subset file states no licence of its own (not verified). Read at build time; labels are not committed."
+  }
+}

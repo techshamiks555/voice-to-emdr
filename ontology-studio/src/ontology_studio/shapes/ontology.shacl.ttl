@@ -1,0 +1,104 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix v2e: <urn:v2e:onto:> .
+
+# SHACL shapes run over the ontology itself on every build and every change request.
+# Whole-graph conditions (cycles, duplicate notations, deprecation without replacement)
+# use a SPARQL target that selects the violating nodes in one query and a constraint
+# those nodes cannot meet; this needs pySHACL's advanced mode.
+
+v2e:shape-ConceptCore a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 1 ;
+        sh:minLength 1 ;
+        sh:uniqueLang true ;
+        sh:message "A concept needs a preferred label, and at most one per language." ;
+    ] ;
+    sh:property [
+        sh:path skos:definition ;
+        sh:minCount 1 ;
+        sh:minLength 1 ;
+        sh:message "A concept needs a non-empty definition." ;
+    ] ;
+    sh:property [
+        sh:path skos:inScheme ;
+        sh:minCount 1 ;
+        sh:message "A concept must belong to a concept scheme." ;
+    ] ;
+    sh:property [
+        sh:path skos:broader ;
+        sh:class skos:Concept ;
+        sh:message "skos:broader must point at an existing concept." ;
+    ] ;
+    sh:property [
+        sh:path skos:related ;
+        sh:class skos:Concept ;
+        sh:message "skos:related must point at an existing concept." ;
+    ] ;
+    sh:property [
+        sh:path dcterms:isReplacedBy ;
+        sh:class skos:Concept ;
+        sh:message "A replacement must be an existing concept." ;
+    ] ;
+    sh:property [
+        sh:path [ sh:alternativePath ( skos:exactMatch skos:closeMatch skos:broadMatch skos:narrowMatch skos:relatedMatch ) ] ;
+        sh:or (
+            [ sh:class skos:Concept ]
+            [ sh:pattern "^(?!urn:v2e:(imdrf|onto):)" ]
+        ) ;
+        sh:message "A mapping points at a project concept that does not exist." ;
+    ] .
+
+v2e:shape-NoBroaderCycle a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this <http://www.w3.org/2004/02/skos/core#broader>+ ?this .
+            }""" ;
+    ] ;
+    sh:property [
+        sh:path skos:broader ;
+        sh:maxCount 0 ;
+        sh:message "skos:broader forms a cycle through this concept." ;
+    ] .
+
+v2e:shape-DeprecationHasReplacement a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this <http://www.w3.org/2002/07/owl#deprecated> true .
+              FILTER NOT EXISTS { ?this <http://purl.org/dc/terms/isReplacedBy> ?r }
+            }""" ;
+    ] ;
+    sh:property [
+        sh:path owl:deprecated ;
+        sh:maxCount 0 ;
+        sh:message "A deprecated concept needs a replacement (dcterms:isReplacedBy)." ;
+    ] .
+
+v2e:shape-UniqueNotation a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT DISTINCT ?this WHERE {
+              {
+                SELECT ?value ?s (COUNT(?c) AS ?n) WHERE {
+                  ?c <http://www.w3.org/2004/02/skos/core#notation> ?value ;
+                     <http://www.w3.org/2004/02/skos/core#inScheme> ?s .
+                } GROUP BY ?value ?s HAVING (COUNT(?c) > 1)
+              }
+              ?this <http://www.w3.org/2004/02/skos/core#notation> ?value ;
+                    <http://www.w3.org/2004/02/skos/core#inScheme> ?s .
+            }""" ;
+    ] ;
+    sh:property [
+        sh:path skos:notation ;
+        sh:maxCount 0 ;
+        sh:message "Two concepts in one scheme share a notation." ;
+    ] .

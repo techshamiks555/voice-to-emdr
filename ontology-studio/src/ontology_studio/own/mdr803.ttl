@@ -1,0 +1,118 @@
+@prefix v2e: <urn:v2e:onto:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# The project's own concepts for 21 CFR 803 manufacturer reporting, written in my own
+# words from the eCFR text (public domain), opened 2026-11-20. These are modelling
+# choices for this demonstration, not legal definitions. OWL 2 RL profile.
+
+v2e:mdr803 a owl:Ontology , skos:ConceptScheme ;
+    rdfs:label "Voice-to-eMDR concepts for 21 CFR 803 manufacturer reporting"@en ;
+    dcterms:source <https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-803> .
+
+v2e:Event a owl:Class , skos:Concept ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Device-related event"@en ;
+    skos:definition "Something that happened while a medical device was in use and that a complaint describes."@en .
+
+v2e:MDRReportableEvent a owl:Class , skos:Concept ;
+    rdfs:subClassOf v2e:Event ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "MDR reportable event"@en ;
+    skos:definition "For a manufacturer, an event that reasonably suggests a marketed device may have caused or contributed to a death or serious injury, or a malfunction that would be likely to do so if it happened again."@en ;
+    v2e:citesParagraph "21 CFR 803.3(o)(2)" .
+
+v2e:Death a owl:Class , skos:Concept ;
+    rdfs:subClassOf v2e:MDRReportableEvent ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Death the device may have caused or contributed to"@en ;
+    skos:definition "A death attributed, or possibly attributed, to the device, or in which the device may have been a factor."@en ;
+    v2e:citesParagraph "21 CFR 803.50(a)(1)" .
+
+v2e:SeriousInjury a owl:Class , skos:Concept ;
+    rdfs:subClassOf v2e:MDRReportableEvent ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Serious injury"@en ;
+    skos:definition "An injury or illness that is life-threatening, causes permanent impairment or damage, or needs medical or surgical intervention to prevent permanent impairment or damage."@en ;
+    v2e:citesParagraph "21 CFR 803.3(w)" .
+
+v2e:LifeThreateningInjury a owl:Class , skos:Concept ;
+    rdfs:subClassOf v2e:SeriousInjury ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Life-threatening injury or illness"@en ;
+    skos:definition "An injury or illness that put the person's life at risk."@en ;
+    v2e:citesParagraph "21 CFR 803.3(w)(1)" .
+
+v2e:PermanentImpairment a owl:Class , skos:Concept ;
+    rdfs:subClassOf v2e:SeriousInjury ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Permanent impairment or damage"@en ;
+    skos:definition "Irreversible impairment of a body function or irreversible damage to a body structure, excluding trivial impairment or damage."@en ;
+    v2e:citesParagraph "21 CFR 803.3(w)(2)" .
+
+v2e:InterventionToPreventImpairment a owl:Class , skos:Concept ;
+    rdfs:subClassOf v2e:SeriousInjury ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Intervention needed to prevent permanent impairment"@en ;
+    skos:definition "Medical or surgical treatment that was needed to keep an injury from becoming permanent impairment or damage."@en ;
+    v2e:citesParagraph "21 CFR 803.3(w)(3)" .
+
+v2e:ReportableMalfunction a owl:Class , skos:Concept ;
+    rdfs:subClassOf v2e:MDRReportableEvent ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Reportable malfunction"@en ;
+    skos:definition "A failure of the device to meet its performance specifications or to perform as intended, where this or a similar device would be likely to cause or contribute to a death or serious injury if the failure happened again."@en ;
+    v2e:citesParagraph "21 CFR 803.50(a)(2)" .
+
+v2e:RemedialAction a owl:Class , skos:Concept ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Remedial action"@en ;
+    skos:definition "Any action other than routine maintenance or servicing that is needed to prevent a reportable event from happening again."@en ;
+    v2e:citesParagraph "21 CFR 803.3(v)" .
+
+v2e:Report a owl:Class , skos:Concept ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Medical device report"@en ;
+    skos:definition "A report a manufacturer files about a reportable event."@en .
+
+v2e:ThirtyDayReport a owl:Class , skos:Concept ;
+    rdfs:subClassOf v2e:Report ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "30-day report"@en ;
+    skos:definition "An individual report due no later than 30 calendar days after the manufacturer becomes aware of a reportable event."@en ;
+    v2e:citesParagraph "21 CFR 803.50(a)" .
+
+v2e:FiveDayReport a owl:Class , skos:Concept ;
+    rdfs:subClassOf v2e:Report ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "5-day report"@en ;
+    skos:definition "A report due within 5 work days when a reportable event needs remedial action to prevent an unreasonable risk of substantial harm to public health, or when FDA has asked for 5-day reports in writing."@en ;
+    v2e:citesParagraph "21 CFR 803.53" .
+
+v2e:NotReportableComplaint a owl:Class , skos:Concept ;
+    rdfs:subClassOf v2e:Event ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Complaint that is not an MDR reportable event"@en ;
+    skos:definition "A complaint whose known facts meet none of the reportable-event criteria; the basis for that conclusion is kept in the MDR file."@en ;
+    v2e:citesParagraph "21 CFR 803.20(c)(2)" .
+
+v2e:MDRReportableEvent owl:disjointWith v2e:NotReportableComplaint .
+
+v2e:BecomeAware a owl:Class , skos:Concept ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Becoming aware"@en ;
+    skos:definition "The point at which an employee of the manufacturer has information that reasonably suggests a reportable event has occurred; reporting deadlines count from this day."@en ;
+    v2e:citesParagraph "21 CFR 803.3(b)" .
+
+v2e:WorkDay a owl:Class , skos:Concept ;
+    skos:inScheme v2e:mdr803 ;
+    skos:prefLabel "Work day"@en ;
+    skos:definition "Monday through Friday, except Federal holidays."@en ;
+    v2e:citesParagraph "21 CFR 803.3(y)" .
+
+v2e:citesParagraph a owl:DatatypeProperty ;
+    rdfs:label "cites paragraph"@en ;
+    rdfs:range xsd:string .

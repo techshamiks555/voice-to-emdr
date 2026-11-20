@@ -1,7 +1,7 @@
-# Data card: NCI EVS FDA CDRH terminology subsets (FDA codes, NCIt C-codes, IMDRF codes)
+# Data card: NCI EVS FDA CDRH terminology subsets, version 26.08e archived 2026-08-31 (FDA codes, NCIt C-codes, IMDRF codes)
 
 - Name: `cdrh-ncit-subsets`
-- Source URL: https://evs.nci.nih.gov/ftp1/FDA/CDRH/FDA-CDRH_NCIt_Terminology_Subsets.txt
+- Source URL: https://evs.nci.nih.gov/ftp1/FDA/CDRH/Archive/CDRH_2026/FDA-CDRH_NCIt_Terminology_Subsets_2026-08-31.txt
 - Source page: https://evs.nci.nih.gov/ftp1/FDA/CDRH/About.html
 - Licence and terms: NCI Thesaurus content is CC BY 4.0; the CDRH subset file carries no licence of its own (not verified). Used locally at build time; labels are not committed. (https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/ThesaurusTermsofUse.htm)
 - Downloaded (UTC): 2026-11-20T21:28:12Z

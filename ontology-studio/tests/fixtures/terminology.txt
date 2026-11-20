@@ -1,0 +1,15 @@
+NCIt Subset Code	CDRH Subset Name	NCIt Concept Code	NCIt Preferred Term	NCIt Definition	CDRH Preferred Term	CDRH Source Code	CDRH Definition	IMDRF Code
+C54451	Medical Device Problem	C900001	Synthetic delivery problem	Synthetic definition: a problem with delivering therapy.	Synthetic Delivery Problem	9001	Synthetic definition: the device has a problem delivering therapy.	IMDRF:A14
+C54451	Medical Device Problem	C900002	Synthetic failure to deliver	Synthetic definition: no therapy delivered.	Synthetic Failure to Deliver	9002	Synthetic definition: the device delivers no therapy.	IMDRF:A1408
+C54451	Medical Device Problem	C900003	Synthetic complete delivery stop	Synthetic definition: delivery stops entirely.	Synthetic Delivery Stopped	9003	Synthetic definition: delivery stopped completely.	IMDRF:A140801
+C54451	Medical Device Problem	C900004	Synthetic inaccurate rate	Synthetic definition: wrong delivery rate.	Synthetic Inaccurate Rate	9004	Synthetic definition: the delivery rate differs from the set rate.	IMDRF:A1405
+C54451	Medical Device Problem	C900005	Synthetic flow rate error	Synthetic definition: flow differs from setting.	Synthetic Flow Rate Error	9005	Synthetic definition: the flow rate is not the programmed rate.	IMDRF:A140505
+C54451	Medical Device Problem	C900006	Synthetic reading problem	Synthetic definition: readings are wrong.	Synthetic Reading Problem	9006	Synthetic definition: the device shows wrong readings.	IMDRF:A0908
+C54451	Medical Device Problem	C900007	Synthetic high readings	Synthetic definition: readings too high.	Synthetic High Readings	9007	Synthetic definition: readings are higher than the true value.	IMDRF:A090807
+C54451	Medical Device Problem	C900008	Synthetic low readings	Synthetic definition: readings too low.	Synthetic Low Readings	9008	Synthetic definition: readings are lower than the true value.	IMDRF:A090808
+C54451	Medical Device Problem	C900009	Synthetic mechanical problem	Synthetic definition: a mechanical fault.	Synthetic Mechanical Problem	9009	Synthetic definition: a mechanical part fails.	IMDRF:A05
+C54451	Medical Device Problem	C900010	Synthetic jam	Synthetic definition: parts jam.	Synthetic Mechanical Jam	9010	Synthetic definition: moving parts jam.	IMDRF:A0506
+C54451	Medical Device Problem	C900011	Synthetic pacing problem	Synthetic definition: pacing fault.	Synthetic Pacing Problem	9011	Synthetic definition: the pacing function fails.	IMDRF:A0712
+C54451	Medical Device Problem	C900012	Synthetic no pacing	Synthetic definition: no pacing output.	Synthetic No Pacing	9012	Synthetic definition: the device does not pace.	IMDRF:A071204
+C54452	Health Effects - Clinical Signs and Symptoms or Conditions	C900013	Synthetic high blood sugar	Synthetic definition: high glucose.	Synthetic Hyperglycemia	9013	Synthetic definition: blood glucose above normal.	IMDRF:E1205
+C54452	Health Effects - Clinical Signs and Symptoms or Conditions	C900014	Synthetic near fainting	Synthetic definition: almost fainting.	Synthetic Presyncope	9014	Synthetic definition: feeling about to faint.	IMDRF:E011902
