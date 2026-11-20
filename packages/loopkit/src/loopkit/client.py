@@ -129,6 +129,7 @@ class ModelClient:
         usage_log: Path | None = None,
         tracer: Tracer | None = None,
         timeout: float = 900.0,
+        store_messages: bool = False,
     ) -> None:
         self.snapshot = snapshot if isinstance(snapshot, Snapshot) else Snapshot.parse(snapshot)
         self.cache = ResponseCache(Path(cache_dir))
@@ -138,6 +139,9 @@ class ModelClient:
         self.usage_log = usage_log or (Path(env_log) if env_log else None)
         self.tracer = tracer
         self.timeout = timeout
+        # Cached entries keep the request messages only when asked: prompts may carry
+        # complaint narratives or terminology text that must not be redistributed.
+        self.store_messages = store_messages
         self._verified = False
 
     @property
@@ -302,14 +306,15 @@ class ModelClient:
                 genai_attributes(
                     operation="chat",
                     provider=self.snapshot.provider,
-                    request_model=self.snapshot_id,
-                    response_model=self.snapshot_id,
+                    request_model=self.snapshot.model,
+                    response_model=self.snapshot.model,
                     input_tokens=result.input_tokens,
                     output_tokens=result.output_tokens,
                     finish_reasons=[result.finish_reason],
                 ),
                 kind="SPAN_KIND_CLIENT",
             ) as sp:
+                sp.set("loopkit.snapshot_id", self.snapshot_id)
                 sp.set("loopkit.cached", result.cached)
                 sp.set("loopkit.request_key", result.key)
                 sp.set("loopkit.model_seconds", result.seconds)

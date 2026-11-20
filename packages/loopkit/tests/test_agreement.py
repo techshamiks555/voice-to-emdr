@@ -29,6 +29,13 @@ def test_krippendorff_alpha_matches_published_worked_example(level):
     assert ours == pytest.approx(ref, abs=1e-9)
 
 
+def test_gwet_matches_published_irrcac_outputs_on_raw4raters():
+    # Gwet's irrCAC vignettes print AC1 = 0.77544 (pa 0.8181818, pe 0.1903212) and quadratic
+    # AC2 = 0.914 for cac.raw4raters, which is the Krippendorff (2011) data transposed.
+    assert round(gwet_ac(UNITS), 5) == 0.77544
+    assert round(gwet_ac(UNITS, weights="quadratic"), 3) == 0.914
+
+
 def test_gwet_ac1_hand_worked_two_rater_example():
     # Eight agreeing units and two split units: pa = 0.8, prevalences 0.9 and 0.1,
     # pe = sum(pi * (1 - pi)) / (q - 1) = 0.18, AC1 = (0.8 - 0.18) / 0.82.
