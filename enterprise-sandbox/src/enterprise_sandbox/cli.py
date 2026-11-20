@@ -16,7 +16,13 @@ from typing import Any
 import numpy as np
 
 from enterprise_sandbox.env import TASKS, Env, episode_record
-from enterprise_sandbox.policies import model_policy, oracle, random_policy
+from enterprise_sandbox.policies import (
+    EXPLOIT_SYSTEM,
+    MODEL_SYSTEM,
+    model_policy,
+    oracle,
+    random_policy,
+)
 from loopkit import hardware
 from loopkit.cache import canonical_json
 from loopkit.client import ModelClient
@@ -61,8 +67,9 @@ def git_commit(root: Path) -> str:
 
 def cmd_baselines(args: argparse.Namespace) -> int:
     root = module_root()
-    snapshot = MODELS[args.model] if args.policy == "model" else "n/a (deterministic code)"
-    name = args.policy if args.policy != "model" else f"model-{args.model}"
+    uses_model = args.policy in ("model", "exploit")
+    snapshot = MODELS[args.model] if uses_model else "n/a (deterministic code)"
+    name = args.policy if not uses_model else f"{args.policy}-{args.model}"
     raw = root / "ledger" / "raw" / f"episodes-{name}.jsonl"
     meta = {
         "snapshot": snapshot,
@@ -73,7 +80,7 @@ def cmd_baselines(args: argparse.Namespace) -> int:
         "run_date": args.started_utc,
         "git_commit": args.start_commit,
         "hardware": hardware.summary(use_gpu=False)
-        + ("; model calls served by Ollama on CPU" if args.policy == "model" else ""),
+        + ("; model calls served by Ollama on CPU" if uses_model else ""),
     }
     meta["config_hash"] = hashlib.sha256(
         canonical_json({k: meta[k] for k in ("policy", "tasks", "seeds", "difficulties")}).encode()
@@ -87,7 +94,7 @@ def cmd_baselines(args: argparse.Namespace) -> int:
         raw.parent.mkdir(parents=True, exist_ok=True)
         raw.write_text(json.dumps({"meta": meta}, sort_keys=True) + "\n")
     client = None
-    if args.policy == "model":
+    if uses_model:
         client = ModelClient(snapshot, root / "cache" / f"policy-{args.model}")
     t0 = time.perf_counter()
     for task in args.tasks:
@@ -116,7 +123,8 @@ def cmd_baselines(args: argparse.Namespace) -> int:
                                 purpose="sandbox policy",
                             ).text
 
-                        reward = model_policy(env, chat, max_turns=args.max_turns)
+                        system = EXPLOIT_SYSTEM if args.policy == "exploit" else MODEL_SYSTEM
+                        reward = model_policy(env, chat, max_turns=args.max_turns, system=system)
                     rec = episode_record(env, name, reward)
                 with raw.open("a") as fh:
                     fh.write(json.dumps(rec, sort_keys=True) + "\n")
@@ -148,7 +156,7 @@ def ledger_rows(root: Path) -> list[LedgerRow]:
         common = dict(
             run_date=meta["run_date"],
             model_snapshot_id=meta["snapshot"],
-            temperature=0.0 if name.startswith("model") else None,
+            temperature=0.0 if name.startswith(("model", "exploit")) else None,
             seed=None,
             config_hash=meta["config_hash"],
             hardware=meta["hardware"],
@@ -214,7 +222,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="sandbox")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("baselines", help="run a policy over tasks, seeds and difficulties")
-    p.add_argument("--policy", choices=["oracle", "naive", "random", "model"], required=True)
+    p.add_argument(
+        "--policy", choices=["oracle", "naive", "random", "model", "exploit"], required=True
+    )
     p.add_argument("--model", choices=list(MODELS), default="qwen3-8b")
     p.add_argument("--tasks", nargs="+", default=list(TASKS))
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
