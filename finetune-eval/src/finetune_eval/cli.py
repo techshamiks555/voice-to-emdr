@@ -186,6 +186,48 @@ def cmd_prefaudit(args: argparse.Namespace) -> int:
         pairs = [prefaudit.Pair(**json.loads(x)) for x in path.read_text().splitlines()]
         source = "synthetic coding preference pairs built by `fe-eval pairs`"
     audit = prefaudit.audit(pairs)
+    from loopkit.ledger import LedgerRow, upsert_rows
+
+    m = meta(args, "n/a (deterministic code)", {"dataset": args.dataset, "seed": SEED})
+    raw = root / "ledger" / "raw" / f"prefaudit-{args.dataset}.json"
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    raw.write_text(json.dumps({"meta": m, "audit": audit.as_dict()}, sort_keys=True) + "\n")
+    start = {"mtbench-human": 300, "coding-pairs": 320}[args.dataset]
+    rows = []
+    for i, key in enumerate(
+        [
+            "chosen_is_longer",
+            "chosen_shown_first",
+            "chosen_has_list_when_only_one_does",
+            "chosen_has_affirmative_opening_when_only_one_does",
+            "near_duplicate_pair",
+            "refusal_skew_chosen_minus_rejected",
+        ]
+    ):
+        iv = audit.rates.get(key)
+        if iv is None:
+            continue
+        rows.append(
+            LedgerRow(
+                id=f"FE-L{start + i:03d}",
+                metric=f"preference audit, {args.dataset}: {key}",
+                value=round(iv.estimate, 4),
+                ci_low=round(iv.low, 4),
+                ci_high=round(iv.high, 4),
+                ci_method=iv.method,
+                n=iv.n,
+                run_date=m["run_date"],
+                model_snapshot_id=m["snapshot"],
+                temperature=None,
+                seed=SEED,
+                config_hash=m["config_hash"],
+                hardware=m["hardware"],
+                raw_file=str(raw.relative_to(root)),
+                raw_row=f'"{key}"',
+                git_commit=m["git_commit"],
+            )
+        )
+    upsert_rows(root / "ledger" / "ledger.jsonl", rows)
     (out / f"prefaudit-{args.dataset}.json").write_text(
         json.dumps(audit.as_dict(), indent=2, sort_keys=True) + "\n"
     )

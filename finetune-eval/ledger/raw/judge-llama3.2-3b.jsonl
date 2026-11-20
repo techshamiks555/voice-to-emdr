@@ -23,3 +23,8 @@
 {"input_tokens": 418, "item": "q109-t2-gpt-3.5-turbo-vs-llama-13b", "item_key": "q109-t2-gpt-3.5-turbo-vs-llama-13b|0|0", "output_tokens": 8, "seconds": 11.2626, "seed": 0, "swap": false, "verdict": "B", "winner": "model_b"}
 {"input_tokens": 418, "item": "q109-t2-gpt-3.5-turbo-vs-llama-13b", "item_key": "q109-t2-gpt-3.5-turbo-vs-llama-13b|0|1", "output_tokens": 8, "seconds": 8.9098, "seed": 0, "swap": true, "verdict": "B", "winner": "model_a"}
 {"input_tokens": 1082, "item": "q111-t2-gpt-3.5-turbo-vs-alpaca-13b", "item_key": "q111-t2-gpt-3.5-turbo-vs-alpaca-13b|0|0", "output_tokens": 8, "seconds": 35.8088, "seed": 0, "swap": false, "verdict": "B", "winner": "model_b"}
+{"input_tokens": 1082, "item": "q111-t2-gpt-3.5-turbo-vs-alpaca-13b", "item_key": "q111-t2-gpt-3.5-turbo-vs-alpaca-13b|0|1", "output_tokens": 8, "seconds": 39.0922, "seed": 0, "swap": true, "verdict": "B", "winner": "model_a"}
+{"input_tokens": 289, "item": "q112-t1-gpt-4-vs-alpaca-13b", "item_key": "q112-t1-gpt-4-vs-alpaca-13b|0|0", "output_tokens": 8, "seconds": 10.3957, "seed": 0, "swap": false, "verdict": "A", "winner": "model_a"}
+{"input_tokens": 289, "item": "q112-t1-gpt-4-vs-alpaca-13b", "item_key": "q112-t1-gpt-4-vs-alpaca-13b|0|1", "output_tokens": 8, "seconds": 6.8021, "seed": 0, "swap": true, "verdict": "B", "winner": "model_a"}
+{"input_tokens": 285, "item": "q112-t1-llama-13b-vs-gpt-4", "item_key": "q112-t1-llama-13b-vs-gpt-4|0|0", "output_tokens": 8, "seconds": 6.0085, "seed": 0, "swap": false, "verdict": "B", "winner": "model_b"}
+{"input_tokens": 285, "item": "q112-t1-llama-13b-vs-gpt-4", "item_key": "q112-t1-llama-13b-vs-gpt-4|0|1", "output_tokens": 8, "seconds": 3.5905, "seed": 0, "swap": true, "verdict": "B", "winner": "model_a"}
