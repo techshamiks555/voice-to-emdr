@@ -107,7 +107,10 @@ def cmd_judge_run(args: argparse.Namespace) -> int:
         meta_path.write_text(
             json.dumps(meta(args, snapshot, config), indent=2, sort_keys=True) + "\n"
         )
-    jobs = [(items[k], seed, swap) for seed in args.seeds for k in keys for swap in (False, True)]
+    # Repeated runs of one prompt go back to back, so the server's prompt cache serves the
+    # shared prefix: runs after the first then check decoding determinism at temperature 0
+    # without paying for prompt processing again on a CPU-only machine.
+    jobs = [(items[k], seed, swap) for k in keys for swap in (False, True) for seed in args.seeds]
     t0 = time.perf_counter()
 
     def work(job: tuple[mtbench.Item, int, bool]) -> dict[str, Any]:
