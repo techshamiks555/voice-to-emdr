@@ -1,6 +1,6 @@
 [project]
 name = "v2e-mdrkit"
-version = "0.1.1"
+version = "0.1.2"
 description = "Case model, grounding verifier, 21 CFR 803 rule engine, follow-up planner and data tools for the Voice-to-eMDR modules"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
@@ -9,6 +9,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
   "pydantic>=2.10,<3",
   "pyyaml>=6,<7",
+  "lxml>=5,<7",
 ]
 
 [project.scripts]

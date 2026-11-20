@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- eMDR-like XML subset for this demonstration. It is NOT the FDA HL7 ICSR schema and it is
+     never sent to the FDA. Element names are this project's own; each carries the Form FDA
+     3500A item it stands for. Written for the local eMDR gateway mock. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:v2e:emdr-subset:0.1"
+           xmlns="urn:v2e:emdr-subset:0.1"
+           elementFormDefault="qualified">
+  <xs:simpleType name="sha256"><xs:restriction base="xs:string"><xs:pattern value="[0-9a-f]{64}"/></xs:restriction></xs:simpleType>
+  <xs:complexType name="field">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="name" type="xs:string" use="required"/>
+        <xs:attribute name="item" type="xs:string" use="required"/>
+        <xs:attribute name="status" type="xs:string" use="required"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:element name="emdrSubset">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="report">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="reportType">
+                <xs:simpleType><xs:restriction base="xs:string">
+                  <xs:enumeration value="five_day"/><xs:enumeration value="thirty_day"/>
+                </xs:restriction></xs:simpleType>
+              </xs:element>
+              <xs:element name="awareDate" type="xs:date"/>
+              <xs:element name="dueDate" type="xs:date"/>
+              <xs:element name="section" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="field" type="field" minOccurs="0" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                  <xs:attribute name="name" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="problemCode" minOccurs="0" maxOccurs="unbounded">
+                <xs:simpleType><xs:restriction base="xs:string"><xs:pattern value="[A-G][0-9]{2,6}"/></xs:restriction></xs:simpleType>
+              </xs:element>
+              <xs:element name="rule" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="id" type="xs:string" use="required"/>
+                  <xs:attribute name="citation" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="signature" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="printedName" type="xs:string" use="required"/>
+                  <xs:attribute name="meaning" type="xs:string" use="required"/>
+                  <xs:attribute name="signedAt" type="xs:dateTime" use="required"/>
+                  <xs:attribute name="contentSha256" type="sha256" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="caseId" type="xs:string" use="required"/>
+            <xs:attribute name="recordVersion" type="xs:positiveInteger" use="required"/>
+            <xs:attribute name="contentSha256" type="sha256" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="synthetic" type="xs:boolean" use="required"/>
+      <xs:attribute name="schemaVersion" type="xs:string" use="required" fixed="0.1"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

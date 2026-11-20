@@ -64,5 +64,5 @@ warn_unused_ignores = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["scipy.*", "krippendorff", "rdflib.*", "pyshacl.*", "owlrl.*", "pyoxigraph.*"]
+module = ["scipy.*", "krippendorff", "rdflib.*", "pyshacl.*", "owlrl.*", "pyoxigraph.*", "lxml.*", "pyarrow.*"]
 ignore_missing_imports = true
