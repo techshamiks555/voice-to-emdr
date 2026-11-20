@@ -1,0 +1,220 @@
+"""`fe-eval`: judge validation, preference-data audit, coding evals and serving runs."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+from finetune_eval import judge, judge_report, mtbench, prefaudit
+from loopkit import hardware
+from loopkit.cache import canonical_json
+from loopkit.checkpoint import run_items
+from loopkit.client import ModelClient
+from loopkit.ledger import utc_now
+
+# Local judges pinned by Ollama manifest digest (checked 2026-11-20). Two families, neither
+# the family of any MT-Bench system under test.
+JUDGES = {
+    "llama3.2-3b": "ollama/llama3.2:3b@sha256:"
+    "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72#Q4_K_M",
+    "qwen3-4b": "ollama/qwen3:4b@sha256:"
+    "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M",
+}
+SEED = 20261120
+
+
+def module_root() -> Path:
+    here = Path.cwd()
+    for cand in (here, here / "finetune-eval"):
+        if (cand / "evals.yaml").exists() and (cand / "src" / "finetune_eval").exists():
+            return cand
+    raise SystemExit("run from the finetune-eval folder")
+
+
+def data_dir(root: Path) -> Path:
+    for cand in (root / "data", root.parent / "data"):
+        if cand.exists():
+            return cand
+    return root / "data"
+
+
+def git_commit(root: Path) -> str:
+    out = subprocess.run(
+        ["git", "rev-parse", "--short=12", "HEAD"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain", "--", "src"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    return (out + ("+dirty" if dirty else "")) if out else "unknown"
+
+
+def meta(args: argparse.Namespace, snapshot: str, config: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "snapshot": snapshot,
+        "config": config,
+        "config_hash": __import__("hashlib")
+        .sha256(canonical_json(config).encode())
+        .hexdigest()[:16],
+        "hardware": hardware.summary(use_gpu=False) + "; model calls served by Ollama on CPU",
+        "git_commit": args.start_commit,
+        "run_date": args.started_utc,
+    }
+
+
+def mtbench_data(root: Path) -> tuple[dict[str, mtbench.Item], list[dict[str, Any]]]:
+    return mtbench.load(mtbench.fetch("human", data_dir(root)))
+
+
+def cmd_fetch(args: argparse.Namespace) -> int:
+    root = module_root()
+    for split in mtbench.FILES:
+        print(mtbench.fetch(split, data_dir(root)))
+    return 0
+
+
+def cmd_judge_run(args: argparse.Namespace) -> int:
+    root = module_root()
+    items, votes = mtbench_data(root)
+    keys = mtbench.stratified_sample(items, votes, args.per_stratum, SEED)
+    snapshot = JUDGES[args.judge]
+    client = ModelClient(snapshot, root / "cache" / f"judge-{args.judge}")
+    config = {
+        "judge": args.judge,
+        "per_stratum": args.per_stratum,
+        "seeds": args.seeds,
+        "sample_seed": SEED,
+        "rubric_sha256": judge.RUBRIC_HASH,
+        "items": len(keys),
+        "temperature": 0.0,
+    }
+    raw = root / "ledger" / "raw" / f"judge-{args.judge}.jsonl"
+    meta_path = raw.with_suffix(".meta.json")
+    if not meta_path.exists():
+        raw.parent.mkdir(parents=True, exist_ok=True)
+        meta_path.write_text(
+            json.dumps(meta(args, snapshot, config), indent=2, sort_keys=True) + "\n"
+        )
+    jobs = [(items[k], seed, swap) for seed in args.seeds for k in keys for swap in (False, True)]
+    t0 = time.perf_counter()
+
+    def work(job: tuple[mtbench.Item, int, bool]) -> dict[str, Any]:
+        item, seed, swap = job
+        res = client.chat(
+            judge.render(item, swap),
+            seed=seed,
+            temperature=0.0,
+            max_tokens=20,
+            json_schema=judge.SCHEMA,
+            think=False if "qwen3" in snapshot else None,
+            purpose="judge",
+        )
+        verdict = judge.parse_verdict(res.text)
+        return {
+            "item": item.key,
+            "seed": seed,
+            "swap": swap,
+            "verdict": verdict,
+            "winner": judge.to_winner(verdict, swap),
+            "seconds": res.seconds,
+            "input_tokens": res.input_tokens,
+            "output_tokens": res.output_tokens,
+        }
+
+    rows = run_items(jobs, lambda j: f"{j[0].key}|{j[1]}|{int(j[2])}", work, raw)
+    secs = time.perf_counter() - t0
+    print(f"{args.judge}: {len(rows)} verdicts on {len(keys)} items ({secs:.0f} s)")
+    return 0
+
+
+def cmd_judge_report(args: argparse.Namespace) -> int:
+    root = module_root()
+    items, votes = mtbench_data(root)
+    raws = {
+        name: root / "ledger" / "raw" / f"judge-{name}.jsonl"
+        for name in JUDGES
+        if (root / "ledger" / "raw" / f"judge-{name}.jsonl").exists()
+    }
+    gpt4 = mtbench.gpt4_labels(mtbench.fetch("gpt4_pair", data_dir(root)))
+    rows = judge_report.ledger_rows(root, raws, votes, items, gpt4)
+    judge_report.write_ledger(root, rows)
+    for r in rows:
+        print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n}")
+    return 0
+
+
+def mtbench_pairs(
+    items: dict[str, mtbench.Item], votes: list[dict[str, Any]]
+) -> list[prefaudit.Pair]:
+    pairs = []
+    for v in votes:
+        if v["winner"] == "tie":
+            continue
+        it = items[v["item"]]
+        a, b = judge.judged_answer(it.messages_a), judge.judged_answer(it.messages_b)
+        prompt = [c for r, c in it.messages_a if r == "user"][-1]
+        chosen, rejected = (a, b) if v["winner"] == "model_a" else (b, a)
+        pairs.append(prefaudit.Pair(prompt, chosen, rejected, v["winner"] == "model_a"))
+    return pairs
+
+
+def cmd_prefaudit(args: argparse.Namespace) -> int:
+    root = module_root()
+    out = root / "reports"
+    out.mkdir(parents=True, exist_ok=True)
+    if args.dataset == "mtbench-human":
+        items, votes = mtbench_data(root)
+        pairs = mtbench_pairs(items, votes)
+        source = (
+            "lmsys/mt_bench_human_judgments, human split (CC BY 4.0), non-tie votes; "
+            "position = model_a slot"
+        )
+    else:
+        path = root / "data" / "pairs" / "coding-dpo-pairs.jsonl"
+        pairs = [prefaudit.Pair(**json.loads(x)) for x in path.read_text().splitlines()]
+        source = "synthetic coding preference pairs built by `fe-eval pairs`"
+    audit = prefaudit.audit(pairs)
+    (out / f"prefaudit-{args.dataset}.json").write_text(
+        json.dumps(audit.as_dict(), indent=2, sort_keys=True) + "\n"
+    )
+    (out / f"prefaudit-{args.dataset}.md").write_text(prefaudit.card(args.dataset, audit, source))
+    print(prefaudit.card(args.dataset, audit, source))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="fe-eval")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("fetch", help="download and check the pinned MT-Bench files")
+    p.set_defaults(fn=cmd_fetch)
+    p = sub.add_parser("judge-run", help="run one pinned judge on the stratified MT-Bench sample")
+    p.add_argument("--judge", choices=list(JUDGES), required=True)
+    p.add_argument("--per-stratum", type=int, default=15)
+    p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    p.set_defaults(fn=cmd_judge_run)
+    p = sub.add_parser("judge-report", help="agreement, bias and dependence from raw judge runs")
+    p.set_defaults(fn=cmd_judge_report)
+    p = sub.add_parser("prefaudit", help="audit a preference dataset and write its card")
+    p.add_argument("--dataset", choices=["mtbench-human", "coding-pairs"], default="mtbench-human")
+    p.set_defaults(fn=cmd_prefaudit)
+    args = ap.parse_args(argv)
+    args.started_utc = utc_now()
+    args.start_commit = git_commit(Path.cwd())
+    code: int = args.fn(args)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

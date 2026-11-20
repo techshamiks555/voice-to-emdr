@@ -9,7 +9,12 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
   "v2e-loopkit>=0.1,<0.2",
   "v2e-mdrkit>=0.1,<0.2",
+  "numpy>=2.2,<3",
+  "pyarrow>=18,<30",
 ]
+
+[project.scripts]
+fe-eval = "finetune_eval.cli:main"
 
 [build-system]
 requires = ["hatchling==1.33.0"]

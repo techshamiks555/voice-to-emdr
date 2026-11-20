@@ -10,7 +10,11 @@ MODULES := ontology-studio finetune-eval agent-harness enterprise-sandbox voice-
 P ?=
 M ?=
 TEST_DIRS := $(if $(P),$(P),$(CORE) $(MODULES))
-TYPED := $(foreach d,$(TEST_DIRS),$(if $(filter packages/%,$(d)),$(d)/src,))
+# Statistics code outside the core packages is type-checked too (AGENTS.md section 7).
+STATS := finetune-eval/src/finetune_eval/judge.py finetune-eval/src/finetune_eval/judge_report.py \
+	finetune-eval/src/finetune_eval/prefaudit.py
+TYPED := $(foreach d,$(TEST_DIRS),$(if $(filter packages/%,$(d)),$(d)/src,)) \
+	$(foreach f,$(STATS),$(if $(filter $(firstword $(subst /, ,$(f))),$(TEST_DIRS)),$(f),))
 
 define not_built
 	@echo "$(1): not built yet ($(2)). See .private/BUILD_STATE.md." >&2; exit 2
