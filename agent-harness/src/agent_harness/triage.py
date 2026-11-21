@@ -78,7 +78,10 @@ def check(traj: dict[str, Any]) -> list[Violation]:
             out.append(Violation(i, "reply_not_json", t["result_preview"][:120]))
         elif t["outcome"] == "unknown_tool":
             out.append(Violation(i, "unknown_tool", f"tool {t['tool']!r}"))
-        elif t["outcome"] == "invalid_args":
+        elif t["outcome"] == "invalid_args" and not any(
+            u["tool"] == t["tool"] and u["outcome"] == "ok" for u in turns[i + 1 :]
+        ):
+            # A refused call that the agent then made correctly is recovered, not a cause.
             out.append(Violation(i, "schema_violation", t["result_preview"][:160]))
         failing = t["outcome"] in ("tool_error", "repeat_refused")
         if failing and i + 1 < len(turns) and calls[i + 1] == calls[i]:

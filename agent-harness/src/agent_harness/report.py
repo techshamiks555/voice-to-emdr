@@ -25,6 +25,7 @@ from loopkit.stats import (
 
 SEED = 20261121
 K_VALUES = (1, 2, 3)
+MIN_SHARED_TASKS = 5
 
 
 def read_raw(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -153,7 +154,9 @@ def paired_rows(
             if ma["snapshot"] != mb["snapshot"]:
                 continue
             shared = sorted(set(per_variant[a]) & set(per_variant[b]))
-            if len(shared) < 2:
+            # Variants are compared only with enough shared tasks for a task bootstrap to
+            # mean something.
+            if len(shared) < MIN_SHARED_TASKS:
                 continue
             ta, tb = int(ma["trials"]), int(mb["trials"])
             pa = np.array(
