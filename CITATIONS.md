@@ -88,6 +88,48 @@ Index of external sources opened during this build. Each module keeps its own `C
 | Docker Hub tags: python 3.12-slim, postgres 16-alpine, atmoz/sftp alpine; atmoz/sftp repository (MIT) | https://hub.docker.com/v2/repositories/library/python/tags/3.12-slim ; https://github.com/atmoz/sftp | 2026-11-21 | Image digests pinned in the Dockerfile and Compose file |
 | PyPI metadata: FastAPI, uvicorn, httpx, PyJWT, lxml, itsdangerous, python-multipart, psycopg | https://pypi.org/pypi/fastapi/json (and the same path per package) | 2026-11-21 | Licences of the sandbox's dependencies |
 
+## Agent harness (agent-harness)
+
+| Source | URL | Opened | Supports |
+| --- | --- | --- | --- |
+| ReAct (arXiv 2210.03629) | https://arxiv.org/abs/2210.03629 | 2026-11-21 | The plain-code think-act-observe loop |
+| AgentRx (arXiv 2602.02475; microsoft/AgentRx, MIT) | https://arxiv.org/abs/2602.02475 | 2026-11-21 | Failure taxonomy (nine categories, verbatim) and the constraint-check-then-label order |
+| MAST (arXiv 2503.13657) | https://arxiv.org/abs/2503.13657 | 2026-11-21 | Related multi-agent failure taxonomy (not used for labels) |
+| HarnessFix (arXiv 2606.06324) | https://arxiv.org/abs/2606.06324 | 2026-11-21 | Prior art for trace-driven harness repairs |
+| Strumbelj and Kononenko (2010), JMLR 11 | https://jmlr.org/papers/v11/strumbelj10a.html | 2026-11-21 | Sampled Shapley values for the context P&L |
+| ContextCite (arXiv 2409.00729) | https://arxiv.org/abs/2409.00729 | 2026-11-21 | Prior art for context attribution |
+| OpenTelemetry GenAI semantic conventions, semantic-conventions-genai at commit 9f72b7f2ad759d49e61304dc4649ce2e68d29716 | https://github.com/open-telemetry/semantic-conventions-genai | 2026-11-21 | Span names and attributes for chat, tool and agent spans |
+| Podman 3.4.4 `podman run` | https://docs.podman.io/en/v3.4.4/markdown/podman-run.1.html | 2026-11-21 | Container lock flags for the sandbox |
+| Ollama OpenAI compatibility | https://docs.ollama.com/api/openai-compatibility | 2026-11-21 | OpenAI-format fields behind the gateway |
+| LangGraph, OpenAI Agents SDK, smolagents (closest tools) | https://github.com/langchain-ai/langgraph ; https://github.com/openai/openai-agents-python ; https://github.com/huggingface/smolagents | 2026-11-21 | Licences and overlap |
+| LiteLLM advisory GHSA-5mg7-485q-xm76 and project post | https://github.com/advisories/GHSA-5mg7-485q-xm76 ; https://docs.litellm.ai/blog/security-update-march-2026 | 2026-11-21 | 2026-03-24 supply-chain incident (versions 1.82.7 and 1.82.8) |
+
+## Voice intake (voice-intake)
+
+| Source | URL | Opened | Supports |
+| --- | --- | --- | --- |
+| faster-whisper (MIT) and CTranslate2 (MIT) | https://github.com/SYSTRAN/faster-whisper | 2026-11-21 | CPU speech-to-text with word timestamps |
+| Systran faster-whisper small.en and base.en model cards (MIT) | https://huggingface.co/Systran/faster-whisper-small.en | 2026-11-21 | Pinned model revisions and checksums |
+| Whisper paper (arXiv 2212.04356) | https://arxiv.org/abs/2212.04356 | 2026-11-21 | Text normalisation before WER |
+| Piper (OHF-Voice/piper1-gpl, GPL-3.0) and rhasspy/piper-voices | https://github.com/OHF-Voice/piper1-gpl ; https://huggingface.co/rhasspy/piper-voices | 2026-11-21 | Offline TTS; public-domain-trained voices pinned by revision |
+| GNU GPL v3 section 13 | https://www.gnu.org/licenses/gpl-3.0.en.html | 2026-11-21 | GPLv3 and AGPLv3 combination |
+| Lessac Blizzard 2013 licence | https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html | 2026-11-21 | Research-only voice data, excluded |
+| jiwer documentation | https://jitsi.github.io/jiwer/usage/ | 2026-11-21 | WER definition |
+| Earnings-21 (arXiv 2104.11348) | https://arxiv.org/abs/2104.11348 | 2026-11-21 | Entity accuracy reported apart from WER |
+| FDA, UDI Basics | https://www.fda.gov/medical-devices/unique-device-identification-system-udi-system/udi-basics | 2026-11-21 | Device and production identifiers (read-back) |
+| Pipecat, LiveKit Agents (closest tools) | https://github.com/pipecat-ai/pipecat ; https://github.com/livekit/agents | 2026-11-21 | Licences and local-run requirements |
+
+## Release gate (release-gate)
+
+| Source | URL | Opened | Supports |
+| --- | --- | --- | --- |
+| Dror et al. (2018), ACL P18-1128 | https://aclanthology.org/P18-1128/ | 2026-11-21 | Paired significance tests on the same items |
+| Johari et al., "Always Valid Inference" (arXiv 1512.04922); Howard et al. (arXiv 1810.08240) | https://arxiv.org/abs/1512.04922 ; https://arxiv.org/abs/1810.08240 | 2026-11-21 | Continuous monitoring without inflating type I error (canary) |
+| Google SRE book and workbook on SLOs | https://sre.google/sre-book/service-level-objectives/ ; https://sre.google/workbook/implementing-slos/ | 2026-11-21 | SLI, SLO and error budget |
+| GitHub Docs: composite action metadata | https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax | 2026-11-21 | `action.yml` format |
+| promptfoo, DeepEval, Argo Rollouts, Flagger, MLflow Model Registry, SLSA v1.2 provenance (closest tools and prior art) | https://www.promptfoo.dev/docs/integrations/github-action/ ; https://deepeval.com/docs/evaluation-unit-testing-in-ci-cd ; https://argo-rollouts.readthedocs.io/en/stable/features/analysis/ ; https://fluxcd.io/flagger/usage/deployment-strategies/ ; https://mlflow.org/docs/latest/ml/model-registry/ ; https://slsa.dev/spec/v1.2/build-provenance | 2026-11-21 | Overlap statements in the release-gate README |
+| GitHub CLI `gh pr create` manual | https://cli.github.com/manual/gh_pr_create | 2026-11-21 | Drafted demo pull request commands |
+
 ## Dropped or not matching
 
 - OpenTelemetry GenAI pages on opentelemetry.io (https://opentelemetry.io/docs/specs/semconv/gen-ai/): now say the conventions moved; replaced by the pinned repository commit above.
@@ -99,3 +141,6 @@ Index of external sources opened during this build. Each module keeps its own `C
 - MADE dataset on Hugging Face (https://huggingface.co/datasets/ragarwal/MADE-Multilabel-Benchmark): gated, anonymous download refused; not used (see DECISIONS.md).
 - Reuse terms of the NCI EVS CDRH subset files and of the IMDRF annex files: not verified.
 - arXiv 2607.05773 resolves but does not match the expected description ("enterprise API emulation" and a reduction figure): its abstract says neither; cited only for state validation against reward hacking, with no number.
+- SLSA provenance v1.0 is retired; v1.2 is cited instead.
+- Castro, Gomez and Tejada (2009) and Strumbelj and Kononenko (2014): bibliographic records confirmed, abstracts not opened (publisher pages refused); Strumbelj and Kononenko (2010, JMLR) is cited instead.
+- MAST and HarnessFix repositories: no licence file; their code is not used.
