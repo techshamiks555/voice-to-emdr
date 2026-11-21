@@ -68,8 +68,11 @@ risks:
     treatment: Judge validated against human gold labels with agreement statistics; drift monitored with an e-process.
     controls: ["9", "A.6"]
     checks:
-      - test: packages/loopkit/tests/test_agreement.py
-      - planned: judge validation in finetune-eval
+      - ledger: FE-L001
+      - ledger: FE-L006
+      - ledger: FE-L003
+      - test: finetune-eval/tests/test_judge_audit.py
+      - untested: drift monitoring with the e-process on a stream of new judgments is not running
     status: open
   - id: R-07
     title: An ontology change breaks codes or rules
