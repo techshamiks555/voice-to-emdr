@@ -69,9 +69,8 @@ def cmd_replay(args: argparse.Namespace) -> int:
     report, same = replay(Path(args.case))
     print(report.markdown())
     print(f"replayed verdicts {'match' if same else 'DIFFER FROM'} the recorded decision")
-    if not same:
-        return 2
-    return 1 if report.blocked else 0
+    # A replay reproduces a decision; it succeeds when the verdicts match, blocked or not.
+    return 0 if same else 2
 
 
 def cmd_validate(args: argparse.Namespace) -> int:

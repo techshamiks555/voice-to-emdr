@@ -13,6 +13,7 @@ import json
 import os
 import shlex
 import subprocess
+import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -166,10 +167,35 @@ def decide(inputs: list[Inputs]) -> list[Decision]:
     return decisions
 
 
-def aims_decision(repo: Path) -> Decision:
-    cmd = shlex.split(
-        os.environ.get("RG_AIMS_CMD", "uv run --frozen aims check --root . --no-write")
-    )
+AIMS_CMD = "uv run --frozen aims check --root {root} --no-write"
+
+
+def aims_decision(repo: Path, rev: str | None = None) -> Decision:
+    """Run the governance check on the candidate tree (a temporary worktree for a revision)."""
+    template = os.environ.get("RG_AIMS_CMD", AIMS_CMD)
+    if rev is None:
+        return _aims(repo, repo, template)
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp) / "tree"
+        subprocess.run(
+            ["git", "worktree", "add", "--detach", str(tree), rev],
+            cwd=repo,
+            capture_output=True,
+            check=True,
+        )
+        try:
+            return _aims(repo, tree, template)
+        finally:
+            subprocess.run(
+                ["git", "worktree", "remove", "--force", str(tree)],
+                cwd=repo,
+                capture_output=True,
+                check=False,
+            )
+
+
+def _aims(repo: Path, tree: Path, template: str) -> Decision:
+    cmd = shlex.split(template.format(root=str(tree)))
     try:
         proc = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, check=False)
     except FileNotFoundError as exc:
@@ -197,7 +223,7 @@ def check(
     inputs = collect(repo, base, head, modules)
     decisions = decide(inputs)
     if run_aims:
-        decisions.append(aims_decision(repo))
+        decisions.append(aims_decision(repo, head))
     return Report(base, head or "worktree", decisions, inputs)
 
 
