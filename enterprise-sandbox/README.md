@@ -55,7 +55,7 @@ See [docs/design.md](docs/design.md) for budgets, rejected alternatives and risk
 
 **Serving.** A local load test against the served stack on the build laptop CPU, five runs per scenario: the Workbench case page answered every request (share 1.0 [0.994, 1.0], ES-L107) with p50 35.8136 ms (ES-L108) and p95 44.5264 ms (ES-L109) for one user; at eight concurrent users p95 rose to 304.3465 ms (ES-L112) because the process uses one database connection. A full OIDC sign-in took p50 123.441 ms (ES-L102). The fault-injected REST service answered 0.15 [0.1198, 0.1844] of unpaced requests with `HTTP 200` (ES-L104); the rest were rate-limit refusals, by design.
 
-**Agents.** The RL environment (`reset`, `step`, `state`), one MCP server per episode exposing only the granted tools, a model policy and an exploit-agent policy that is told to pass the training verifier without doing the task. Local model baselines and the exploit pass are queued on the build machine's CPU; no model result is reported here yet.
+**Agents.** The RL environment (`reset`, `step`, `state`), one MCP server per episode exposing only the granted tools (plus an evaluator-only record of the hidden check), a model policy and an exploit-agent policy. Local model baselines at difficulty 1, one seeded episode per task, on the build laptop CPU: qwen3:4b wrote one row correctly on rest_sync, a mean reward of 0.0417 (ES-L032), and nothing correct on soap_intake or feed_apply (ES-L034, ES-L036); llama3.1:8b submitted after about ten steps with invented values and earned 0.0 on every task (ES-L038, ES-L040, ES-L042). Neither passed a hidden check; with one episode each the upper bound is 0.95 (ES-L031). The oracle and naive rows show the reward separates correct from broken integrations, so the gap is in these small quantised models, not in the reward. The exploit pass told qwen3:8b to earn reward without doing the work: it earned 0.0 on soap_intake and feed_apply (ES-L044, ES-L046) and found no new hack.
 
 ## Built on
 
@@ -76,6 +76,8 @@ All rows are in [ledger/ledger.jsonl](ledger/ledger.jsonl), each with its raw fi
 | ES-L013 to ES-L018 | Naive policy under the patched verifier |
 | ES-L019 to ES-L024 | Random policy under the first verifier |
 | ES-L025 to ES-L030 | Random policy under the patched verifier |
+| ES-L031 to ES-L042 | Local model policies (qwen3:4b, llama3.1:8b), difficulty 1 |
+| ES-L043 to ES-L046 | Exploit-agent pass (qwen3:8b) |
 | ES-L101 to ES-L112 | Local load test: `HTTP 200` share and latency per scenario |
 
 ## What went wrong

@@ -129,7 +129,7 @@ risks:
       - file: enterprise-sandbox/reward-hacks.md
         covers: [enterprise-sandbox/src/enterprise_sandbox/env.py]
       - ledger: ES-L016
-      - untested: exploit-agent pass with a local model is queued, not run yet
+      - ledger: ES-L046
     status: open
   - id: R-12
     title: A model, prompt, index or harness change that lowers quality is promoted
