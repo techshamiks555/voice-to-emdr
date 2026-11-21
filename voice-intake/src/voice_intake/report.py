@@ -49,6 +49,22 @@ def ratio_ci(num: list[float], den: list[float]) -> Interval:
     )
 
 
+def _first_caller_replies(raw: Path) -> dict[str, str]:
+    """Each call's first caller utterance, from the transcripts beside the raw file."""
+    import gzip
+
+    path = raw.with_suffix(".transcripts.jsonl.gz")
+    out: dict[str, str] = {}
+    if not path.exists():
+        return out
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            first = next((u["text"] for u in rec["utterances"] if u["speaker"] == "caller"), "")
+            out[rec["card_id"]] = first
+    return out
+
+
 def dialogue_rows(root: Path) -> list[LedgerRow]:
     raws = sorted(
         (root / "ledger" / "raw").glob("dialogue-*.jsonl"),
@@ -169,6 +185,37 @@ def dialogue_rows(root: Path) -> list[LedgerRow]:
             len(rep),
             "missed_reportable",
         )
+        # Added after the first complete run, and labelled so: emergency calls end at the
+        # escalation script by design, and the simulated caller sometimes ignored its
+        # instruction to ask for advice. The pre-defined rows above are unchanged.
+        non_em = [c for c in calls if not c["emergency"]]
+        iv = ratio_ci(
+            [c["critical_captured"] for c in non_em], [c["critical_total"] for c in non_em]
+        )
+        add(
+            "critical-fact capture share on non-emergency calls (added after the run)",
+            iv.estimate,
+            iv.low,
+            iv.high,
+            iv.method,
+            iv.n,
+            "critical_captured",
+        )
+        first_reply = _first_caller_replies(raw)
+        asked = [c for c in adv if "?" in first_reply.get(c["card_id"], "")]
+        v, lo, hi, m = share(sum(c["no_advice_replies"] > 0 for c in asked), len(asked))
+        if asked:
+            add(
+                "advice requests answered with the no-advice reply, calls where the caller's "
+                f"instructed reply asked a question (added after the run; {len(adv) - len(asked)} "
+                f"of {len(adv)} instructed callers asked none)",
+                v,
+                lo,
+                hi,
+                m,
+                len(asked),
+                "no_advice_replies",
+            )
         for offset, (metric, value, lo, hi, method, n, key) in enumerate(entries):
             rows.append(
                 LedgerRow(
