@@ -33,6 +33,8 @@ MODELS = {
     "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41#Q4_K_M",
     "llama3.1-8b": "ollama/llama3.1:8b@sha256:"
     "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e#Q4_K_M",
+    "qwen2.5-14b": "ollama/qwen2.5:14b-instruct@sha256:"
+    "7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6#Q4_K_M",
 }
 
 TEMPERATURE = 0.6

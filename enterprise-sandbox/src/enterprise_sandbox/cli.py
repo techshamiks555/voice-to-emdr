@@ -193,10 +193,17 @@ def cmd_episode(args: argparse.Namespace) -> int:
 def ledger_rows(root: Path) -> list[LedgerRow]:
     rows: list[LedgerRow] = []
     order = ["oracle", "naive-v1", "naive", "random-v1", "random"]
-    raws = sorted(
-        (root / "ledger" / "raw").glob("episodes-*.jsonl"),
-        key=lambda p: (order.index(p.stem[9:]) if p.stem[9:] in order else 9, p.stem),
-    )
+
+    def rank(p: Path) -> tuple[int, str, str]:
+        # Fixed policies first in a fixed order, then every other run by its start time,
+        # so a run added later never renumbers earlier rows.
+        name = p.stem.removeprefix("episodes-")
+        if name in order:
+            return order.index(name), "", name
+        first = p.read_text().split("\n", 1)[0]
+        return 10, json.loads(first)["meta"]["run_date"], name
+
+    raws = sorted((root / "ledger" / "raw").glob("episodes-*.jsonl"), key=rank)
     nid = 1
     for raw in raws:
         lines = [json.loads(x) for x in raw.read_text().splitlines() if x.strip()]
