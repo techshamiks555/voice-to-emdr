@@ -8,6 +8,7 @@ clear, so a terminal recording of ``sandbox serve`` shows no secret.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import threading
@@ -132,6 +133,10 @@ def start(
     records.ensure_actor(FIXTURE_ACTOR, "system", "Fixture extraction from synthetic gold")
     wb = Workbench(records, ArtifactStore(runtime / "artifacts"))
     seeded = seed_cases(wb)
+    # The intake API is on only when the caller hands over a token through the environment;
+    # only its hash is kept.
+    token = os.environ.get("WORKBENCH_INTAKE_TOKEN")
+    intake_hash = hashlib.sha256(token.encode()).hexdigest() if token else None
     # Server-side calls go to the loopback ports even when browsers use another host name.
     token_url = f"http://127.0.0.1:{ports['oidc']}/token"
     gateway_url = f"http://127.0.0.1:{ports['gateway']}/emdr"
@@ -169,6 +174,7 @@ def start(
             public_pem=provider.public_pem(),
             exchange=exchange,
             send=send,
+            intake_token_sha256=intake_hash,
         ),
     }
     servers = {name: _run(app, host, ports[name]) for name, app in apps.items()}

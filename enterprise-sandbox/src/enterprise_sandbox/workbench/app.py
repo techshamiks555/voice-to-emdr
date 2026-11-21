@@ -8,6 +8,9 @@ AI, system and human entries, and the signature state. Local use only; never exp
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import html
 import json
 import secrets
@@ -67,6 +70,7 @@ def create_app(
     exchange: Callable[[str, str], dict[str, Any]],
     send: Callable[[bytes], tuple[int, bytes]],
     secret: str | None = None,
+    intake_token_sha256: str | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Quality Workbench (local)")
     signer = URLSafeSerializer(secret or secrets.token_urlsafe(32), salt="workbench")
@@ -269,6 +273,40 @@ def create_app(
                 )
             raise HTTPException(403, str(exc)) from exc
         return back(rid)
+
+    @app.post("/api/intake")
+    def intake(request: Request, body: dict[str, Any]) -> Response:
+        """Create a case from the intake pipeline: a service call, not a reviewer action.
+
+        Enabled only when the server was started with an intake token; the token is
+        compared by SHA-256. The case enters as an unsigned version from the intake
+        system actor; a person still has to review and sign it.
+        """
+        if intake_token_sha256 is None:
+            raise HTTPException(404, "intake API not enabled")
+        auth = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+        digest = hashlib.sha256(auth.encode()).hexdigest()
+        if not auth or not hmac.compare_digest(digest, intake_token_sha256):
+            raise HTTPException(401, "bad intake token")
+        try:
+            case = case_from({"case": body["case"]})
+            transcript = Transcript.model_validate(body["transcript"])
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(400, f"bad intake payload: {exc}") from exc
+        audio = base64.b64decode(body["audio_b64"]) if body.get("audio_b64") else None
+        rid = wb.create(
+            case,
+            transcript,
+            audio,
+            dict(body.get("context") or {}),
+            "system:intake",
+            prompt_sha256=body.get("prompt_sha256"),
+        )
+        _, content = wb.current(rid)
+        return Response(
+            json.dumps({"record_id": str(rid), "triage": content["case"]["triage"]}),
+            media_type="application/json",
+        )
 
     @app.post("/cases/{rid}/export")
     def export(request: Request, rid: uuid.UUID) -> Response:

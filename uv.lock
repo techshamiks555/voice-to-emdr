@@ -1427,7 +1427,7 @@ requires-dist = [
 
 [[package]]
 name = "v2e-enterprise-sandbox"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "enterprise-sandbox" }
 dependencies = [
     { name = "fastapi" },

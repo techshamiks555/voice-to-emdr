@@ -204,3 +204,38 @@ def test_oidc_audit_log_records_every_login(stack):
         },
     )
     assert bad.status_code == 401 and "login_failed" in stack["provider"].audit_path.read_text()
+
+
+def test_intake_api_needs_its_token_and_creates_an_unsigned_case(stack):
+    import hashlib
+    import uuid
+
+    card = cards_by_kind()["serious_injury"][0]
+    case, transcript = synthetic_case(card)
+    app = create_app(
+        stack["wb"],
+        issuer=ISSUER,
+        client_id=CLIENT,
+        redirect_uri=REDIRECT,
+        public_pem=stack["provider"].public_pem(),
+        exchange=lambda c, v: {},
+        send=lambda xml: (200, b""),
+        intake_token_sha256=hashlib.sha256(b"intake-test-token").hexdigest(),
+    )
+    client = TestClient(app)
+    body = {
+        "case": case.model_dump(mode="json"),
+        "transcript": transcript.model_dump(mode="json"),
+        "context": context_for(card),
+    }
+    assert client.post("/api/intake", json=body).status_code == 401
+    bad = {"Authorization": "Bearer wrong-token"}
+    assert client.post("/api/intake", json=body, headers=bad).status_code == 401
+    ok = client.post(
+        "/api/intake", json=body, headers={"Authorization": "Bearer intake-test-token"}
+    )
+    assert ok.status_code == 200
+    rid = ok.json()["record_id"]
+    assert ok.json()["triage"]["category"] == card.expected_category
+    state = stack["wb"].records.signature_state(uuid.UUID(rid))
+    assert state["exportable"] is False
