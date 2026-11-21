@@ -1,4 +1,42 @@
-# Eval manifest read by release-gate. Suites are added as they are built.
+# Eval manifest read by release-gate. Every suite replays from committed raw results and
+# artifacts; none needs a model server, a key or a data download.
 module: finetune-eval
 ledger_prefix: FE
-suites: []
+ledger_commands:
+  - uv run --frozen fe-eval ledger
+suites:
+  - name: judge-validation
+    description: Per MT-Bench item, whether the pinned qwen3:4b judge's first-run verdict matches the human majority; a judge change (snapshot, rubric, prompt) must not lose agreement on the same items. Run metadata (snapshot, temperature, rubric hash) is required.
+    metrics: [agrees_with_human_majority]
+    ledger_ids: [FE-L006, FE-L007, FE-L008, FE-L009, FE-L010, FE-L012, FE-L013]
+    item_scores:
+      file: ledger/raw/judge-items-qwen3-4b.jsonl
+      key: [item]
+      score: agrees_with_human_majority
+      meta_required: [snapshot, temperature, rubric_sha256, config_hash, git_commit, run_date]
+    gate:
+      - kind: paired_bootstrap
+        metric: agrees_with_human_majority
+        direction: higher_is_better
+  - name: judge-validation-llama
+    description: The same check for the second judge family (llama3.2:3b); reported, not gated.
+    metrics: [agrees_with_human_majority]
+    ledger_ids: [FE-L001, FE-L002, FE-L003, FE-L004, FE-L005]
+    item_scores:
+      file: ledger/raw/judge-items-llama3.2-3b.jsonl
+      key: [item]
+      score: agrees_with_human_majority
+      meta_required: [snapshot, temperature, rubric_sha256, config_hash, git_commit, run_date]
+    gate:
+      - kind: floor_report_only
+        metric: agrees_with_human_majority
+  - name: preference-audit
+    description: Length, position, format, duplicate and refusal probes on preference data before any DPO run; reported as found.
+    metrics: [audit_rates]
+    ledger_ids: [FE-L300, FE-L301, FE-L302, FE-L303, FE-L304, FE-L305, FE-L320, FE-L324, FE-L325]
+    gate: []
+  - name: caft-check
+    description: Whether manufacturer identity predicts device-problem codes in the 2023 training period (the shortcut concept ablation fine-tuning would remove); reported.
+    metrics: [manufacturer_only_accuracy]
+    ledger_ids: [FE-L200, FE-L201]
+    gate: []
