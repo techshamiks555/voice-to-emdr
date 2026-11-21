@@ -150,6 +150,43 @@ def cmd_judge_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_replay_judge(args: argparse.Namespace) -> int:
+    """Re-run the first items of a judge run with every reply from the committed cache and
+    check the verdicts against the raw file."""
+    import os
+
+    os.environ["LOOPKIT_OFFLINE"] = "1"
+    root = module_root()
+    raw = root / "ledger" / "raw" / f"judge-{args.judge}.jsonl"
+    config = json.loads(raw.with_suffix(".meta.json").read_text())["config"]
+    recorded = {
+        r["item_key"]: r for r in (json.loads(x) for x in raw.read_text().splitlines() if x)
+    }
+    items, votes = mtbench_data(root)
+    keys = mtbench.stratified_sample(items, votes, config["per_stratum"], config["sample_seed"])
+    client = ModelClient(JUDGES[args.judge], root / "cache" / f"judge-{args.judge}")
+    differ = 0
+    for k in keys[: args.items]:
+        for swap in (False, True):
+            for seed in config["seeds"]:
+                res = client.chat(
+                    judge.render(items[k], swap),
+                    seed=seed,
+                    temperature=0.0,
+                    max_tokens=20,
+                    json_schema=judge.SCHEMA,
+                    think=False if "qwen3" in JUDGES[args.judge] else None,
+                    purpose="judge",
+                )
+                verdict = judge.parse_verdict(res.text)
+                want = recorded[f"{k}|{seed}|{int(swap)}"]["verdict"]
+                differ += verdict != want
+                print(f"{k} seed {seed} {'swapped' if swap else 'in order'}: {verdict}")
+    n = args.items * 2 * len(config["seeds"])
+    print(f"{n - differ} of {n} verdicts match the raw file")
+    return 1 if differ else 0
+
+
 def judge_rows(root: Path) -> list[LedgerRow]:
     items, votes = mtbench_data(root)
     raws = {
@@ -495,6 +532,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--per-stratum", type=int, default=15)
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.set_defaults(fn=cmd_judge_run)
+    p = sub.add_parser("replay-judge", help="re-run judge items from the cache, check verdicts")
+    p.add_argument("--judge", choices=list(JUDGES), required=True)
+    p.add_argument("--items", type=int, default=3)
+    p.set_defaults(fn=cmd_replay_judge)
     p = sub.add_parser("judge-report", help="agreement, bias and dependence from raw judge runs")
     p.set_defaults(fn=cmd_judge_report)
     p = sub.add_parser("prefaudit", help="audit a preference dataset and write its card")

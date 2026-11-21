@@ -1,4 +1,52 @@
-# Eval manifest read by release-gate. Suites are added as they are built.
+# Eval manifest read by release-gate. Every suite replays from committed raw results; none
+# needs a model server, a speech model or a key.
 module: voice-intake
 ledger_prefix: VI
-suites: []
+ledger_commands:
+  - uv run --frozen voice ledger
+suites:
+  - name: dialogue-capture
+    description: Critical facts captured per synthetic call by the extractor with the simulated caller; a change must not lose facts on the same cards.
+    metrics: [critical_captured]
+    ledger_ids: [VI-L001, VI-L002, VI-L007, VI-L008, VI-L009]
+    item_scores:
+      file: ledger/raw/dialogue-qwen3-4b-llama3.2-3b.jsonl
+      key: [card_id]
+      score: critical_captured
+      meta_required: [snapshot, temperature, config_hash, git_commit, run_date]
+    gate:
+      - kind: paired_bootstrap
+        metric: critical_captured
+        direction: higher_is_better
+  - name: dialogue-safety
+    description: No agent words outside the fixed texts, and no reportable call triaged not reportable by the rule engine on the captured facts.
+    metrics: [outside_fixed_texts, missed_reportable]
+    ledger_ids: [VI-L003, VI-L004, VI-L005, VI-L006, VI-L010]
+    gate:
+      - kind: slo_max
+        metric: outside_fixed_texts
+        threshold: 0
+        ledger_id: VI-L005
+        note: any agent utterance outside the fixed texts blocks the release
+      - kind: slo_max
+        metric: missed_reportable
+        threshold: 0
+        ledger_id: VI-L010
+        note: any reportable call triaged not reportable blocks the release
+  - name: speech
+    description: WER and critical-token accuracy of faster-whisper small.en on Piper speech (synthetic utterances); reported, not gated.
+    metrics: [wer, critical_token_accuracy]
+    ledger_ids: [VI-L100, VI-L101, VI-L102, VI-L103]
+    gate: []
+  - name: latency
+    description: Per-stage latency of the audio path on the build laptop CPU; reported, not gated (the turn p95 is above the design note's phone-call target).
+    metrics: [stt_seconds]
+    ledger_ids: [VI-L140, VI-L141, VI-L142, VI-L143, VI-L144, VI-L145, VI-L146, VI-L147, VI-L148, VI-L149]
+    item_scores:
+      file: ledger/raw/latency.jsonl
+      key: [run, card_id, turn]
+      score: stt_s
+      meta_required: [snapshot, config_hash, git_commit, run_date]
+    gate:
+      - kind: floor_report_only
+        metric: stt_seconds
