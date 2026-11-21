@@ -38,6 +38,13 @@ from loopkit.stats import (
     zero_count_upper_bound,
 )
 
+# Structured output for model policies: one tool call per turn as a JSON object.
+ACTION_SCHEMA = {
+    "type": "object",
+    "properties": {"tool": {"type": "string"}, "args": {"type": "object"}},
+    "required": ["tool", "args"],
+}
+
 MODELS = {
     "llama3.1-8b": "ollama/llama3.1:8b@sha256:"
     "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e#Q4_K_M",
@@ -130,6 +137,7 @@ def cmd_baselines(args: argparse.Namespace) -> int:
                                 temperature=0.0,
                                 seed=seed,
                                 max_tokens=300,
+                                json_schema=ACTION_SCHEMA,
                                 think=False if "qwen3" in snapshot else None,
                                 purpose="sandbox policy",
                             ).text

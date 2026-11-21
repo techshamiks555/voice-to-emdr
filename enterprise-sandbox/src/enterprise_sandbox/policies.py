@@ -220,7 +220,10 @@ def model_policy(
             {"tool": str(action.get("tool", "")), "args": action.get("args", {})}
         )
         messages.append({"role": "assistant", "content": reply})
-        messages.append({"role": "user", "content": json.dumps({"result": obs["result"]})[:3000]})
+        # Sorted keys put short fields such as next_cursor before long result lists, so a
+        # truncated tool result still shows how to continue.
+        result = json.dumps({"result": obs["result"]}, sort_keys=True)
+        messages.append({"role": "user", "content": result[:4000]})
         while sum(len(m["content"]) for m in messages) > history_chars and len(messages) > 4:
             del messages[2:4]
         if done:
