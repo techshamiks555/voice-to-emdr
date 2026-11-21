@@ -95,5 +95,6 @@ verify: ## everything CI runs, plus the secret scan
 	$(MAKE) claims-check
 	$(MAKE) aims-check
 	$(MAKE) audit-verify
+	$(RUN) python scripts/diagrams.py --check
 	$(MAKE) secret-scan
 	$(MAKE) split-check
