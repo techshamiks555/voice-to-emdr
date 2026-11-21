@@ -3,7 +3,6 @@
 import importlib.util
 import json
 import os
-import shutil
 from dataclasses import dataclass
 
 import pytest
@@ -71,7 +70,8 @@ def test_episode_over_an_in_process_mcp_server():
     assert traj.stop_reason == "done" and traj.final["result"]["submitted"] is True
 
 
-SANDBOX = shutil.which("sandbox-mcp") or importlib.util.find_spec("enterprise_sandbox")
+# The umbrella workspace has the enterprise-sandbox package; a split copy does not.
+SANDBOX = importlib.util.find_spec("enterprise_sandbox") is not None
 
 
 @pytest.mark.skipif(not SANDBOX, reason="enterprise-sandbox MCP server not installed here")
