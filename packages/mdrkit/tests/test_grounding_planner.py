@@ -93,6 +93,11 @@ def test_dates_and_booleans():
     assert get_fact(out, "event.death").status == "grounded"
     rep = report(death, out)
     assert (rep.proposed, rep.grounded, rep.unsupported) == (1, 1, 0)
+    flipped = with_fact(
+        "event.death", True, ev("u4", "No, nobody died", 14000, 14000 + 2 * 350 + 300)
+    )
+    g = get_fact(verify_case(flipped, TR), "event.death")
+    assert g.status == "unsupported" and "cannot be read" in g.note
 
 
 def test_human_confirmed_facts_are_not_touched():

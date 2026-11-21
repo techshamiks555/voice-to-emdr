@@ -178,7 +178,16 @@ def check_evidence(ev: Evidence, utt: Utterance | None, tolerance_ms: int) -> Ev
     return EvidenceCheck(True)
 
 
+_YES = {"yes", "yeah", "yep"}
+_NO = {"no", "nope"}
+
+
 def _value_supported(value: Any, kind: str, identifier: bool, quotes: str, ref_year: int) -> bool:
+    if kind == "boolean":
+        # A quote that opens with an explicit yes or no must agree with the value.
+        toks = normalize_tokens(quotes)
+        first = toks[0] if toks else ""
+        return not ((value is True and first in _NO) or (value is False and first in _YES))
     if kind == "date":
         target = value if isinstance(value, dt.date) else dt.date.fromisoformat(str(value))
         return target in date_mentions(quotes, ref_year)
