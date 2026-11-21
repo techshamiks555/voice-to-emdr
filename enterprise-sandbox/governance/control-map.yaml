@@ -119,6 +119,7 @@ entries:
     evidence:
       - test: packages/loopkit/tests/test_stats.py
       - ci_job: test
+      - ledger: RG-L009
       - manual: The internal audit at the end of the build samples control-map entries and risk treatments and records findings in governance/audit-<date>.md.
   - id: "10"
     kind: clause
@@ -178,6 +179,9 @@ entries:
       - test: enterprise-sandbox/tests/test_env.py
       - file: enterprise-sandbox/reward-hacks.md
         covers: [enterprise-sandbox/src/enterprise_sandbox/env.py]
+      - test: release-gate/tests/test_rules_gate.py
+      - file: release-gate/action.yml
+      - ci_job: release-gate
   - id: A.7
     kind: annex_a
     label: Data for AI systems (provenance, quality, preparation)

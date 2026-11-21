@@ -10,7 +10,9 @@ risks:
     controls: ["A.6", "A.9", "8.2"]
     checks:
       - test: packages/mdrkit/tests/test_rules.py
-      - planned: golden-suite zero-miss gate in release-gate
+      - test: release-gate/tests/test_rules_gate.py
+      - ledger: RG-L006
+      - planned: the product golden suite under the release gate's zero-miss rule
     status: open
   - id: R-02
     title: An AI-proposed code is not in the ontology
@@ -43,7 +45,9 @@ risks:
     controls: ["A.6", "A.9"]
     checks:
       - test: enterprise-sandbox/tests/test_env.py
-      - untested: agent-harness injection probes on caller speech not built yet
+      - test: agent-harness/tests/test_sandbox.py
+      - ledger: AH-L150
+      - untested: injection through caller speech in voice-intake not probed yet
     status: open
   - id: R-05
     title: Uneven quality across device or reporter types
@@ -126,4 +130,18 @@ risks:
         covers: [enterprise-sandbox/src/enterprise_sandbox/env.py]
       - ledger: ES-L016
       - untested: exploit-agent pass with a local model is queued, not run yet
+    status: open
+  - id: R-12
+    title: A model, prompt, index or harness change that lowers quality is promoted
+    owner: AI system owner
+    severity: 3
+    likelihood: 2
+    treatment: The release gate blocks paired regressions, missing run metadata, zero-tolerance misses, SLO breaches and failed governance checks; promotion and rollback need a human signature.
+    controls: ["A.6", "9"]
+    checks:
+      - test: release-gate/tests/test_rules_gate.py
+      - test: release-gate/tests/test_promote.py
+      - ledger: RG-L002
+      - ledger: RG-L009
+      - ci_job: release-gate
     status: open
