@@ -1,0 +1,226 @@
+"""The gate: read every module's eval manifest, compare candidate with baseline, decide.
+
+Inputs are committed results only (raw item scores, ledger rows, manifests) at two git
+revisions, so a decision replays offline from the repository. The decision blocks on a
+paired regression, missing metadata, a miss in a zero-tolerance suite, an SLO breach,
+a misconfigured suite or a failed governance check. A decision can be frozen into a
+case folder (inputs plus verdicts) and replayed anywhere, including a split copy.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shlex
+import subprocess
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from loopkit.manifest import GateRule, ItemScores, Manifest
+from release_gate.rules import Decision, evaluate
+from release_gate.scores import Scores, load, missing_meta, read_text
+
+MODULES = (
+    "ontology-studio",
+    "finetune-eval",
+    "agent-harness",
+    "enterprise-sandbox",
+    "voice-intake",
+    "release-gate",
+    "product",
+)
+ITEM_RULES = ("paired_bootstrap", "eprocess", "zero_misses", "floor_report_only")
+
+
+@dataclass
+class Inputs:
+    """Everything a decision depends on, as plain data that can be frozen and replayed."""
+
+    module: str
+    suite: str
+    rule: dict[str, Any]
+    base: dict[str, Any] | None = None
+    cand: dict[str, Any] | None = None
+    ledger_value: float | None = None
+    missing_meta: list[str] = field(default_factory=list)
+    problem: str | None = None
+
+
+@dataclass
+class Report:
+    base: str
+    head: str
+    decisions: list[Decision]
+    inputs: list[Inputs]
+
+    @property
+    def blocked(self) -> bool:
+        return any(d.status == "block" for d in self.decisions)
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "base": self.base,
+            "head": self.head,
+            "blocked": self.blocked,
+            "decisions": [asdict(d) for d in self.decisions],
+        }
+
+    def markdown(self) -> str:
+        lines = [
+            f"# Release gate: {'BLOCKED' if self.blocked else 'PASSED'}",
+            "",
+            f"Baseline `{self.base}`, candidate `{self.head}`.",
+            "",
+            "| Module | Suite | Rule | Status | Detail |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+        for d in self.decisions:
+            lines.append(f"| {d.module} | {d.suite} | {d.rule} | {d.status} | {d.detail} |")
+        return "\n".join(lines) + "\n"
+
+
+def _scores_json(s: Scores | None) -> dict[str, Any] | None:
+    return None if s is None else {"items": s.items, "meta": s.meta, "source": s.source}
+
+
+def _scores(d: dict[str, Any] | None) -> Scores | None:
+    return None if d is None else Scores(dict(d["items"]), dict(d.get("meta", {})), d["source"])
+
+
+def ledger_value(repo: Path, module: str, ledger_id: str, rev: str | None) -> float | None:
+    text = read_text(repo, f"{module}/ledger/ledger.jsonl", rev)
+    for line in (text or "").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            if row.get("id") == ledger_id:
+                return float(row["value"])
+    return None
+
+
+def collect(repo: Path, base: str, head: str | None, modules: tuple[str, ...]) -> list[Inputs]:
+    out: list[Inputs] = []
+    for module in modules:
+        text = read_text(repo, f"{module}/evals.yaml", head)
+        if text is None:
+            continue
+        manifest = Manifest.model_validate(yaml.safe_load(text) or {})
+        for suite in manifest.suites:
+            if not suite.replays_from_cache:
+                continue
+            loc = suite.item_scores if isinstance(suite.item_scores, ItemScores) else None
+            cand = load(repo, module, loc, head) if loc else None
+            base_s = load(repo, module, loc, base) if loc else None
+            missing = missing_meta(cand, loc) if (loc and cand) else []
+            for rule in suite.gate:
+                problem = None
+                if rule.kind in ITEM_RULES and loc is None:
+                    problem = "rule needs a structured item_scores location"
+                value = (
+                    ledger_value(repo, module, rule.ledger_id, head)
+                    if rule.kind == "slo_max" and rule.ledger_id
+                    else None
+                )
+                out.append(
+                    Inputs(
+                        module,
+                        suite.name,
+                        rule.model_dump(),
+                        _scores_json(base_s),
+                        _scores_json(cand),
+                        value,
+                        missing,
+                        problem,
+                    )
+                )
+    return out
+
+
+def decide(inputs: list[Inputs]) -> list[Decision]:
+    decisions: list[Decision] = []
+    flagged: set[tuple[str, str]] = set()
+    for i in inputs:
+        rule = GateRule.model_validate(i.rule)
+        if i.missing_meta and (i.module, i.suite) not in flagged:
+            flagged.add((i.module, i.suite))
+            decisions.append(
+                Decision(
+                    i.module,
+                    i.suite,
+                    "metadata",
+                    "run metadata",
+                    "block",
+                    f"missing run metadata: {', '.join(i.missing_meta)}",
+                )
+            )
+        if i.problem:
+            decisions.append(
+                Decision(i.module, i.suite, rule.kind, rule.metric, "block", i.problem)
+            )
+            continue
+        decisions.append(
+            evaluate(i.module, i.suite, rule, _scores(i.base), _scores(i.cand), i.ledger_value)
+        )
+    return decisions
+
+
+def aims_decision(repo: Path) -> Decision:
+    cmd = shlex.split(
+        os.environ.get("RG_AIMS_CMD", "uv run --frozen aims check --root . --no-write")
+    )
+    try:
+        proc = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, check=False)
+    except FileNotFoundError as exc:
+        return Decision(
+            "governance", "aims-check", "aims", "evidence", "block", f"not runnable: {exc}"
+        )
+    last = (proc.stdout.strip().splitlines() or ["no output"])[-1]
+    return Decision(
+        "governance",
+        "aims-check",
+        "aims",
+        "evidence",
+        "pass" if proc.returncode == 0 else "block",
+        last,
+    )
+
+
+def check(
+    repo: Path,
+    base: str,
+    head: str | None = None,
+    modules: tuple[str, ...] = MODULES,
+    run_aims: bool = True,
+) -> Report:
+    inputs = collect(repo, base, head, modules)
+    decisions = decide(inputs)
+    if run_aims:
+        decisions.append(aims_decision(repo))
+    return Report(base, head or "worktree", decisions, inputs)
+
+
+def freeze(report: Report, folder: Path) -> None:
+    """Write a replayable case: the inputs and the decisions they produced."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "inputs.json").write_text(
+        json.dumps([asdict(i) for i in report.inputs], indent=1, sort_keys=True) + "\n"
+    )
+    (folder / "decision.json").write_text(
+        json.dumps(report.to_json(), indent=1, sort_keys=True) + "\n"
+    )
+    (folder / "report.md").write_text(report.markdown())
+
+
+def replay(folder: Path) -> tuple[Report, bool]:
+    """Re-decide a frozen case offline; the flag says whether every verdict matches."""
+    inputs = [Inputs(**x) for x in json.loads((folder / "inputs.json").read_text())]
+    recorded = json.loads((folder / "decision.json").read_text())
+    decisions = decide(inputs)
+    gov = [Decision(**d) for d in recorded["decisions"] if d["rule"] == "aims"]
+    report = Report(recorded["base"], recorded["head"], decisions + gov, inputs)
+    same = [(d.module, d.suite, d.rule, d.status) for d in report.decisions] == [
+        (d["module"], d["suite"], d["rule"], d["status"]) for d in recorded["decisions"]
+    ]
+    return report, same

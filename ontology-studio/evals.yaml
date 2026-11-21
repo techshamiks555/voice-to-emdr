@@ -9,7 +9,12 @@ suites:
     description: Seeded invalid change requests on the real release must all be rejected; seeded valid ones must pass.
     metrics: [seeded_invalid_rejected_share, valid_false_reject_share]
     ledger_ids: [OS-L001, OS-L002]
-    item_scores: ledger/raw/gates-0.1.0.jsonl
+    item_scores:
+      file: ledger/raw/gates-0.1.0.jsonl
+      key: [case]
+      score: rejected
+      where: {expected: reject}
+      meta_required: [config_hash, git_commit, run_date]
     gate:
       - kind: zero_misses
         metric: seeded_invalid_rejected_share
@@ -18,7 +23,11 @@ suites:
     description: Contracts that fail on seeded changes must have been predicted by the impact analysis.
     metrics: [impact_recall, impact_precision]
     ledger_ids: [OS-L003, OS-L004]
-    item_scores: ledger/raw/impact-0.1.0.jsonl
+    item_scores:
+      file: ledger/raw/impact-0.1.0.jsonl
+      key: [case]
+      score: all_in(actual,predicted)
+      meta_required: [config_hash, git_commit, run_date]
     gate:
       - kind: zero_misses
         metric: impact_recall
@@ -28,6 +37,11 @@ suites:
     metrics: [release_hash_reproduced]
     ledger_ids: [OS-L005]
     replay_command: uv run --frozen onto check
+    item_scores:
+      file: ledger/raw/repro-0.1.0.jsonl
+      key: [rebuild]
+      score: matches
+      meta_required: [config_hash, git_commit, run_date]
     gate:
       - kind: zero_misses
         metric: release_hash_reproduced
@@ -35,14 +49,25 @@ suites:
     description: Recall@5 and MRR per strategy on deterministic questions; retrieval latency per strategy.
     metrics: [recall_at_5, mrr_at_10, latency_p50_ms, latency_p95_ms]
     replay_command: LOOPKIT_OFFLINE=1 uv run --frozen onto bench --runs 1 --out .runtime/search-replay.jsonl
-    item_scores: ledger/raw/search-0.1.0.jsonl
+    item_scores:
+      file: ledger/raw/search-0.1.0.jsonl
+      key: [qid]
+      score: recall_at_5
+      where: {strategy: hybrid, run: 0}
+      meta_required: [snapshot, config_hash, git_commit, run_date]
     gate:
       - kind: paired_bootstrap
         metric: recall_at_5
         direction: higher_is_better
         alpha: 0.05
         note: a candidate whose paired recall@5 interval lies below the baseline blocks the release
+      - kind: eprocess
+        metric: recall_at_5
+        direction: higher_is_better
+        alpha: 0.05
+        note: anytime-valid check on the same items, in question order
       - kind: slo_max
         metric: latency_p95_ms
         threshold: 500
+        ledger_id: OS-L057
         note: hybrid retrieval p95 with the query vector cached

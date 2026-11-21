@@ -1389,12 +1389,24 @@ name = "v2e-release-gate"
 version = "0.0.1"
 source = { editable = "release-gate" }
 dependencies = [
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "jsonschema" },
+    { name = "numpy" },
+    { name = "pyyaml" },
+    { name = "uvicorn" },
     { name = "v2e-loopkit" },
     { name = "v2e-recordkit" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "fastapi", specifier = ">=0.115,<1" },
+    { name = "httpx", specifier = ">=0.28,<1" },
+    { name = "jsonschema", specifier = ">=4.23,<5" },
+    { name = "numpy", specifier = ">=2.2,<3" },
+    { name = "pyyaml", specifier = ">=6,<7" },
+    { name = "uvicorn", specifier = ">=0.32,<1" },
     { name = "v2e-loopkit", editable = "packages/loopkit" },
     { name = "v2e-recordkit", editable = "packages/recordkit" },
 ]
