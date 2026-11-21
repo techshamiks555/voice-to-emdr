@@ -10,7 +10,7 @@ from recordkit.artifacts import ArtifactStore
 from recordkit.db import connect, migrate, use_app_role
 from recordkit.records import Records
 from recordkit.testing import throwaway_postgres
-from release_gate.promote import Desk
+from release_gate.promote import Desk, PromotionError
 
 HUMAN = "approver-scripted"
 
@@ -23,8 +23,14 @@ def dsn():
         yield url
 
 
-def bundle(version):
-    return {"module": "mod", "version": version, "bundle_sha256": version * 8, "artifacts": []}
+def bundle(version, blocked=False):
+    return {
+        "module": "mod",
+        "version": version,
+        "bundle_sha256": version * 8,
+        "artifacts": [],
+        "gate": {"blocked": blocked, "decisions": 3},
+    }
 
 
 def test_promotion_and_rollback_need_signatures(dsn, tmp_path):
@@ -33,6 +39,8 @@ def test_promotion_and_rollback_need_signatures(dsn, tmp_path):
     records = Records(conn)
     records.ensure_actor(HUMAN, "human", "Scripted Approver (fixture)", scripted=True)
     desk = Desk(records, ArtifactStore(tmp_path / "artifacts"), tmp_path / "registry.json")
+    with pytest.raises(PromotionError):
+        desk.submit(bundle("0.9.0", blocked=True))
     r1 = desk.submit(bundle("1.0.0"))
     assert desk.status(r1)["awaiting_approval"] is True
     with pytest.raises(psycopg.Error):
@@ -43,7 +51,9 @@ def test_promotion_and_rollback_need_signatures(dsn, tmp_path):
     r2 = desk.submit(bundle("1.1.0"))
     records.sign(r2, 1, HUMAN, "Scripted Approver (fixture)", "approval", "fixture")
     desk.promote(r2, "production", HUMAN)
-    # Rolling back to 1.0.0 adds a version that needs its own signature.
+    # Rolling back to 1.0.0 needs a prepared rollback version with its own signature.
+    with pytest.raises(PromotionError):
+        desk.rollback(r1, "production", HUMAN)
     n = desk.prepare_rollback(r1, "production", "canary regression in 1.1.0", HUMAN)
     with pytest.raises(psycopg.Error):
         desk.rollback(r1, "production", HUMAN)

@@ -35,6 +35,18 @@ def validation_rows(root: Path) -> list[LedgerRow]:
         size = t["size"] if t["kind"] == "drop" else 0.0
         groups[(t["kind"], t["planted"], size)].append(t)
     order = sorted(groups, key=lambda g: (not g[1], g[0], g[2]))
+    # Fixed ids per kind, so a new kind of trial never renumbers published rows.
+    ids = {
+        ("drop", True, 0.01): 1,
+        ("drop", True, 0.02): 2,
+        ("drop", True, 0.05): 3,
+        ("missing_metadata", True, 0.0): 4,
+        ("slo_breach", True, 0.0): 5,
+        ("zero_tolerance_miss", True, 0.0): 6,
+        ("identical", False, 0.0): 7,
+        ("reordered", False, 0.0): 8,
+        ("symmetric_noise", False, 0.0): 9,
+    }
     rows = []
     common = dict(
         run_date=meta["run_date"],
@@ -46,7 +58,10 @@ def validation_rows(root: Path) -> list[LedgerRow]:
         raw_file=str(raw.relative_to(root)),
         git_commit=meta["git_commit"],
     )
-    for i, (kind, planted, size) in enumerate(order, start=1):
+    for kind, planted, size in order:
+        i = ids.get((kind, planted, size))
+        if i is None:
+            continue
         ts = groups[(kind, planted, size)]
         k = sum(t["blocked"] for t in ts)
         lo, hi, method = _share(k, len(ts))

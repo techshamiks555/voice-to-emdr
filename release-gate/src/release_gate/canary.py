@@ -65,25 +65,26 @@ def run_canary(
                 url = candidate_url if arm == "candidate" else baseline_url
                 prompt = prompts[rng.randrange(len(prompts))]
                 t0 = time.perf_counter()
-                r = http.post(
-                    f"{url}/v1/chat/completions",
-                    json={
-                        "model": "served",
-                        "messages": [{"role": "user", "content": prompt}],
-                        "response_format": {
-                            "type": "json_schema",
-                            "json_schema": {"schema": schema},
+                ok = False
+                try:
+                    r = http.post(
+                        f"{url}/v1/chat/completions",
+                        json={
+                            "model": "served",
+                            "messages": [{"role": "user", "content": prompt}],
+                            "response_format": {
+                                "type": "json_schema",
+                                "json_schema": {"schema": schema},
+                            },
                         },
-                    },
-                )
-                ms = (time.perf_counter() - t0) * 1000.0
-                ok = r.status_code == 200
-                if ok:
-                    try:
+                    )
+                    if r.status_code == 200:
                         text = r.json()["choices"][0]["message"]["content"]
                         ok = not any(True for _ in validator.iter_errors(json.loads(text)))
-                    except (ValueError, KeyError, IndexError):
-                        ok = False
+                except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
+                    # A timeout, refused connection or malformed reply counts as a failure.
+                    ok = False
+                ms = (time.perf_counter() - t0) * 1000.0
                 n = len(out.requests)
                 out.requests.append(
                     {"i": n, "step": step, "arm": arm, "ok": ok, "ms": round(ms, 3)}

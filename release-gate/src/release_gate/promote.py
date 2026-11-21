@@ -23,6 +23,10 @@ from release_gate.bundle import dumps
 GATE_ACTOR = "system:release-gate"
 
 
+class PromotionError(RuntimeError):
+    pass
+
+
 class Desk:
     def __init__(self, records: Records, artifacts: ArtifactStore, registry: Path) -> None:
         self.records = records
@@ -31,6 +35,9 @@ class Desk:
         records.ensure_actor(GATE_ACTOR, "system", "Release gate")
 
     def submit(self, bundle: dict[str, Any]) -> uuid.UUID:
+        gate = bundle.get("gate")
+        if not gate or gate.get("blocked") is not False:
+            raise PromotionError("a bundle needs a passing gate decision before submission")
         data = dumps(bundle)
         sha = self.artifacts.put(data)
         self.records.register_artifact(sha, "release_bundle", self.artifacts.uri(sha), len(data))
@@ -81,6 +88,8 @@ class Desk:
 
     def promote(self, rid: uuid.UUID, environment: str, by: str) -> dict[str, Any]:
         """Export the signed current version; the database refuses an unsigned one."""
+        if self.records.version(rid).content.get("action") != "promote":
+            raise PromotionError("the current version is not a promotion request")
         return self._move(environment, rid, by, "promote")
 
     def prepare_rollback(self, to_rid: uuid.UUID, environment: str, reason: str, by: str) -> int:
@@ -96,4 +105,11 @@ class Desk:
         return self.records.add_version(to_rid, content, by, reason=reason).version
 
     def rollback(self, to_rid: uuid.UUID, environment: str, by: str) -> dict[str, Any]:
+        """Restore a release; needs a prepared, newer rollback version with its own signature."""
+        v = self.records.version(to_rid)
+        if v.content.get("action") != "rollback":
+            raise PromotionError("prepare_rollback first: the current version is not a rollback")
+        exported = [e for e in self.records.audit_trail(to_rid) if e["action"] == "export"]
+        if exported and int(exported[-1]["new_value"]["version"]) >= v.version:
+            raise PromotionError("this rollback version was already exported")
         return self._move(environment, to_rid, by, "rollback")

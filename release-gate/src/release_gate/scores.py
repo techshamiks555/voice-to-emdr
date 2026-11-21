@@ -48,7 +48,7 @@ def score_of(row: dict[str, Any], score: str) -> float:
         v = row[score]
         if isinstance(v, bool):
             return 1.0 if v else 0.0
-        if isinstance(v, int | float):
+        if isinstance(v, int | float) and not math.isnan(v):
             return float(v)
         raise ScoresError(f"score field {score!r} is not a number: {v!r}")
     sub = re.fullmatch(r"all_in\((\w+),(\w+)\)", score)
@@ -76,8 +76,13 @@ def parse(text: str, loc: ItemScores, meta_text: str | None = None) -> Scores:
     for row in lines:
         if any(row.get(k) != v for k, v in loc.where.items()):
             continue
-        key = "|".join(str(row.get(k)) for k in loc.key)
+        missing = [k for k in loc.key if k not in row]
+        if missing:
+            raise ScoresError(f"row lacks key field(s) {missing}")
+        key = json.dumps([row[k] for k in loc.key])
         value = score_of(row, loc.score)
+        # NaN arises only from a derived score with nothing to score (a question with no
+        # gold ids); such items are left out on both sides alike.
         if not math.isnan(value):
             grouped.setdefault(key, []).append(value)
     # Repeated runs of the same item (for example several timing runs) are averaged.

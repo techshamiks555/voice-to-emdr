@@ -22,7 +22,7 @@ import yaml
 
 from loopkit.manifest import GateRule, ItemScores, Manifest
 from release_gate.rules import Decision, evaluate
-from release_gate.scores import Scores, load, missing_meta, read_text
+from release_gate.scores import Scores, ScoresError, load, missing_meta, read_text
 
 MODULES = (
     "ontology-studio",
@@ -101,22 +101,54 @@ def ledger_value(repo: Path, module: str, ledger_id: str, rev: str | None) -> fl
     return None
 
 
+def _manifest(repo: Path, module: str, rev: str | None) -> Manifest | None:
+    text = read_text(repo, f"{module}/evals.yaml", rev)
+    return None if text is None else Manifest.model_validate(yaml.safe_load(text) or {})
+
+
+def _gated(manifest: Manifest | None) -> set[tuple[str, str, str]]:
+    """(suite, rule kind, metric) for every rule the gate replays."""
+    if manifest is None:
+        return set()
+    return {
+        (s.name, r.kind, r.metric) for s in manifest.suites if s.replays_from_cache for r in s.gate
+    }
+
+
 def collect(repo: Path, base: str, head: str | None, modules: tuple[str, ...]) -> list[Inputs]:
+    """Inputs for every rule in the candidate's manifests, plus a blocking input for every
+    rule the baseline gated that the candidate dropped: a change cannot switch its own
+    gate off by editing its manifest."""
     out: list[Inputs] = []
     for module in modules:
-        text = read_text(repo, f"{module}/evals.yaml", head)
-        if text is None:
+        manifest = _manifest(repo, module, head)
+        removed = _gated(_manifest(repo, module, base)) - _gated(manifest)
+        for suite_name, kind, metric in sorted(removed):
+            out.append(
+                Inputs(
+                    module,
+                    suite_name,
+                    {"kind": kind, "metric": metric},
+                    problem="the candidate removed or stopped replaying a rule the baseline gated",
+                )
+            )
+        if manifest is None:
             continue
-        manifest = Manifest.model_validate(yaml.safe_load(text) or {})
         for suite in manifest.suites:
             if not suite.replays_from_cache:
                 continue
             loc = suite.item_scores if isinstance(suite.item_scores, ItemScores) else None
-            cand = load(repo, module, loc, head) if loc else None
-            base_s = load(repo, module, loc, base) if loc else None
+            unreadable = None
+            cand = base_s = None
+            if loc is not None:
+                try:
+                    cand = load(repo, module, loc, head)
+                    base_s = load(repo, module, loc, base)
+                except ScoresError as exc:
+                    unreadable = f"item scores unreadable: {exc}"
             missing = missing_meta(cand, loc) if (loc and cand) else []
             for rule in suite.gate:
-                problem = None
+                problem = unreadable
                 if rule.kind in ITEM_RULES and loc is None:
                     problem = "rule needs a structured item_scores location"
                 value = (

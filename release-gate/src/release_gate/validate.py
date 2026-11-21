@@ -18,9 +18,9 @@ import random
 from dataclasses import dataclass
 from typing import Any
 
-from loopkit.manifest import GateRule
+from loopkit.manifest import GateRule, ItemScores
 from release_gate.rules import evaluate
-from release_gate.scores import Scores
+from release_gate.scores import Scores, missing_meta
 
 PAIRED = GateRule(kind="paired_bootstrap", metric="recall_at_5")
 EPROC = GateRule(kind="eprocess", metric="recall_at_5")
@@ -68,8 +68,8 @@ def _noisy(items: dict[str, float], down: int, up: int, rng: random.Random) -> d
 
 def _search_decisions(base: Scores, cand: Scores, meta_required: list[str]) -> list[str]:
     by = []
-    missing = [k for k in meta_required if not cand.meta.get(k)]
-    if missing:
+    loc = ItemScores(file="-", key=["qid"], score="recall_at_5", meta_required=meta_required)
+    if missing_meta(cand, loc):  # the gate's own metadata check
         by.append("metadata")
     for rule in (PAIRED, EPROC):
         if evaluate("v", "search", rule, base, cand).status == "block":

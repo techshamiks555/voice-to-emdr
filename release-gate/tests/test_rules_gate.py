@@ -120,3 +120,40 @@ def test_validation_catches_large_drops_and_passes_identical_changes():
     assert by[("zero_tolerance_miss", True)]["blocked"] == 3
     assert by[("identical", False)]["blocked"] == 0
     assert by[("reordered", False)]["blocked"] == 0
+
+
+def test_review_regressions_fail_closed():
+    from release_gate.rules import sign_test_p
+
+    paired = GateRule(kind="paired_bootstrap", metric="acc")
+    half = {k: v for k, v in BASE.items() if v == 1.0}
+    assert evaluate("m", "s", paired, S(BASE), S(half)).status == "block"  # dropped items
+    zero = GateRule(kind="zero_misses", metric="ok")
+    assert evaluate("m", "s", zero, None, S({})).status == "block"  # empty candidate
+    assert sign_test_p(4, 0) == 1 / 16 and sign_test_p(0, 0) == 1.0
+    ones = {f"q{i}": 1.0 for i in range(624)}
+    four_lost = {**ones, **{f"q{i}": 0.0 for i in range(4)}}
+    six_lost = {**ones, **{f"q{i}": 0.0 for i in range(6)}}
+    assert evaluate("m", "s", paired, S(ones), S(four_lost)).status == "pass"  # p = 0.0625
+    assert evaluate("m", "s", paired, S(ones), S(six_lost)).status == "block"  # p = 0.0156
+
+
+def test_candidate_cannot_switch_its_own_gate_off(repo):
+    (repo / "mod" / "evals.yaml").write_text(
+        MANIFEST.replace(
+            "    gate:\n      - kind: paired_bootstrap\n        metric: acc\n", "    gate: []\n"
+        )
+    )
+    report = check(repo, "HEAD", None, ("mod",), run_aims=False)
+    assert report.blocked
+    assert "removed" in report.decisions[0].detail
+
+
+def test_composite_keys_do_not_collide():
+    from loopkit.manifest import ItemScores
+    from release_gate.scores import parse
+
+    rows = [{"a": "x|y", "b": "z", "s": 1}, {"a": "x", "b": "y|z", "s": 0}]
+    text = "\n".join(json.dumps(r) for r in rows)
+    out = parse(text, ItemScores(file="f", key=["a", "b"], score="s"))
+    assert len(out.items) == 2
