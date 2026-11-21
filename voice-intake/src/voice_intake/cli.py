@@ -349,6 +349,87 @@ def cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_call(args: argparse.Namespace) -> int:
+    """One synthetic call for one scenario card, written as JSON (used by the product run)."""
+    from mdrkit.case import fact_specs, get_fact
+    from mdrkit.risk_table import load_table
+    from mdrkit.synthetic import generate_cards
+    from voice_intake.caller import ModelCaller, ScriptedCaller
+    from voice_intake.dialogue import run_call
+
+    root = module_root()
+    cards = generate_cards(args.n, args.seed, load_table())
+    card = next((c for c in cards if c.card_id == args.card), None)
+    if card is None:
+        raise SystemExit(f"no card {args.card} among {args.n} cards of seed {args.seed}")
+    snap = MODELS[args.agent]
+    agent = ModelClient(snap, root / "cache" / f"extract-{args.agent}")
+    usage = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "model_seconds": 0.0, "cached": 0}
+
+    def count(res: Any) -> Any:
+        usage["calls"] += 1
+        usage["input_tokens"] += res.input_tokens
+        usage["output_tokens"] += res.output_tokens
+        usage["model_seconds"] += res.seconds
+        usage["cached"] += int(res.cached)
+        return res
+
+    def extract(messages: list[dict[str, str]], schema: dict[str, Any]) -> Any:
+        return count(
+            agent.chat(
+                messages,
+                temperature=0.0,
+                seed=0,
+                max_tokens=120,
+                json_schema=schema,
+                think=False if "qwen3" in snap else None,
+                purpose="extract",
+            )
+        )
+
+    if args.scripted:
+        caller: Any = ScriptedCaller(card)
+    else:
+        caller_client = ModelClient(MODELS[args.caller], root / "cache" / f"caller-{args.caller}")
+
+        def caller_chat(messages: list[dict[str, str]]) -> Any:
+            return count(
+                caller_client.chat(
+                    messages, temperature=0.3, seed=card.seed, max_tokens=80, purpose="caller"
+                )
+            )
+
+        caller = ModelCaller(card, caller_chat, asks_advice=args.ask_advice)
+    t0 = time.monotonic()
+    call = run_call(card.card_id, dt.datetime.fromisoformat(card.aware_at), caller, extract)
+    seconds = round(time.monotonic() - t0, 3)
+    grounded = {}
+    for path in fact_specs():
+        g = get_fact(call.case, path)
+        if g.status == "grounded":
+            grounded[path] = g.value.isoformat() if isinstance(g.value, dt.date) else g.value
+    out = {
+        "synthetic": True,
+        "card": card.as_dict(),
+        "agent_snapshot": snap,
+        "caller": "scripted" if args.scripted else MODELS[args.caller],
+        "case": call.case.model_dump(mode="json"),
+        "transcript": call.transcript().model_dump(mode="json"),
+        "agent_turns": call.agent_turns,
+        "extractions": call.extractions,
+        "escalated": call.escalated,
+        "grounded_facts": grounded,
+        "usage": {**usage, "model_seconds": round(usage["model_seconds"], 3)},
+        "wall_seconds": seconds,
+    }
+    text = json.dumps(out, indent=1, sort_keys=True)
+    if args.out:
+        Path(args.out).write_text(text + "\n")
+    else:
+        print(text)
+    return 0
+
+
 def cmd_ledger(args: argparse.Namespace) -> int:
     from voice_intake.report import all_rows
 
@@ -393,6 +474,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--audio", action="store_true", help="speech in and out (speech extra)")
     p.add_argument("--stt", choices=["small.en", "base.en"], default="base.en")
     p.set_defaults(fn=cmd_serve)
+    p = sub.add_parser("call", help="one synthetic call for one card, as JSON")
+    p.add_argument("--card", required=True, help="card id, for example card-5-0003")
+    p.add_argument("--n", type=int, default=60)
+    p.add_argument("--seed", type=int, default=5)
+    p.add_argument("--agent", choices=list(MODELS), default="qwen3-4b")
+    p.add_argument("--caller", choices=list(MODELS), default="llama3.2-3b")
+    p.add_argument("--scripted", action="store_true")
+    p.add_argument("--ask-advice", action="store_true")
+    p.add_argument("--out", default=None)
+    p.set_defaults(fn=cmd_call)
     p = sub.add_parser("ledger", help="recompute ledger rows from raw results (offline)")
     p.set_defaults(fn=cmd_ledger)
     args = ap.parse_args(argv)
