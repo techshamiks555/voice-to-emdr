@@ -268,7 +268,8 @@ def cmd_latency(args: argparse.Namespace) -> int:
         "hardware": hardware.summary(use_gpu=False) + "; extractor served by Ollama on CPU",
         "config_hash": hashlib.sha256(canonical_json(plan).encode()).hexdigest()[:16],
         "synthetic": True,
-        "note": "each run uses a fresh model cache, so every extraction call is live",
+        "note": "each run uses a fresh model cache; a question asked again with an identical "
+        "transcription is answered from it, and the report leaves those turns out",
     }
     raw = root / "ledger" / "raw" / "latency.jsonl"
     raw.parent.mkdir(parents=True, exist_ok=True)

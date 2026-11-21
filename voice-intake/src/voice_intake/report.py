@@ -292,6 +292,9 @@ def speech_rows(root: Path) -> list[LedgerRow]:
     return rows
 
 
+CACHE_HIT_S = 0.05
+
+
 def latency_rows(root: Path) -> list[LedgerRow]:
     """VI-L140 on: p50 and p95 per stage of the voice path, run-level bootstrap."""
     from collections import defaultdict
@@ -334,10 +337,18 @@ def latency_rows(root: Path) -> list[LedgerRow]:
     )
     rows: list[LedgerRow] = []
     nid = 140
+
+    # A question asked again with an identical transcription is answered from the run's
+    # model cache in well under a millisecond; those turns are left out of the model-call
+    # and turn latencies, which describe live extraction calls.
+    def cached(t: dict[str, Any]) -> bool:
+        return t.get("extract_s", 1.0) < CACHE_HIT_S
+
+    n_cached = sum(cached(t) for t in turns if "extract_s" in t)
     for key, label in stages:
         by_run: dict[int, list[float]] = defaultdict(list)
         for t in turns:
-            if key in t:
+            if key in t and not (key in ("extract_s", "turn_s") and cached(t)):
                 by_run[t["run"]].append(t[key] * 1000.0)
         if not by_run:
             continue
@@ -355,6 +366,11 @@ def latency_rows(root: Path) -> list[LedgerRow]:
                     ci_method=p.method,
                     n=n,
                     raw_row=f'"{key}"' if key != "turn_s" else '"stt_s"',
+                    notes=(
+                        f"{n_cached} turns answered from the run's model cache left out"
+                        if key in ("extract_s", "turn_s")
+                        else ""
+                    ),
                     **common,
                 )
             )
