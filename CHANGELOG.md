@@ -2,6 +2,11 @@
 
 Dated entries for all modules, newest first. Dates are UTC.
 
+## 2026-11-22
+
+- voice-intake: Demo on bundled data. Fixed-words call loop with mdrkit's planner, schema-constrained extraction grounded against the transcript and word timings, distress and advice guards, identifier read-back, Piper speech and faster-whisper transcription; dialogue eval against a simulated caller (VI-L001 to VI-L015), speech eval (VI-L100 to VI-L108) and per-stage latency (VI-L140 to VI-L149); replay from the committed cache; demo recording. Found after the run and reported as rows: the simulated caller left its card in 20 of 30 calls (VI-L014), so capture and triage agreement are lower bounds.
+- Governance: risk R-13 (eval instruments misreporting quality) with its untested treatment; model cards for every model the ledgers name (Qwen3 4B and 8B, Qwen2.5 14B, Llama 3.1 8B, faster-whisper small.en, Piper voices).
+
 ## 2026-11-21
 
 - Docs: model licences verified from their model cards and the Llama 3.1 and 3.2 licence pages; READMEs and pages of modules that call a Llama model now say "Built with Llama" (ontology-studio, enterprise-sandbox, voice-intake, and finetune-eval and the product when published).

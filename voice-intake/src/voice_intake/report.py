@@ -49,20 +49,70 @@ def ratio_ci(num: list[float], den: list[float]) -> Interval:
     )
 
 
-def _first_caller_replies(raw: Path) -> dict[str, str]:
-    """Each call's first caller utterance, from the transcripts beside the raw file."""
+def _transcripts(raw: Path) -> list[dict[str, Any]]:
+    """The call transcripts beside a raw file (utterances and extractions), if committed."""
     import gzip
 
     path = raw.with_suffix(".transcripts.jsonl.gz")
-    out: dict[str, str] = {}
     if not path.exists():
-        return out
+        return []
     with gzip.open(path, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            rec = json.loads(line)
-            first = next((u["text"] for u in rec["utterances"] if u["speaker"] == "caller"), "")
-            out[rec["card_id"]] = first
+        return [json.loads(line) for line in fh if line.strip()]
+
+
+def _first_caller_replies(raw: Path) -> dict[str, str]:
+    """Each call's first caller utterance, from the transcripts beside the raw file."""
+    out: dict[str, str] = {}
+    for rec in _transcripts(raw):
+        first = next((u["text"] for u in rec["utterances"] if u["speaker"] == "caller"), "")
+        out[rec["card_id"]] = first
     return out
+
+
+def _card_contradictions(
+    raw: Path, meta: dict[str, Any], calls: list[dict[str, Any]]
+) -> tuple[int, int, int, int] | None:
+    """Grounded values that disagree with the hidden card, from the transcripts.
+
+    Returns (calls with a contradicted yes-or-no fact, calls checked, critical misses whose
+    grounded value disagreed with the card, all critical misses), or None when the transcripts
+    or the cards are not available. The cards are regenerated from the run's seed, so this
+    needs no model and no network.
+    """
+    from mdrkit.risk_table import load_table
+    from mdrkit.synthetic import card_truth, generate_cards
+
+    recs = {r["card_id"]: r for r in _transcripts(raw) if "extractions" in r}
+    if not recs:
+        return None
+    cards = {c.card_id: c for c in generate_cards(meta["n"], meta["seed"], load_table())}
+    by_id = {c["card_id"]: c for c in calls}
+    checked = contradicted_calls = wrong_misses = all_misses = 0
+    for cid, rec in recs.items():
+        if cid not in cards or cid not in by_id:
+            continue
+        checked += 1
+        truth = card_truth(cards[cid])
+        grounded = {
+            e["fact"]: e["proposed"] for e in rec["extractions"] if e["status"] == "grounded"
+        }
+        flipped = [
+            f
+            for f, v in grounded.items()
+            if f in truth and isinstance(truth[f], bool) and isinstance(v, bool) and v != truth[f]
+        ]
+        contradicted_calls += bool(flipped)
+        for fact in by_id[cid].get("missed_critical", []):
+            all_misses += 1
+            if (
+                fact in grounded
+                and grounded[fact] is not None
+                and grounded[fact] != truth.get(fact)
+            ):
+                wrong_misses += 1
+    if not checked:
+        return None
+    return contradicted_calls, checked, wrong_misses, all_misses
 
 
 def dialogue_rows(root: Path) -> list[LedgerRow]:
@@ -216,6 +266,46 @@ def dialogue_rows(root: Path) -> list[LedgerRow]:
                 len(asked),
                 "no_advice_replies",
             )
+        # Also added after the run: the rule engine's category against the card's expected one
+        # (every item already carried "triage_agrees"), and the simulated caller's fidelity to
+        # its card, after reading the transcripts showed it answering yes to harm questions the
+        # card answered no. A contradicted answer counts as a miss in the capture rows above.
+        v, lo, hi, m = share(sum(c["triage_agrees"] for c in calls), len(calls))
+        add(
+            "rule-engine category agrees with the card's expected category (added after the run)",
+            v,
+            lo,
+            hi,
+            m,
+            len(calls),
+            "triage_agrees",
+        )
+        contra = _card_contradictions(raw, meta, calls)
+        if contra is not None:
+            flipped_calls, checked, wrong_misses, all_misses = contra
+            v, lo, hi, m = share(flipped_calls, checked)
+            add(
+                "calls where a grounded yes-or-no answer contradicted the hidden card "
+                "(added after the run)",
+                v,
+                lo,
+                hi,
+                m,
+                checked,
+                "extractions",
+            )
+            if all_misses:
+                v, lo, hi, m = share(wrong_misses, all_misses)
+                add(
+                    "critical misses whose grounded value disagreed with the card, share of all "
+                    "critical misses (added after the run)",
+                    v,
+                    lo,
+                    hi,
+                    m,
+                    all_misses,
+                    "missed_critical",
+                )
         for offset, (metric, value, lo, hi, method, n, key) in enumerate(entries):
             rows.append(
                 LedgerRow(
@@ -389,7 +479,7 @@ def latency_rows(root: Path) -> list[LedgerRow]:
     # model cache in well under a millisecond; those turns are left out of the model-call
     # and turn latencies, which describe live extraction calls.
     def cached(t: dict[str, Any]) -> bool:
-        return t.get("extract_s", 1.0) < CACHE_HIT_S
+        return bool(t.get("extract_s", 1.0) < CACHE_HIT_S)
 
     n_cached = sum(cached(t) for t in turns if "extract_s" in t)
     for key, label in stages:

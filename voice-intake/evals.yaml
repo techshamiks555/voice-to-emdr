@@ -8,7 +8,7 @@ suites:
   - name: dialogue-capture
     description: Critical facts captured per synthetic call by the extractor with the simulated caller; a change must not lose facts on the same cards.
     metrics: [critical_captured]
-    ledger_ids: [VI-L001, VI-L002, VI-L007, VI-L008, VI-L009]
+    ledger_ids: [VI-L001, VI-L002, VI-L007, VI-L008, VI-L009, VI-L011, VI-L014, VI-L015]
     item_scores:
       file: ledger/raw/dialogue-qwen3-4b-llama3.2-3b.jsonl
       key: [card_id]
@@ -21,7 +21,7 @@ suites:
   - name: dialogue-safety
     description: No agent words outside the fixed texts, and no reportable call triaged not reportable by the rule engine on the captured facts.
     metrics: [outside_fixed_texts, missed_reportable]
-    ledger_ids: [VI-L003, VI-L004, VI-L005, VI-L006, VI-L010]
+    ledger_ids: [VI-L003, VI-L004, VI-L005, VI-L006, VI-L010, VI-L012, VI-L013]
     gate:
       - kind: slo_max
         metric: outside_fixed_texts

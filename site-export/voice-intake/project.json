@@ -1,12 +1,23 @@
 {
-  "claim": "No measured result yet. This module will measure critical-token accuracy for lot numbers, serial numbers and dates on synthetic calls, and per-stage latency p50 and p95.",
+  "claim": "On 30 synthetic calls with a simulated caller, the extractor and grounding verifier captured 0.7415 [0.6376, 0.8311] of the critical facts on the hidden cards (VI-L001), run 2026-11-21 with qwen3:4b as extractor and llama3.2:3b as caller, both pinned by digest, at temperature zero.",
   "id": "voice-intake",
-  "last_updated": "2026-11-20",
-  "ledger_ids": [],
+  "last_updated": "2026-11-22",
+  "ledger_ids": [
+    "VI-L001",
+    "VI-L005",
+    "VI-L010",
+    "VI-L011",
+    "VI-L014",
+    "VI-L100",
+    "VI-L103",
+    "VI-L148",
+    "VI-L149"
+  ],
   "links": {
+    "demo": "https://github.com/techshamiks555/voice-to-emdr/blob/main/voice-intake/demo/demo.cast",
     "repository": "https://github.com/techshamiks555/voice-intake",
     "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/voice-intake"
   },
   "name": "Voice Intake",
-  "status": "Design (not built)"
+  "status": "Demo on bundled data"
 }
