@@ -59,6 +59,7 @@ jobs:
       - run: make ledgers
       - run: make claims-check
       - run: make audit-verify
+      - run: uv run --frozen python scripts/diagrams.py --check
   release-gate:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04

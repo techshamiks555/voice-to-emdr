@@ -62,7 +62,7 @@ audit-verify: ## recompute audit hash chains and check signatures
 	$(RUN) recordkit audit-verify --demo; fi
 
 diagrams: ## regenerate the README Mermaid diagrams from code
-	$(call not_built,diagrams,phase 8 product)
+	$(RUN) python scripts/diagrams.py
 
 demos: ## re-record demos from their committed scripts
 	$(call not_built,demos,module Show steps)

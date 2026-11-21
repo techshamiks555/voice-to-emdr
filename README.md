@@ -12,6 +12,144 @@ A caller reports a device problem by voice. The agent asks follow-up questions c
 
 Product folder: [`product/`](product/). Not built yet: it is composed after the six modules close.
 
+## How it works
+
+Diagrams are generated from code by `make diagrams` (the decision tree from the rule engine's own rule table); CI fails when they are stale.
+
+**Business view.** Only a person can sign; an emergency leaves the flow at once.
+
+<!-- diagram:business-view:start -->
+```mermaid
+flowchart LR
+  caller(["Caller reports a device problem (synthetic in this build)"])
+  intake["AI intake asks the planner's follow-up questions; identifiers read back"]
+  facts["Facts drafted with proof: each field cites the caller's words and times"]
+  rules["Rules decide urgency and deadline (rule-derived)"]
+  review{{"A person reviews and signs"}}
+  emdr[("eMDR draft to a local mock gateway only")]
+  sos(["Emergency: caller told to contact local emergency services"])
+  caller --> intake --> facts --> rules --> review --> emdr
+  intake -. ongoing emergency .-> sos
+  classDef ai fill:#dbeafe,stroke:#1d4ed8
+  classDef human fill:#1f2937,color:#ffffff
+  class intake,facts ai
+  class review human
+```
+<!-- diagram:business-view:end -->
+
+**Logical flow.** The model extracts and suggests; it never decides reportability.
+
+<!-- diagram:logical-flow:start -->
+```mermaid
+flowchart TD
+  start(["Call starts"]) --> disc["Fixed disclaimer: demonstration, nothing goes to the FDA"]
+  disc --> q1["First planner question: Is anyone in danger or having a medical emergency right now?"]
+  q1 --> ans["Caller answers"]
+  ans --> guard{"Distress-phrase guard"}
+  guard -- "emergency" --> esc(["Fixed escalation script; intake ends"])
+  guard -- "advice asked" --> noadv["Fixed no-advice reply"] --> extract
+  guard -- "otherwise" --> extract["LLM extracts the asked fact with a verbatim quote"]
+  extract --> ground{"Grounding check: quote in the caller's words, times match"}
+  ground -- "fails" --> unsup["Field marked unsupported (asked again at most twice)"] --> plan
+  ground -- "passes" --> plan{"Planner: decision facts still missing?"}
+  plan -- "yes (21 facts in priority order)" --> ans
+  plan -- "no" --> codes["Code suggestions (ontology); invalid codes rejected"]
+  codes --> tri{"Rule engine: category and deadline"}
+  tri --> c_emergency_now["emergency_now"]
+  tri --> c_five_day_review["five_day_review"]
+  tri --> c_needs_human["needs_human"]
+  tri --> c_not_reportable["not_reportable"]
+  tri --> c_thirty_day["thirty_day"]
+  c_five_day_review --> wb["Workbench: reviewer checks evidence, edits with a reason"]
+  c_thirty_day --> wb
+  c_needs_human --> wb
+  c_not_reportable --> wb
+  wb --> lower{"Lowering an outcome?"}
+  lower -- "yes" --> second["Written rationale and a second signature"] --> sign
+  lower -- "no" --> sign["E-signature bound to the exact record version"]
+  sign --> build["Build and validate the eMDR (reportable outcomes only)"] --> ack(["Local mock gateway acknowledges"])
+  classDef ai fill:#dbeafe,stroke:#1d4ed8
+  classDef human fill:#1f2937,color:#ffffff
+  class extract,codes ai
+  class wb,sign,second human
+```
+<!-- diagram:logical-flow:end -->
+
+**Data flow.** One local call path, one system of record, a release gate above both. S3 Object Lock is the production mapping for the write-once store and is not deployed.
+
+<!-- diagram:data-flow:start -->
+```mermaid
+flowchart LR
+  subgraph offline[Build and release, offline]
+    data[("Pinned public data: openFDA, eCFR, MT-Bench; GMDN stripped, PII scrubbed")]
+    onto["ontology-studio: signed ontology releases"]
+    fe["finetune-eval: judge validation, coding evals, training scripts"]
+    gate{{"release-gate: paired tests, golden suite, SLOs, aims check, approver signs"}}
+    data --> onto
+    data --> fe
+    onto --> gate
+    fe --> gate
+  end
+  subgraph online[One call, local only]
+    vi["voice-intake: fixed texts, planner, Piper TTS, faster-whisper STT"]
+    ah["agent-harness: ReAct loop, MCP host, sandbox, LLM gateway"]
+    mdr["mdrkit: case model, grounding, 803 rules"]
+    wb["enterprise-sandbox Workbench: reviewer signs"]
+    mock[("eMDR gateway mock")]
+    vi --> ah
+    ah --> mdr
+    mdr --> wb
+    wb --> mock
+  end
+  subgraph records[Systems of record]
+    rk[("recordkit on PostgreSQL: versions, hash-chained audit, e-signatures")]
+    worm[("Write-once artifact store: audio, transcripts, eMDR XML, acks")]
+    s3[("S3 Object Lock: production mapping, not deployed")]
+    legacy[("Legacy systems: SOAP, REST, SFTP feed, quality DB, OIDC")]
+  end
+  fda(["FDA: not connected"])
+  wb --> rk
+  vi --> worm
+  worm -.-> s3
+  ah --> legacy
+  gate -. promote or roll back .-> online
+  mock -. never sent .-x fda
+```
+<!-- diagram:data-flow:end -->
+
+**21 CFR 803 decision tree (rule-derived).** Generated from `mdrkit.rules.rule_table()`; each node cites its paragraph. Order of checks follows the engine: emergency, conflicts, reportable-event tests, then the 5-day and 30-day split; uncertainty routes to a person.
+
+<!-- diagram:decision-tree:start -->
+```mermaid
+flowchart TD
+  R0["R0: Caller describes an ongoing emergency<br/><i>Intake safety policy (not a Part 803 category)</i>"]
+  R0 -- "yes" --> E(["emergency_now"])
+  R0 -- "no" --> H3["H3: Decision facts conflict<br/><i>Recall-first policy: conflicts go to a human</i>"]
+  H3 -- "conflict" --> NH(["needs_human"])
+  H3 -- "no conflict" --> R1["R1: Device may have caused or contributed to a death<br/><i>21 CFR 803.50(a)(1); 803.3(c); 803.3(o)(2)(i)</i>"]
+  R1 -- "no" --> R2a["R2a: Serious injury: life-threatening<br/><i>21 CFR 803.50(a)(1); 803.3(w)(1)</i>"]
+  R2a -- "no" --> R2b["R2b: Serious injury: permanent impairment or damage<br/><i>21 CFR 803.50(a)(1); 803.3(w)(2)</i>"]
+  R2b -- "no" --> R2c["R2c: Serious injury: intervention needed to preclude permanent impairment<br/><i>21 CFR 803.50(a)(1); 803.3(w)(3)</i>"]
+  R2c -- "no" --> R3["R3: Malfunction likely to cause or contribute to death or serious injury if it recurred (device-risk table)<br/><i>21 CFR 803.50(a)(2); 803.3(k); 803.3(o)(2)(ii)</i>"]
+  R3 -- "risk unknown" --> H2["H2: Malfunction risk for this device is unknown in the device-risk table<br/><i>21 CFR 803.50(a)(2) needs a likelihood judgment; a human decides</i>"] --> NH
+  R3 -- "no, all facts known" --> R6["R6: All decision facts known and none meets the reportable-event definition<br/><i>21 CFR 803.3(o)(2) not met; basis kept in the MDR file under 803.20(c)(2) and 803.18</i>"] --> NR(["not_reportable"])
+  R3 -- "facts missing" --> H1["H1: Decision facts missing or unsupported<br/><i>Recall-first policy: uncertainty goes to a human</i>"] --> NH
+  REP{"Reportable"}
+  R1 -- "yes" --> REP
+  R2a -- "yes" --> REP
+  R2b -- "yes" --> REP
+  R2c -- "yes" --> REP
+  R3 -- "yes" --> REP
+  REP --> R4a["R4a: Remedial action recorded to prevent unreasonable risk of substantial harm<br/><i>21 CFR 803.53(a); 803.10(c)(2)(i)</i>"]
+  R4a -- "yes" --> FIVE(["five_day_review"])
+  R4a -- "no" --> R4b["R4b: FDA written request for 5-day reports<br/><i>21 CFR 803.53(b); 803.10(c)(2)(ii)</i>"]
+  R4b -- "yes" --> FIVE
+  R4b -- "status unknown" --> H5["H5: Remedial-action status unknown for a reportable event (a 5-day report may apply)<br/><i>21 CFR 803.53(a)</i>"] --> NH
+  R4b -- "no" --> R5["R5: Reportable event without a 5-day trigger<br/><i>21 CFR 803.50(a); 803.10(c)(1)</i>"] --> THIRTY(["thirty_day"])
+  LLM["Model reading of the case"] -. disagrees .-> H4["H4: The LLM's reading disagrees with the rules<br/><i>Design rule: the LLM cannot override the rule engine</i>"] --> NH
+```
+<!-- diagram:decision-tree:end -->
+
 ## Modules
 
 | Module | What it covers | Status |
