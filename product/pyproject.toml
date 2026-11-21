@@ -13,6 +13,10 @@ dependencies = [
   "httpx>=0.28,<1",
 ]
 
+[project.optional-dependencies]
+# Scripted browser recording of the Workbench steps (Apache-2.0; checked on PyPI 2026-11-21).
+browser = ["playwright==1.65.2"]
+
 [project.scripts]
 v2e = "voice_to_emdr.cli:main"
 
