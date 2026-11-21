@@ -11,6 +11,7 @@ P ?=
 M ?=
 TEST_DIRS := $(if $(P),$(P),$(CORE) $(MODULES))
 # Statistics code outside the core packages is type-checked too (AGENTS.md section 7).
+DEMO_DIRS := ontology-studio enterprise-sandbox release-gate agent-harness voice-intake finetune-eval product
 STATS := finetune-eval/src/finetune_eval/judge.py finetune-eval/src/finetune_eval/judge_report.py \
 	finetune-eval/src/finetune_eval/prefaudit.py finetune-eval/src/finetune_eval/coding.py \
 	finetune-eval/src/finetune_eval/coding_report.py agent-harness/src/agent_harness/context.py \
@@ -64,8 +65,12 @@ audit-verify: ## recompute audit hash chains and check signatures
 diagrams: ## regenerate the README Mermaid diagrams from code
 	$(RUN) python scripts/diagrams.py
 
-demos: ## re-record demos from their committed scripts
-	$(call not_built,demos,module Show steps)
+demos: ## re-record demos from their committed scripts (asciinema; models needed where the script says)
+	@for d in $(DEMO_DIRS); do \
+	  if [ -f $$d/demo/demo.sh ]; then \
+	    echo "== $$d"; (cd $$d && asciinema rec --overwrite -q --cols 120 --rows 40 -c "bash demo/demo.sh" demo/demo.cast) || exit 1; \
+	  fi; \
+	done
 
 e2e: ## run the Voice-to-eMDR flow end to end from cached outputs
 	$(call not_built,e2e,phase 8 product)
