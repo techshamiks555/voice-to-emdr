@@ -1616,7 +1616,9 @@ name = "v2e-voice-intake"
 version = "0.0.1"
 source = { editable = "voice-intake" }
 dependencies = [
+    { name = "fastapi" },
     { name = "numpy" },
+    { name = "uvicorn" },
     { name = "v2e-loopkit" },
     { name = "v2e-mdrkit" },
 ]
@@ -1629,9 +1631,11 @@ speech = [
 
 [package.metadata]
 requires-dist = [
+    { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "faster-whisper", marker = "extra == 'speech'", specifier = "==1.2.1" },
     { name = "numpy", specifier = ">=2.2,<3" },
     { name = "piper-tts", marker = "extra == 'speech'", specifier = "==1.8.0" },
+    { name = "uvicorn", specifier = ">=0.32,<1" },
     { name = "v2e-loopkit", editable = "packages/loopkit" },
     { name = "v2e-mdrkit", editable = "packages/mdrkit" },
 ]

@@ -309,6 +309,46 @@ def cmd_latency(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    """Local WebSocket call loop; text turns, and audio when the speech extra is installed."""
+    import uvicorn
+
+    from voice_intake.ws import create_app
+
+    root = module_root()
+    snap = MODELS[args.agent]
+    agent = ModelClient(snap, root / "cache" / f"live-{args.agent}")
+
+    def extract(messages: list[dict[str, str]], schema: dict[str, Any]) -> Any:
+        return agent.chat(
+            messages,
+            temperature=0.0,
+            seed=0,
+            max_tokens=120,
+            json_schema=schema,
+            think=False if "qwen3" in snap else None,
+            purpose="extract",
+        )
+
+    listener = speaker = None
+    if args.audio:
+        from voice_intake.speech import Listener, Speaker, fetch_voice, fetch_whisper
+
+        models = root / "data" / "models"
+        listener = Listener(fetch_whisper(args.stt, models))
+        speaker = Speaker(fetch_voice("norman", models))
+    print(
+        f"ws://127.0.0.1:{args.port}/call (local only; demonstration, nothing is sent to the FDA)"
+    )
+    uvicorn.run(
+        create_app(extract, listener, speaker),
+        host="127.0.0.1",
+        port=args.port,
+        log_level="warning",
+    )
+    return 0
+
+
 def cmd_ledger(args: argparse.Namespace) -> int:
     from voice_intake.report import all_rows
 
@@ -347,6 +387,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--agent", choices=list(MODELS), default="qwen3-4b")
     p.add_argument("--threads", type=int, default=4)
     p.set_defaults(fn=cmd_latency)
+    p = sub.add_parser("serve", help="local WebSocket call loop on 127.0.0.1")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--agent", choices=list(MODELS), default="qwen3-4b")
+    p.add_argument("--audio", action="store_true", help="speech in and out (speech extra)")
+    p.add_argument("--stt", choices=["small.en", "base.en"], default="base.en")
+    p.set_defaults(fn=cmd_serve)
     p = sub.add_parser("ledger", help="recompute ledger rows from raw results (offline)")
     p.set_defaults(fn=cmd_ledger)
     args = ap.parse_args(argv)

@@ -10,6 +10,8 @@ dependencies = [
   "v2e-loopkit>=0.1,<0.2",
   "v2e-mdrkit>=0.1,<0.2",
   "numpy>=2.2,<3",
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.32,<1",
 ]
 
 [project.optional-dependencies]
