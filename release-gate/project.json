@@ -2,11 +2,22 @@
   "id": "release-gate",
   "name": "Release Gate",
   "status": "Design (not built)",
-  "last_updated": "2026-11-20",
-  "claim": "No measured result yet. This module will measure seeded regressions caught out of planted and false blocks on clean changes.",
-  "ledger_ids": [],
+  "last_updated": "2026-11-21",
+  "claim": "On frozen ontology-studio search scores, the gate caught a planted 2% net drop in recall@5 in 0.8 [0.7378, 0.8531] of 200 seeded trials while falsely blocking 0.015 [0.0031, 0.0432] of 200 no-effect changes (RG-L002, RG-L009), run 2026-11-21 with deterministic code (no model).",
+  "ledger_ids": [
+    "RG-L001",
+    "RG-L002",
+    "RG-L003",
+    "RG-L004",
+    "RG-L005",
+    "RG-L006",
+    "RG-L009",
+    "RG-L050",
+    "RG-L051"
+  ],
   "links": {
     "repository": "https://github.com/techshamiks555/release-gate",
-    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/release-gate"
+    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/release-gate",
+    "demo": "https://github.com/techshamiks555/voice-to-emdr/blob/main/release-gate/demo/demo.cast"
   }
 }

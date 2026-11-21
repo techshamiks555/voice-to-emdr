@@ -12,7 +12,7 @@ from pathlib import Path
 
 from loopkit import hardware
 from loopkit.cache import canonical_json
-from loopkit.ledger import LedgerRow, upsert_rows, utc_now
+from loopkit.ledger import upsert_rows, utc_now
 
 
 def module_root() -> Path:
@@ -114,14 +114,19 @@ def cmd_validate(args: argparse.Namespace) -> int:
         "config_hash": hashlib.sha256(canonical_json(config).encode()).hexdigest()[:16],
         "baseline": "ontology-studio search (hybrid recall@5, 624 questions) and change gates",
     }
-    raw = root / "ledger" / "raw" / "validation.jsonl"
+    raw = Path(args.out) if args.out else root / "ledger" / "raw" / "validation.jsonl"
     raw.parent.mkdir(parents=True, exist_ok=True)
     with raw.open("w") as fh:
         fh.write(json.dumps({"meta": meta}, sort_keys=True) + "\n")
         for t in trials:
             fh.write(json.dumps(t.__dict__, sort_keys=True) + "\n")
-    for r in validation_rows(root):
-        print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n}")
+    from release_gate.validate import summary
+
+    for g in summary(trials):
+        what = "caught" if g["planted"] else "false blocks"
+        size = f" {g['size']:.0%}" if g["kind"] == "drop" else ""
+        print(f"{g['kind']}{size}: {what} {g['blocked']} of {g['n']}")
+    print(f"raw trials -> {raw}")
     return 0
 
 
@@ -135,17 +140,11 @@ def _case_scores(case: Path, suite: str):  # type: ignore[no-untyped-def]
     return Scores(data["items"], data.get("meta", {}), str(path))
 
 
-def validation_rows(root: Path) -> list[LedgerRow]:
-    from release_gate.report import validation_rows as rows
-
-    return rows(root)
-
-
 def cmd_canary_demo(args: argparse.Namespace) -> int:
     from release_gate.demo import canary_demo
 
     root = module_root()
-    raw = root / "ledger" / "raw" / "canary.jsonl"
+    raw = Path(args.out) if args.out else root / "ledger" / "raw" / "canary.jsonl"
     result = canary_demo(raw, args.started_utc, args.start_commit)
     for name, run in result.items():
         print(f"{name}: {run['outcome']}")
@@ -198,8 +197,10 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_replay)
     p = sub.add_parser("validate", help="planted regressions and clean changes")
     p.add_argument("--trials", type=int, default=200)
+    p.add_argument("--out", default=None, help="raw trials file (default: the ledger's)")
     p.set_defaults(fn=cmd_validate)
     p = sub.add_parser("canary-demo", help="canary with stub endpoints: one rollback, one pass")
+    p.add_argument("--out", default=None, help="raw file (default: the ledger's)")
     p.set_defaults(fn=cmd_canary_demo)
     p = sub.add_parser("bundle", help="content-hashed release bundle for a module")
     p.add_argument("module")

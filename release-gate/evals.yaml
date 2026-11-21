@@ -1,4 +1,26 @@
-# Eval manifest read by release-gate. Suites are added as they are built.
+# Eval manifest read by release-gate itself. Suites replay from committed raw results.
 module: release-gate
 ledger_prefix: RG
-suites: []
+ledger_commands:
+  - uv run --frozen gate ledger
+suites:
+  - name: gate-validation
+    description: Planted regressions caught out of planted and false blocks on clean changes, on frozen ontology-studio item scores.
+    metrics: [caught_share, false_block_share]
+    ledger_ids: [RG-L001, RG-L002, RG-L003, RG-L004, RG-L005, RG-L006, RG-L007, RG-L008, RG-L009]
+    replay_command: uv run --frozen gate validate --trials 200 --out .runtime/validation.jsonl
+    item_scores:
+      file: ledger/raw/validation.jsonl
+      key: [kind, seed]
+      score: blocked
+      where: {kind: zero_tolerance_miss}
+      meta_required: [config_hash, git_commit, run_date]
+    gate:
+      - kind: zero_misses
+        metric: zero_tolerance_miss_caught
+        note: the gate must catch every planted miss in a zero-tolerance suite (the golden-suite rule)
+  - name: canary
+    description: A faulty candidate is rolled back; a healthy one stops at awaiting approval.
+    metrics: [candidate_failure_share]
+    ledger_ids: [RG-L050, RG-L051]
+    replay_command: uv run --frozen gate canary-demo --out .runtime/canary.jsonl
