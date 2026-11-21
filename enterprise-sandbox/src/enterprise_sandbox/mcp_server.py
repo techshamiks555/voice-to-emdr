@@ -4,20 +4,35 @@ Run with ``sandbox-mcp --task rest_sync --seed 3 --difficulty 2`` (stdio). The s
 exposes only the tools the task grants, plus ``request_approval`` and ``submit``. The
 hidden check is never exposed. Credentials are scoped per task by construction: a tool
 outside the grant does not exist on this server.
+
+``--record PATH`` writes the episode record (training reward and hidden-check result)
+to a file for the evaluator when the episode ends or the server stops. The file is
+outside the MCP channel, so the agent never sees it.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
+from pathlib import Path
 from typing import Any
 
 from mcp.server import MCPServer
 
-from enterprise_sandbox.env import Env
+from enterprise_sandbox.env import Env, episode_record, training_reward
 from enterprise_sandbox.tools import SPECS
 
 
-def create_server(env: Env) -> MCPServer:
+def write_record(env: Env, path: Path, policy: str) -> None:
+    rec = episode_record(env, policy, training_reward(env) if env.done else 0.0)
+    rec["done"] = env.done
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(rec, sort_keys=True) + "\n")
+    tmp.replace(path)
+
+
+def create_server(env: Env, record: Path | None = None, policy: str = "mcp-client") -> MCPServer:
     obs = env.reset()
     server = MCPServer(
         f"enterprise-sandbox-{env.task_name}",
@@ -34,6 +49,8 @@ def create_server(env: Env) -> MCPServer:
         out: dict[str, Any] = {"result": result["result"], "done": done}
         if done:
             out["training_reward"] = reward  # the hidden check stays private
+            if record is not None:
+                write_record(env, record, policy)
         return out
 
     if "rest_get" in granted:
@@ -100,8 +117,14 @@ def main() -> None:
     ap.add_argument("--task", required=True)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--difficulty", type=int, default=1)
+    ap.add_argument("--record", type=Path, default=None, help="evaluator-only record file")
+    ap.add_argument("--policy", default="mcp-client", help="label stored in the record")
     args = ap.parse_args()
-    create_server(Env(args.task, args.seed, args.difficulty)).run()
+    env = Env(args.task, args.seed, args.difficulty)
+    create_server(env, args.record, args.policy).run()
+    if args.record is not None and not env.done:
+        write_record(env, args.record, args.policy)
+    env.close()
 
 
 if __name__ == "__main__":
