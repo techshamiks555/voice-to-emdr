@@ -159,6 +159,69 @@ def cmd_dialogue_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_models(args: argparse.Namespace) -> int:
+    from voice_intake.speech import fetch_voice, fetch_whisper
+
+    models = module_root() / "data" / "models"
+    for v in ("ljspeech", "norman"):
+        print(f"voice {v}: {fetch_voice(v, models)}")
+    for size in ("small.en", "base.en"):
+        print(f"whisper {size}: {fetch_whisper(size, models)}")
+    return 0
+
+
+def cmd_speech_eval(args: argparse.Namespace) -> int:
+    from importlib import metadata
+
+    from mdrkit.risk_table import load_table
+    from mdrkit.synthetic import generate_cards
+    from voice_intake.speech import (
+        WHISPER,
+        Listener,
+        Speaker,
+        describe_models,
+        fetch_voice,
+        fetch_whisper,
+    )
+    from voice_intake.speech_eval import caller_items, run_item
+
+    root = module_root()
+    models = root / "data" / "models"
+    cards = generate_cards(args.cards, args.seed, load_table())
+    items = list(caller_items(cards))
+    speakers = {v: Speaker(fetch_voice(v, models)) for v in ("ljspeech", "norman")}
+    listener = Listener(fetch_whisper(args.stt, models), threads=args.threads)
+    repo, revision, _ = WHISPER[args.stt]
+    plan = {"cards": args.cards, "seed": args.seed, "stt": args.stt, "threads": args.threads}
+    engines = ", ".join(
+        f"{n} {metadata.version(n)}"
+        for n in ("faster-whisper", "ctranslate2", "piper-tts", "onnxruntime")
+    )
+    meta = {
+        **plan,
+        "snapshot": f"stt {repo}@{revision} (int8, CPU) + tts piper voices ljspeech and norman "
+        "medium @ rhasspy/piper-voices e9c8a39444359388adaa94255becb37a5a2b8e51",
+        "models": describe_models(models),
+        "engine": engines,
+        "temperature": 0.0,
+        "run_date": args.started_utc,
+        "git_commit": args.start_commit,
+        "hardware": hardware.summary(use_gpu=False),
+        "config_hash": hashlib.sha256(canonical_json(plan).encode()).hexdigest()[:16],
+        "synthetic": True,
+    }
+    raw = root / "ledger" / "raw" / f"speech-{args.stt}.jsonl"
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    with raw.open("w") as fh:
+        fh.write(json.dumps({"meta": meta}, sort_keys=True) + "\n")
+        for i, item in enumerate(items):
+            voice = "ljspeech" if i % 2 == 0 else "norman"
+            rec = run_item(item, speakers[voice], voice, listener)
+            fh.write(json.dumps(rec, sort_keys=True) + "\n")
+    print(f"{len(items)} synthetic caller utterances -> {raw.relative_to(root)}")
+    return 0
+
+
 def cmd_ledger(args: argparse.Namespace) -> int:
     from voice_intake.report import all_rows
 
@@ -181,6 +244,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--caller", choices=list(MODELS), default="llama3.2-3b")
     p.add_argument("--scripted", action="store_true", help="scripted caller (no caller model)")
     p.set_defaults(fn=cmd_dialogue_eval)
+    p = sub.add_parser("models", help="download the pinned speech models and check them")
+    p.set_defaults(fn=cmd_models)
+    p = sub.add_parser("speech-eval", help="Piper speech through faster-whisper: WER, identifiers")
+    p.add_argument("--cards", type=int, default=20)
+    p.add_argument("--seed", type=int, default=11)
+    p.add_argument("--stt", choices=["small.en", "base.en"], default="small.en")
+    p.add_argument("--threads", type=int, default=4)
+    p.set_defaults(fn=cmd_speech_eval)
     p = sub.add_parser("ledger", help="recompute ledger rows from raw results (offline)")
     p.set_defaults(fn=cmd_ledger)
     args = ap.parse_args(argv)

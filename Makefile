@@ -15,7 +15,8 @@ STATS := finetune-eval/src/finetune_eval/judge.py finetune-eval/src/finetune_eva
 	finetune-eval/src/finetune_eval/prefaudit.py finetune-eval/src/finetune_eval/coding.py \
 	finetune-eval/src/finetune_eval/coding_report.py agent-harness/src/agent_harness/context.py \
 	agent-harness/src/agent_harness/report.py release-gate/src/release_gate/rules.py \
-	release-gate/src/release_gate/validate.py release-gate/src/release_gate/report.py
+	release-gate/src/release_gate/validate.py release-gate/src/release_gate/report.py \
+	voice-intake/src/voice_intake/wer.py voice-intake/src/voice_intake/report.py
 TYPED := $(foreach d,$(TEST_DIRS),$(if $(filter packages/%,$(d)),$(d)/src,)) \
 	$(foreach f,$(STATS),$(if $(filter $(firstword $(subst /, ,$(f))),$(TEST_DIRS)),$(f),))
 

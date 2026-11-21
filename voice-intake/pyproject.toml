@@ -12,6 +12,12 @@ dependencies = [
   "numpy>=2.2,<3",
 ]
 
+[project.optional-dependencies]
+# Speech stack, pinned exactly: AI infrastructure checked at these versions (2026-11-21).
+# faster-whisper and ctranslate2 are MIT; piper-tts is GPL-3.0-or-later, which GPLv3
+# section 13 lets this AGPL-3.0-or-later code combine with.
+speech = ["faster-whisper==1.2.1", "piper-tts==1.8.0"]
+
 [project.scripts]
 voice = "voice_intake.cli:main"
 

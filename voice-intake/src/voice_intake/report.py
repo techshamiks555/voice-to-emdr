@@ -187,5 +187,111 @@ def dialogue_rows(root: Path) -> list[LedgerRow]:
     return rows
 
 
+def speech_rows(root: Path) -> list[LedgerRow]:
+    """VI-L100 on (10 ids per STT model): WER, identifier accuracy, stage timings."""
+    from loopkit.stats import latency_percentiles, wilson_interval
+
+    rows: list[LedgerRow] = []
+    for block, stt in enumerate(("small.en", "base.en")):
+        raw = root / "ledger" / "raw" / f"speech-{stt}.jsonl"
+        if not raw.exists():
+            continue
+        meta, items = _read(raw)
+        common = dict(
+            run_date=meta["run_date"],
+            model_snapshot_id=meta["snapshot"],
+            temperature=0.0,
+            seed=meta["seed"],
+            config_hash=meta["config_hash"],
+            hardware=meta["hardware"] + "; " + meta["engine"],
+            raw_file=str(raw.relative_to(root)),
+            git_commit=meta["git_commit"],
+        )
+        entries: list[tuple[str, float, float, float, str, int, str]] = []
+        iv = ratio_ci(
+            [i["substitutions"] + i["deletions"] + i["insertions"] for i in items],
+            [i["reference_words"] for i in items],
+        )
+        entries.append(
+            ("corpus WER", iv.estimate, iv.low, iv.high, iv.method, iv.n, "substitutions")
+        )
+        for voice in ("ljspeech", "norman"):
+            sub = [i for i in items if i["voice"] == voice]
+            if sub:
+                iv = ratio_ci(
+                    [i["substitutions"] + i["deletions"] + i["insertions"] for i in sub],
+                    [i["reference_words"] for i in sub],
+                )
+                entries.append(
+                    (
+                        f"corpus WER, voice {voice}",
+                        iv.estimate,
+                        iv.low,
+                        iv.high,
+                        iv.method,
+                        iv.n,
+                        "voice",
+                    )
+                )
+        ids = [x for i in items for x in i["identifiers"]]
+        if ids:
+            w = wilson_interval(sum(x["found"] for x in ids), len(ids))
+            entries.append(
+                (
+                    "critical-token accuracy (lot, serial, model numbers intact)",
+                    w.estimate,
+                    w.low,
+                    w.high,
+                    w.method,
+                    w.n,
+                    "identifiers",
+                )
+            )
+        for field, label in (("stt_seconds", "speech-to-text"), ("tts_seconds", "text-to-speech")):
+            pct = latency_percentiles([[i[field] * 1000 for i in items]], seed=SEED)
+            for q in (50.0, 95.0):
+                p = pct[q]
+                entries.append(
+                    (
+                        f"{label} latency p{int(q)} ms per utterance",
+                        p.estimate,
+                        p.low,
+                        p.high,
+                        p.method,
+                        p.n,
+                        field,
+                    )
+                )
+        rtf = bootstrap_ci(
+            np.array([i["stt_seconds"] / max(i["audio_seconds"], 1e-6) for i in items]), seed=SEED
+        )
+        entries.append(
+            (
+                "speech-to-text real-time factor (processing / audio seconds), mean",
+                rtf.estimate,
+                rtf.low,
+                rtf.high,
+                rtf.method,
+                rtf.n,
+                "stt_seconds",
+            )
+        )
+        for offset, (metric, value, lo, hi, method, n, key) in enumerate(entries):
+            rows.append(
+                LedgerRow(
+                    id=f"VI-L{100 + 15 * block + offset:03d}",
+                    metric=f"{metric} (STT {stt}, {len(items)} synthetic utterances)",
+                    value=round(value, 4),
+                    ci_low=round(lo, 4),
+                    ci_high=round(hi, 4),
+                    ci_method=method,
+                    n=n,
+                    raw_row=f'"{key}"',
+                    **common,
+                )
+            )
+    return rows
+
+
 def all_rows(root: Path) -> list[LedgerRow]:
-    return dialogue_rows(root)
+    return dialogue_rows(root) + speech_rows(root)
