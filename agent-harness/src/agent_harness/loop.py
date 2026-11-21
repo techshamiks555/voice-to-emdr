@@ -79,6 +79,7 @@ class Turn:
     args: Any
     outcome: str  # ok, tool_error, invalid_json, unknown_tool, invalid_args, repeat_refused
     result_preview: str
+    observation: str  # the tool result exactly as the model saw it (synthetic data only)
     input_tokens: int
     output_tokens: int
     seconds: float
@@ -238,6 +239,7 @@ def run_episode(
                 args=args,
                 outcome=outcome,
                 result_preview=rendered[:300],
+                observation=rendered,
                 input_tokens=reply.input_tokens,
                 output_tokens=reply.output_tokens,
                 seconds=reply.seconds,

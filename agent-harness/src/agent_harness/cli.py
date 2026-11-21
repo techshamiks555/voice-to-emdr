@@ -193,6 +193,44 @@ def cmd_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_triage(args: argparse.Namespace) -> int:
+    """Label every archived failed trajectory with one AgentRx category (offline)."""
+    import gzip
+    from collections import Counter
+
+    from agent_harness.triage import label
+
+    root = module_root()
+    out = root / "ledger" / "raw" / "triage.jsonl"
+    rows = []
+    for path in sorted((root / "traces").glob("*/*.trajectory.json.gz")):
+        with gzip.open(path, "rt", encoding="utf-8") as fh:
+            traj = json.load(fh)
+        lab = label(traj)
+        rows.append(
+            {
+                "variant_model": path.parent.name,
+                "trial": path.name.removesuffix(".trajectory.json.gz"),
+                "failed": lab["failed"],
+                "category": lab["category"],
+                "constraint": lab.get("constraint"),
+                "critical_step": lab["critical_step"],
+                "violations": len(lab["violations"]),
+            }
+        )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w") as fh:
+        for r in rows:
+            fh.write(json.dumps(r, sort_keys=True) + "\n")
+    for group in sorted({r["variant_model"] for r in rows}):
+        failed = [r for r in rows if r["variant_model"] == group and r["failed"]]
+        counts = Counter(r["category"] for r in failed)
+        print(f"{group}: {len(failed)} failed trials")
+        for cat, n in counts.most_common():
+            print(f"  {n:3d}  {cat}")
+    return 0
+
+
 def cmd_prompts(args: argparse.Namespace) -> int:
     from agent_harness.prompts import registry
 
@@ -221,6 +259,8 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_gateway_bench)
     p = sub.add_parser("probes", help="sandbox escape probes, blocked out of attempted")
     p.set_defaults(fn=cmd_probes)
+    p = sub.add_parser("triage", help="AgentRx labels for archived failed trajectories")
+    p.set_defaults(fn=cmd_triage)
     p = sub.add_parser("prompts", help="list registered prompts and their hashes")
     p.set_defaults(fn=cmd_prompts)
     args = ap.parse_args(argv)
