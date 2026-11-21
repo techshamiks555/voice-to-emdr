@@ -149,3 +149,16 @@ risks:
       - ledger: RG-L009
       - ci_job: release-gate
     status: open
+  - id: R-13
+    title: An eval instrument (simulated caller, synthetic data, silver labels) misreports the system's quality
+    owner: AI system owner
+    severity: 2
+    likelihood: 3
+    treatment: Instrument fidelity is measured and reported beside the system's rows; a model-played caller is checked against its hidden card from the transcripts; synthetic and silver data are labelled so wherever they appear.
+    controls: ["A.6", "A.7", "9"]
+    checks:
+      - ledger: VI-L014
+      - ledger: VI-L015
+      - test: voice-intake/tests/test_report.py
+      - untested: no dialogue run with a caller that cannot leave its card (scripted, or a larger model from another family) has been made
+    status: open
