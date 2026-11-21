@@ -65,6 +65,25 @@ def load_examples(candidates: Path, processed: Sequence[Path]) -> list[Example]:
     return sorted(out, key=lambda e: e.report_number)
 
 
+def scoring_examples(candidates: Path, report_numbers: Sequence[str]) -> list[Example]:
+    """Gold and candidate codes for scoring, without narratives (scores need no text)."""
+    want = set(report_numbers)
+    # Keyed by report number, the last record winning, exactly as in load_examples.
+    out: dict[str, Example] = {}
+    for line in candidates.read_text().splitlines():
+        rec = json.loads(line)
+        if rec["report_number"] in want:
+            out[rec["report_number"]] = Example(
+                rec["report_number"], "", tuple(rec["gold"]), tuple(rec["candidates"])
+            )
+    return sorted(out.values(), key=lambda e: e.report_number)
+
+
+def known_codes(ontology_ids: Path) -> set[str]:
+    """Concept ids of a pinned ontology-studio release (identifiers only, no labels)."""
+    return set(json.loads(ontology_ids.read_text())["concepts"])
+
+
 def artifact_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

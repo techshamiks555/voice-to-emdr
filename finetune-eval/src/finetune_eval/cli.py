@@ -15,7 +15,7 @@ from loopkit import hardware
 from loopkit.cache import canonical_json
 from loopkit.checkpoint import run_items
 from loopkit.client import ModelClient
-from loopkit.ledger import utc_now
+from loopkit.ledger import LedgerRow, upsert_rows, utc_now
 
 # Local judges pinned by Ollama manifest digest (checked 2026-11-20). Two families, neither
 # the family of any MT-Bench system under test.
@@ -83,13 +83,13 @@ def meta(args: argparse.Namespace, snapshot: str, config: dict[str, Any]) -> dic
 
 
 def mtbench_data(root: Path) -> tuple[dict[str, mtbench.Item], list[dict[str, Any]]]:
-    return mtbench.load(mtbench.fetch("human", data_dir(root)))
+    return mtbench.load(mtbench.fetch("human", root / "artifacts"))
 
 
 def cmd_fetch(args: argparse.Namespace) -> int:
     root = module_root()
     for split in mtbench.FILES:
-        print(mtbench.fetch(split, data_dir(root)))
+        print(mtbench.fetch(split, root / "artifacts"))
     return 0
 
 
@@ -150,16 +150,21 @@ def cmd_judge_run(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_judge_report(args: argparse.Namespace) -> int:
-    root = module_root()
+def judge_rows(root: Path) -> list[LedgerRow]:
     items, votes = mtbench_data(root)
     raws = {
         name: root / "ledger" / "raw" / f"judge-{name}.jsonl"
         for name in JUDGES
         if (root / "ledger" / "raw" / f"judge-{name}.jsonl").exists()
     }
-    gpt4 = mtbench.gpt4_labels(mtbench.fetch("gpt4_pair", data_dir(root)))
-    rows = judge_report.ledger_rows(root, raws, votes, items, gpt4)
+    gpt4 = mtbench.gpt4_labels(mtbench.fetch("gpt4_pair", root / "artifacts"))
+    judge_report.write_item_scores(root, raws, votes)
+    return judge_report.ledger_rows(root, raws, votes, items, gpt4)
+
+
+def cmd_judge_report(args: argparse.Namespace) -> int:
+    root = module_root()
+    rows = judge_rows(root)
     judge_report.write_ledger(root, rows)
     for r in rows:
         print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n}")
@@ -181,6 +186,51 @@ def mtbench_pairs(
     return pairs
 
 
+PREF_KEYS = (
+    "chosen_is_longer",
+    "chosen_shown_first",
+    "chosen_has_list_when_only_one_does",
+    "chosen_has_affirmative_opening_when_only_one_does",
+    "near_duplicate_pair",
+    "refusal_skew_chosen_minus_rejected",
+)
+PREF_START = {"mtbench-human": 300, "coding-pairs": 320}
+
+
+def prefaudit_rows(root: Path, dataset: str) -> list[LedgerRow]:
+    raw = root / "ledger" / "raw" / f"prefaudit-{dataset}.json"
+    if not raw.exists():
+        return []
+    rec = json.loads(raw.read_text())
+    m, rates = rec["meta"], rec["audit"]["rates"]
+    rows = []
+    for i, key in enumerate(PREF_KEYS):
+        iv = rates.get(key)
+        if iv is None:
+            continue
+        rows.append(
+            LedgerRow(
+                id=f"FE-L{PREF_START[dataset] + i:03d}",
+                metric=f"preference audit, {dataset}: {key}",
+                value=round(iv["estimate"], 4),
+                ci_low=round(iv["low"], 4),
+                ci_high=round(iv["high"], 4),
+                ci_method=iv["method"],
+                n=iv["n"],
+                run_date=m["run_date"],
+                model_snapshot_id=m["snapshot"],
+                temperature=None,
+                seed=SEED,
+                config_hash=m["config_hash"],
+                hardware=m["hardware"],
+                raw_file=str(raw.relative_to(root)),
+                raw_row=f'"{key}"',
+                git_commit=m["git_commit"],
+            )
+        )
+    return rows
+
+
 def cmd_prefaudit(args: argparse.Namespace) -> int:
     root = module_root()
     out = root / "reports"
@@ -197,47 +247,11 @@ def cmd_prefaudit(args: argparse.Namespace) -> int:
         pairs = [prefaudit.Pair(**json.loads(x)) for x in path.read_text().splitlines()]
         source = "synthetic coding preference pairs built by `fe-eval pairs`"
     audit = prefaudit.audit(pairs)
-    from loopkit.ledger import LedgerRow, upsert_rows
-
     m = meta(args, "n/a (deterministic code)", {"dataset": args.dataset, "seed": SEED})
     raw = root / "ledger" / "raw" / f"prefaudit-{args.dataset}.json"
     raw.parent.mkdir(parents=True, exist_ok=True)
     raw.write_text(json.dumps({"meta": m, "audit": audit.as_dict()}, sort_keys=True) + "\n")
-    start = {"mtbench-human": 300, "coding-pairs": 320}[args.dataset]
-    rows = []
-    for i, key in enumerate(
-        [
-            "chosen_is_longer",
-            "chosen_shown_first",
-            "chosen_has_list_when_only_one_does",
-            "chosen_has_affirmative_opening_when_only_one_does",
-            "near_duplicate_pair",
-            "refusal_skew_chosen_minus_rejected",
-        ]
-    ):
-        iv = audit.rates.get(key)
-        if iv is None:
-            continue
-        rows.append(
-            LedgerRow(
-                id=f"FE-L{start + i:03d}",
-                metric=f"preference audit, {args.dataset}: {key}",
-                value=round(iv.estimate, 4),
-                ci_low=round(iv.low, 4),
-                ci_high=round(iv.high, 4),
-                ci_method=iv.method,
-                n=iv.n,
-                run_date=m["run_date"],
-                model_snapshot_id=m["snapshot"],
-                temperature=None,
-                seed=SEED,
-                config_hash=m["config_hash"],
-                hardware=m["hardware"],
-                raw_file=str(raw.relative_to(root)),
-                raw_row=f'"{key}"',
-                git_commit=m["git_commit"],
-            )
-        )
+    rows = prefaudit_rows(root, args.dataset)
     upsert_rows(root / "ledger" / "ledger.jsonl", rows)
     (out / f"prefaudit-{args.dataset}.json").write_text(
         json.dumps(audit.as_dict(), indent=2, sort_keys=True) + "\n"
@@ -254,6 +268,10 @@ CODERS = {
 }
 CANDIDATES = "artifacts/candidates-test-2025q1.jsonl"
 TEST_DATA = "processed/device-event-2025q1-p8.jsonl.gz"
+# Scoring reads only committed artifacts: the candidates (with silver gold codes), the test
+# reports that have a narrative, and the concept ids of ontology-studio release 0.1.0.
+TEST_REPORTS = "artifacts/coding-test-reports.json"
+ONTOLOGY_IDS = "artifacts/ontology-0.1.0-ids.json"
 
 
 def coding_inputs(root: Path) -> tuple[list[coding.Example], dict[str, Any]]:
@@ -261,6 +279,15 @@ def coding_inputs(root: Path) -> tuple[list[coding.Example], dict[str, Any]]:
 
     examples = coding.load_examples(root / CANDIDATES, [data_file(root, TEST_DATA)])
     terms = load_terms(find_file(root, root.parent, root / "data", root.parent / "data"))
+    nums = [e.report_number for e in examples]
+    pinned = root / TEST_REPORTS
+    if not pinned.exists():
+        pinned.write_text(
+            json.dumps({"source": TEST_DATA, "candidates": CANDIDATES, "report_numbers": nums})
+            + "\n"
+        )
+    elif json.loads(pinned.read_text())["report_numbers"] != nums:
+        raise SystemExit(f"{TEST_REPORTS} does not match the test data")
     return examples, terms
 
 
@@ -318,8 +345,9 @@ def cmd_coding_report(args: argparse.Namespace) -> int:
     from finetune_eval import coding_report
 
     root = module_root()
-    examples, terms = coding_inputs(root)
-    rows = coding_report.ledger_rows(root, examples, set(terms))
+    nums = json.loads((root / TEST_REPORTS).read_text())["report_numbers"]
+    examples = coding.scoring_examples(root / CANDIDATES, nums)
+    rows = coding_report.ledger_rows(root, examples, coding.known_codes(root / ONTOLOGY_IDS))
     coding_report.write(root, rows)
     for r in rows:
         print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n}")
@@ -361,26 +389,16 @@ def cmd_training_data(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_caft_check(args: argparse.Namespace) -> int:
+def caft_rows(root: Path) -> list[LedgerRow]:
     import numpy as np
 
-    from finetune_eval import trainingdata
-    from loopkit.ledger import LedgerRow, upsert_rows
     from loopkit.stats import bootstrap_ci, paired_bootstrap
-    from mdrkit.terminology import find_file, load_terms
 
-    root = module_root()
-    terms = load_terms(find_file(root, root.parent, root / "data", root.parent / "data"))
-    code_of = {t.label.lower(): c for c, t in terms.items() if c.startswith("A")}
-    res = trainingdata.manufacturer_signal([data_file(root, d) for d in TRAIN_DATA], code_of)
     raw = root / "ledger" / "raw" / "caft-check.json"
-    raw.parent.mkdir(parents=True, exist_ok=True)
-    m = meta(
-        args,
-        "n/a (deterministic code)",
-        {"seed": SEED, "split": "80/20 seeded", "data": TRAIN_DATA},
-    )
-    raw.write_text(json.dumps({"meta": m, "result": res}, sort_keys=True) + "\n")
+    if not raw.exists():
+        return []
+    rec = json.loads(raw.read_text())
+    m, res = rec["meta"], rec["result"]
     hits, base = np.array(res["hits"], float), np.array(res["hits_base"], float)
     ci = bootstrap_ci(hits, seed=SEED)
     diff = paired_bootstrap(hits, base, seed=SEED)
@@ -394,7 +412,7 @@ def cmd_caft_check(args: argparse.Namespace) -> int:
         raw_file="ledger/raw/caft-check.json",
         git_commit=m["git_commit"],
     )
-    rows = [
+    return [
         LedgerRow(
             id="FE-L200",
             metric="top-1 code accuracy from manufacturer identity alone, "
@@ -422,9 +440,48 @@ def cmd_caft_check(args: argparse.Namespace) -> int:
             **common,
         ),
     ]
+
+
+def cmd_caft_check(args: argparse.Namespace) -> int:
+    from finetune_eval import trainingdata
+    from mdrkit.terminology import find_file, load_terms
+
+    root = module_root()
+    terms = load_terms(find_file(root, root.parent, root / "data", root.parent / "data"))
+    code_of = {t.label.lower(): c for c, t in terms.items() if c.startswith("A")}
+    res = trainingdata.manufacturer_signal([data_file(root, d) for d in TRAIN_DATA], code_of)
+    raw = root / "ledger" / "raw" / "caft-check.json"
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    m = meta(
+        args,
+        "n/a (deterministic code)",
+        {"seed": SEED, "split": "80/20 seeded", "data": TRAIN_DATA},
+    )
+    raw.write_text(json.dumps({"meta": m, "result": res}, sort_keys=True) + "\n")
+    rows = caft_rows(root)
     upsert_rows(root / "ledger" / "ledger.jsonl", rows)
     for r in rows:
         print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n} {r.notes}")
+    return 0
+
+
+def cmd_ledger(args: argparse.Namespace) -> int:
+    """Every row from committed raw files and artifacts: no model, key, network or data."""
+    from finetune_eval import coding_report
+
+    root = module_root()
+    nums = json.loads((root / TEST_REPORTS).read_text())["report_numbers"]
+    examples = coding.scoring_examples(root / CANDIDATES, nums)
+    rows = (
+        judge_rows(root)
+        + prefaudit_rows(root, "mtbench-human")
+        + prefaudit_rows(root, "coding-pairs")
+        + caft_rows(root)
+        + coding_report.ledger_rows(root, examples, coding.known_codes(root / ONTOLOGY_IDS))
+    )
+    upsert_rows(root / "ledger" / "ledger.jsonl", rows)
+    for r in rows:
+        print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n}")
     return 0
 
 
@@ -454,6 +511,8 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_training_data)
     p = sub.add_parser("caft-check", help="does manufacturer identity predict codes in training?")
     p.set_defaults(fn=cmd_caft_check)
+    p = sub.add_parser("ledger", help="recompute every ledger row from committed raw files")
+    p.set_defaults(fn=cmd_ledger)
     args = ap.parse_args(argv)
     args.started_utc = utc_now()
     args.start_commit = git_commit(Path.cwd())

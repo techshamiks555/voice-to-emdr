@@ -59,3 +59,24 @@ def test_load_examples_joins_candidates_and_narratives(tmp_path):
     msgs = coding.prompt(ex[0], {})
     assert "A05" in msgs[1]["content"] and "the gear jammed" in msgs[1]["content"]
     assert coding.schema(ex[0].candidates)["properties"]["codes"]["items"]["enum"] == ["A05", "A14"]
+
+
+def test_scoring_examples_need_no_narratives_and_match_load_examples(tmp_path):
+    cands = tmp_path / "c.jsonl"
+    cands.write_text(
+        "\n".join(
+            json.dumps({"report_number": n, "gold": g, "candidates": c})
+            for n, g, c in [
+                ("r2", ["A0102"], ["A0102", "A01"]),
+                ("r1", ["A01"], ["A01"]),
+                ("r2", ["A0103"], ["A0103"]),
+                ("r3", ["A01"], ["A01"]),
+            ]
+        )
+    )
+    ex = coding.scoring_examples(cands, ["r1", "r2"])
+    assert [e.report_number for e in ex] == ["r1", "r2"]
+    assert ex[1].gold == ("A0103",) and ex[1].narrative == ""
+    ids = tmp_path / "ids.json"
+    ids.write_text(json.dumps({"concepts": {"A01": {}, "A0102": {}}, "version": "0.1.0"}))
+    assert coding.known_codes(ids) == {"A01", "A0102"}

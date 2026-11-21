@@ -246,5 +246,29 @@ def ledger_rows(
     return out
 
 
+def write_item_scores(
+    module_root: Path, judges: dict[str, Path], votes: list[dict[str, Any]]
+) -> list[Path]:
+    """Per item, whether the judge's first-run verdict matches the human majority; derived
+    from the raw run and the votes, for the release gate's paired test on the judge."""
+    written = []
+    for name, raw in judges.items():
+        meta, rows = load_raw(raw)
+        labels = judge.labels_from_rows(name, rows)
+        first_seed = min(s for _, s in labels.final)
+        first = {k: w for (k, s), w in labels.final.items() if s == first_seed}
+        truth = judge.human_majority(votes, set(first))
+        out = module_root / "ledger" / "raw" / f"judge-items-{name}.jsonl"
+        lines = [json.dumps({"meta": {**meta, "derived_from": raw.name}}, sort_keys=True)]
+        lines += [
+            json.dumps({"item": k, "agrees_with_human_majority": first[k] == truth[k]})
+            for k in sorted(first)
+            if k in truth
+        ]
+        out.write_text("\n".join(lines) + "\n")
+        written.append(out)
+    return written
+
+
 def write_ledger(module_root: Path, rows: list[LedgerRow]) -> None:
     upsert_rows(module_root / "ledger" / "ledger.jsonl", rows)
