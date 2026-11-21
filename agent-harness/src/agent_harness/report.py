@@ -14,7 +14,14 @@ from typing import Any
 import numpy as np
 
 from loopkit.ledger import LedgerRow
-from loopkit.stats import bootstrap_ci, paired_bootstrap, pass_hat_k_ci
+from loopkit.stats import (
+    bootstrap_ci,
+    clopper_pearson,
+    latency_percentiles,
+    paired_bootstrap,
+    pass_hat_k_ci,
+    zero_count_upper_bound,
+)
 
 SEED = 20261121
 K_VALUES = (1, 2, 3)
@@ -170,4 +177,77 @@ def paired_rows(
                     )
                 )
                 nid += 1
+    return rows
+
+
+def gateway_rows(raw: Path, root: Path) -> list[LedgerRow]:
+    """AH-L100 on: success share and latency percentiles per gateway scenario."""
+    if not raw.exists():
+        return []
+    meta, reqs = read_raw(raw)
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in reqs:
+        groups[r["scenario"]].append(r)
+    common = dict(
+        run_date=meta["run_date"],
+        model_snapshot_id="n/a (stub backend, no model)",
+        temperature=None,
+        seed=SEED,
+        config_hash=meta["config_hash"],
+        hardware=meta["hardware"] + "; " + meta["engine"] + "; concurrency 1",
+        raw_file=str(raw.relative_to(root)),
+        git_commit=meta["git_commit"],
+    )
+    rows: list[LedgerRow] = []
+    nid = 100
+    for scenario in ("direct", "gateway_cache_miss", "gateway_cache_hit"):
+        rs = groups.get(scenario, [])
+        if not rs:
+            continue
+        ok = [r for r in rs if r["status"] == 200]
+        k, n = len(ok), len(rs)
+        if k == n:
+            lo, hi, method = (
+                1.0 - zero_count_upper_bound(n).high,
+                1.0,
+                "exact upper bound on failures",
+            )
+        else:
+            cp = clopper_pearson(k, n)
+            lo, hi, method = cp.low, cp.high, cp.method
+        where = f"{scenario}, {len({r['run'] for r in rs})} runs"
+        rows.append(
+            LedgerRow(
+                id=f"AH-L{nid:03d}",
+                metric=f"gateway HTTP 200 share, {where}",
+                value=round(k / n, 4),
+                ci_low=round(lo, 4),
+                ci_high=round(hi, 4),
+                ci_method=method,
+                n=n,
+                raw_row=f'"scenario": "{scenario}"',
+                **common,
+            )
+        )
+        nid += 1
+        by_run: dict[int, list[float]] = defaultdict(list)
+        for r in ok:
+            by_run[r["run"]].append(r["ms"])
+        pct = latency_percentiles(list(by_run.values()), seed=SEED)
+        for q in (50.0, 95.0):
+            iv = pct[q]
+            rows.append(
+                LedgerRow(
+                    id=f"AH-L{nid:03d}",
+                    metric=f"gateway latency p{int(q)} ms, {where}",
+                    value=round(iv.estimate, 4),
+                    ci_low=round(iv.low, 4),
+                    ci_high=round(iv.high, 4),
+                    ci_method=iv.method,
+                    n=len(ok),
+                    raw_row=f'"scenario": "{scenario}"',
+                    **common,
+                )
+            )
+            nid += 1
     return rows

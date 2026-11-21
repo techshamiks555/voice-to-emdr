@@ -108,9 +108,37 @@ def cmd_eval(args: argparse.Namespace) -> int:
 
 
 def ledger_rows(root: Path) -> list[LedgerRow]:
-    from agent_harness.report import trial_rows
+    from agent_harness.report import gateway_rows, trial_rows
 
-    return trial_rows(root / "ledger" / "raw", root)
+    raw = root / "ledger" / "raw"
+    return trial_rows(raw, root) + gateway_rows(raw / "gateway-bench.jsonl", root)
+
+
+def cmd_gateway_bench(args: argparse.Namespace) -> int:
+    from importlib import metadata
+
+    from agent_harness.gatewaybench import run_bench
+
+    root = module_root()
+    raw = root / "ledger" / "raw" / "gateway-bench.jsonl"
+    config = {"runs": args.runs, "requests": args.requests}
+    engine = ", ".join(f"{n} {metadata.version(n)}" for n in ("uvicorn", "fastapi", "httpx"))
+    meta = {
+        "run_date": args.started_utc,
+        "git_commit": args.start_commit,
+        "hardware": hardware.summary(use_gpu=False),
+        "engine": engine,
+        "config": config,
+        "config_hash": hashlib.sha256(canonical_json(config).encode()).hexdigest()[:16],
+    }
+    rows = run_bench(runs=args.runs, requests=args.requests)
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    with raw.open("w") as fh:
+        fh.write(json.dumps({"meta": meta}, sort_keys=True) + "\n")
+        for r in rows:
+            fh.write(json.dumps(r, sort_keys=True) + "\n")
+    print(f"{len(rows)} requests -> {raw.relative_to(root)}")
+    return 0
 
 
 def cmd_ledger(args: argparse.Namespace) -> int:
@@ -147,6 +175,10 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_eval)
     p = sub.add_parser("ledger", help="recompute ledger rows from raw results (offline)")
     p.set_defaults(fn=cmd_ledger)
+    p = sub.add_parser("gateway-bench", help="gateway overhead against a local stub backend")
+    p.add_argument("--runs", type=int, default=5)
+    p.add_argument("--requests", type=int, default=200)
+    p.set_defaults(fn=cmd_gateway_bench)
     p = sub.add_parser("prompts", help="list registered prompts and their hashes")
     p.set_defaults(fn=cmd_prompts)
     args = ap.parse_args(argv)
