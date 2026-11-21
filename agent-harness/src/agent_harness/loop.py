@@ -203,6 +203,10 @@ def run_episode(
             outcome, result = "invalid_json", {"error": problem}
         elif tool not in specs:
             outcome, result = "unknown_tool", {"error": f"unknown tool {tool!r}"}
+        elif not isinstance(args, dict):
+            # Even without schema checks, a call whose arguments are not an object is
+            # refused rather than run with the arguments silently dropped.
+            outcome, result = "invalid_args", {"error": "args must be a JSON object"}
         elif config.validate_args and (issues := validate_args(specs[tool], args)):
             outcome = "invalid_args"
             result = {"error": "invalid arguments", "problems": issues}
@@ -225,7 +229,7 @@ def run_episode(
                     tool_call_id=str(index),
                 )
                 with _span(tracer, f"execute_tool {tool}", attrs):
-                    raw = call_tool(tool, args if isinstance(args, dict) else {})
+                    raw = call_tool(tool, args)
                 done = bool(raw.get("done"))
                 inner = raw.get("result", raw)
                 is_error = isinstance(inner, dict) and "error" in inner

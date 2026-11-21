@@ -112,18 +112,38 @@ def test_identical_requests_are_served_from_the_cache(stub, tmp_path):
 
 def test_keys_and_budgets_over_http(stub, tmp_path):
     url, _ = stub
-    gw = make_gateway(url, tmp_path, budget=60)
+    gw = make_gateway(url, tmp_path, budget=120)
     client = TestClient(create_app(gw))
     assert client.post("/v1/chat/completions", json=body("stub-good")).status_code == 401
     auth = {"Authorization": "Bearer test-key"}
-    ok = client.post("/v1/chat/completions", json=body("stub-good", seed=3), headers=auth)
+    small = {**body("stub-good", seed=3), "max_tokens": 20}
+    ok = client.post("/v1/chat/completions", json=small, headers=auth)
     assert ok.status_code == 200 and ok.json()["usage"]["total_tokens"] == 55
-    ok2 = client.post("/v1/chat/completions", json=body("stub-good", seed=4), headers=auth)
-    assert ok2.status_code == 200  # 55 spent, still under 60 when the request arrived
-    refused = client.post("/v1/chat/completions", json=body("stub-good", seed=5), headers=auth)
+    # 55 of 120 spent: the next request's reservation (a high prompt estimate plus
+    # max_tokens) does not fit, so it is refused before any backend is called.
+    refused = client.post("/v1/chat/completions", json={**small, "seed": 4}, headers=auth)
     assert refused.status_code == 429
     assert client.post("/v1/chat/completions", json=body("nope"), headers=auth).status_code in (
         404,
         429,
     )
     assert {m["id"] for m in client.get("/v1/models").json()["data"]} >= {"escalate", "stub-good"}
+
+
+def test_output_that_never_matches_the_schema_is_a_502(stub, tmp_path):
+    url, _ = stub
+    gw = make_gateway(url, tmp_path)
+    status, out = gw.complete("test-key", body("stub-bad", seed=9))
+    assert status == 502 and out["x_gateway"]["attempts"][0]["outcome"] == "invalid_output"
+
+
+def test_concurrent_requests_cannot_overspend_the_budget(stub, tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    url, _ = stub
+    gw = make_gateway(url, tmp_path, budget=300)
+    reqs = [{**body("stub-good", seed=100 + i), "max_tokens": 20} for i in range(20)]
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        statuses = [s for s, _ in pool.map(lambda b: gw.complete("test-key", b), reqs)]
+    assert gw.keys[key_hash("test-key")].spent <= 300
+    assert statuses.count(200) >= 1 and 429 in statuses

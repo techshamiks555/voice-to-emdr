@@ -69,7 +69,10 @@ def check(traj: dict[str, Any]) -> list[Violation]:
     limit = int(traj.get("config", {}).get("result_chars", 0))
     for i, t in enumerate(turns):
         obs = t["observation"]
-        if "[cut:" in obs or (limit and len(obs) >= limit and not _is_json(obs)):
+        cut = "[cut:" in obs or (limit and len(obs) >= limit and not _is_json(obs))
+        # A cut result matters only when the agent never called that tool again: a cut
+        # page that was followed by more calls (paging) is not the cause of a failure.
+        if cut and not any(u["tool"] == t["tool"] for u in turns[i + 1 :]):
             out.append(Violation(i, "truncated_observation", f"result cut at {len(obs)} chars"))
         if t["outcome"] == "invalid_json":
             out.append(Violation(i, "reply_not_json", t["result_preview"][:120]))
@@ -80,7 +83,7 @@ def check(traj: dict[str, Any]) -> list[Violation]:
         failing = t["outcome"] in ("tool_error", "repeat_refused")
         if failing and i + 1 < len(turns) and calls[i + 1] == calls[i]:
             out.append(Violation(i + 1, "repeated_failing_call", f"{t['tool']} repeated"))
-        if t["tool"] == "submit" and "approval" in t["observation"] and "error" in t["observation"]:
+        if t["tool"] == "submit" and "needs approval" in t["observation"]:
             out.append(Violation(i, "submitted_before_approval", t["observation"][:120]))
         cursor = re.search(r'"next_cursor":\s*"?([^",}\s]+)', t["observation"])
         if t["outcome"] == "ok" and cursor and cursor.group(1) not in ("null", "None"):
@@ -98,7 +101,11 @@ def check(traj: dict[str, Any]) -> list[Violation]:
         m = re.match(r"(\S+)\.(\w+) = (.+), expected (.+)$", f)
         if m:
             got = m.group(3).strip("'\"")
-            kind = "value_differs_from_source" if got in seen_text else "value_not_in_any_output"
+            kind = (
+                "value_differs_from_source"
+                if _appears(got, seen_text)
+                else "value_not_in_any_output"
+            )
             out.append(Violation(_write_step(turns, m.group(1)), kind, f))
     if any(f.startswith("missing ") for f in failures) and record.get("submitted"):
         submit = next((i for i, t in enumerate(turns) if t["tool"] == "submit"), -1)
@@ -111,6 +118,14 @@ def check(traj: dict[str, Any]) -> list[Violation]:
     return sorted(
         out, key=lambda v: (v.step if v.step >= 0 else 10**6, PRIORITY.index(v.constraint))
     )
+
+
+def _appears(value: str, text: str) -> bool:
+    """The value occurs in the tool outputs as a whole token, and is long enough to mean
+    something (a wrong "3" or "2026" occurs almost anywhere)."""
+    if len(value) < 4:
+        return False
+    return re.search(r"(?<![\w-])" + re.escape(value) + r"(?![\w-])", text) is not None
 
 
 def _is_json(text: str) -> bool:

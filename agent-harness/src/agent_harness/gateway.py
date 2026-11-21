@@ -50,6 +50,7 @@ class KeyBudget:
     name: str
     max_tokens: int
     spent: int = 0
+    reserved: int = 0  # held by attempts in flight, so concurrent requests cannot overspend
 
 
 def key_hash(key: str) -> str:
@@ -86,7 +87,7 @@ class Gateway:
         if budget is None:
             return 401, {"error": {"message": "unknown API key", "type": "auth"}}
         with self._lock:
-            if budget.spent >= budget.max_tokens:
+            if budget.spent + budget.reserved >= budget.max_tokens:
                 return 429, {"error": {"message": "token budget exhausted", "type": "budget"}}
         route = self.chain_for(str(body.get("model", "")))
         if route is None:
@@ -111,8 +112,21 @@ class Gateway:
         )
         cm = self.tracer.span(f"chat {route.name}", attrs) if self.tracer else nullcontext()
         with cm as span:
+            # A deliberately high estimate (half a token per character plus chat-template
+            # overhead) so the reservation is an upper bound and the budget a hard cap.
+            prompt_estimate = sum(len(str(m.get("content", ""))) for m in messages) // 2 + 64
+            hold = prompt_estimate + int(body.get("max_tokens") or 1024)
+            invalid_attempt: tuple[str, Any] | None = None
             for i, name in enumerate(route.chain):
                 last = i == len(route.chain) - 1
+                with self._lock:
+                    if budget.spent + budget.reserved + hold > budget.max_tokens:
+                        attempts.append({"backend": name, "outcome": "budget_exhausted"})
+                        return 429, {
+                            "error": {"message": "token budget exhausted", "type": "budget"},
+                            "x_gateway": {"route": route.name, "attempts": attempts},
+                        }
+                    budget.reserved += hold
                 t0 = time.monotonic()
                 try:
                     res = self.client(name).chat(
@@ -124,6 +138,8 @@ class Gateway:
                         purpose=f"gateway {route.name}",
                     )
                 except Exception as exc:  # any backend failure moves to the next backend
+                    with self._lock:
+                        budget.reserved -= hold
                     attempts.append(
                         {
                             "backend": name,
@@ -135,6 +151,7 @@ class Gateway:
                     continue
                 tokens = res.input_tokens + res.output_tokens
                 with self._lock:
+                    budget.reserved -= hold
                     budget.spent += tokens
                 valid = True
                 if schema is not None:
@@ -156,6 +173,9 @@ class Gateway:
                 attempts.append(attempt)
                 if not valid and route.escalate_on_invalid and not last:
                     continue
+                if not valid:
+                    invalid_attempt = (name, res)
+                    break
                 if span is not None:
                     span.set("gen_ai.response.model", self.backends[name].snapshot)
                     span.set("gen_ai.usage.input_tokens", res.input_tokens)
@@ -183,8 +203,15 @@ class Gateway:
                     "x_gateway": {"route": route.name, "attempts": attempts},
                 }
             if span is not None:
-                span.set("error.type", "all_backends_failed")
+                span.set(
+                    "error.type", "invalid_output" if invalid_attempt else "all_backends_failed"
+                )
                 span.set("v2e.gateway.attempts", len(attempts))
+            if invalid_attempt is not None:
+                return 502, {
+                    "error": {"message": "no backend returned output that matches the schema"},
+                    "x_gateway": {"route": route.name, "attempts": attempts},
+                }
             return 502, {
                 "error": {"message": "every backend failed"},
                 "x_gateway": {"attempts": attempts},

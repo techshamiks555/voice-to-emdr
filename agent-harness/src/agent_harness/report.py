@@ -37,10 +37,26 @@ def task_key(r: dict[str, Any]) -> tuple[str, int, int]:
 
 
 def by_task(rows: list[dict[str, Any]]) -> dict[tuple[str, int, int], list[dict[str, Any]]]:
-    out: dict[tuple[str, int, int], list[dict[str, Any]]] = defaultdict(list)
+    """Trials per task, one row per trial id (a repeated row for the same trial is ignored)."""
+    out: dict[tuple[str, int, int], dict[int, dict[str, Any]]] = defaultdict(dict)
     for r in rows:
-        out[task_key(r)].append(r)
-    return dict(sorted(out.items()))
+        out[task_key(r)].setdefault(int(r["trial"]), r)
+    return {k: [v[t] for t in sorted(v)] for k, v in sorted(out.items())}
+
+
+# Each variant and model pair owns a fixed block of ids, so adding a run never renumbers
+# rows that are already cited.
+BLOCKS = {
+    ("v0", "qwen2.5-14b"): 1,
+    ("v1", "qwen2.5-14b"): 10,
+    ("v0", "qwen3-4b"): 20,
+    ("v1", "qwen3-4b"): 30,
+    ("v0", "qwen3-8b"): 40,
+}
+
+
+def block_for(variant: str, model: str) -> int | None:
+    return BLOCKS.get((variant, model))
 
 
 def complete_tasks(
@@ -52,7 +68,6 @@ def complete_tasks(
 def trial_rows(raw_dir: Path, root: Path) -> list[LedgerRow]:
     rows: list[LedgerRow] = []
     files = sorted(raw_dir.glob("trials-*.jsonl"))
-    nid = 1
     per_variant: dict[str, dict[tuple[str, int, int], list[dict[str, Any]]]] = {}
     metas: dict[str, dict[str, Any]] = {}
     for path in files:
@@ -62,6 +77,10 @@ def trial_rows(raw_dir: Path, root: Path) -> list[LedgerRow]:
         if not groups:
             continue
         label = path.stem.removeprefix("trials-")
+        start = block_for(str(meta["variant"]), str(meta["model"]))
+        if start is None:
+            continue  # a variant without an id block is not reported
+        nid = start
         per_variant[label] = groups
         metas[label] = {**meta, "_path": path}
         common = dict(
