@@ -1,4 +1,4 @@
-{"meta": {"baseline": "ontology-studio search (hybrid recall@5, 624 questions) and change gates", "config": {"drop_sizes": [0.01, 0.02, 0.05], "noise_flips": 10, "trials": 200}, "config_hash": "e5ea866095acd2d6", "git_commit": "ac06e0943bc8", "hardware": "12th Gen Intel(R) Core(TM) i5-12500H (16 threads); 46.7 GiB RAM; CPU only", "run_date": "2026-11-21T00:51:43Z"}}
+{"meta": {"baseline": "ontology-studio search (hybrid recall@5, 624 questions) and change gates", "config": {"drop_sizes": [0.01, 0.02, 0.05], "noise_flips": 10, "trials": 200}, "config_hash": "e5ea866095acd2d6", "git_commit": "1b600e1af20f", "hardware": "12th Gen Intel(R) Core(TM) i5-12500H (16 threads); 46.7 GiB RAM; CPU only", "run_date": "2026-11-21T02:26:43Z"}}
 {"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261121, "size": 0.01}
 {"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261121, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261121, "size": 0.05}
@@ -17,7 +17,7 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261122, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261122, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261122, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261123, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261123, "size": 0.01}
 {"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261123, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261123, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261123, "size": 0.0}
@@ -243,7 +243,7 @@
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261147, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261147, "size": 10.0}
 {"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261148, "size": 0.01}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261148, "size": 0.02}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261148, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261148, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261148, "size": 0.0}
 {"blocked": true, "by": ["zero_misses"], "kind": "zero_tolerance_miss", "planted": true, "seed": 20261148, "size": 1.0}
@@ -413,7 +413,7 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261166, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261166, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261166, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261167, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261167, "size": 0.01}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261167, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261167, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261167, "size": 0.0}
@@ -449,7 +449,7 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261170, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261170, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261170, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261171, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261171, "size": 0.01}
 {"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261171, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261171, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261171, "size": 0.0}
@@ -603,7 +603,7 @@
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261187, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261187, "size": 10.0}
 {"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261188, "size": 0.01}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261188, "size": 0.02}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261188, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261188, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261188, "size": 0.0}
 {"blocked": true, "by": ["zero_misses"], "kind": "zero_tolerance_miss", "planted": true, "seed": 20261188, "size": 1.0}
@@ -629,7 +629,7 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261190, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261190, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261190, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261191, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261191, "size": 0.01}
 {"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261191, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261191, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261191, "size": 0.0}
@@ -854,7 +854,7 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261215, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261215, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261215, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261216, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261216, "size": 0.01}
 {"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261216, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261216, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261216, "size": 0.0}
@@ -863,7 +863,7 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261216, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261216, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261216, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261217, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261217, "size": 0.01}
 {"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261217, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261217, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261217, "size": 0.0}
@@ -909,7 +909,7 @@
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261221, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261221, "size": 10.0}
 {"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261222, "size": 0.01}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261222, "size": 0.02}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261222, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261222, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261222, "size": 0.0}
 {"blocked": true, "by": ["zero_misses"], "kind": "zero_tolerance_miss", "planted": true, "seed": 20261222, "size": 1.0}
@@ -1358,7 +1358,7 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261271, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261271, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261271, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261272, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261272, "size": 0.01}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261272, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261272, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261272, "size": 0.0}
@@ -1403,7 +1403,7 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261276, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261276, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261276, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261277, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261277, "size": 0.01}
 {"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261277, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261277, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261277, "size": 0.0}
@@ -1439,7 +1439,7 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261280, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261280, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261280, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261281, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261281, "size": 0.01}
 {"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261281, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261281, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261281, "size": 0.0}
@@ -1485,7 +1485,7 @@
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261285, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261285, "size": 10.0}
 {"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261286, "size": 0.01}
-{"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261286, "size": 0.02}
+{"blocked": true, "by": ["eprocess"], "kind": "drop", "planted": true, "seed": 20261286, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261286, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261286, "size": 0.0}
 {"blocked": true, "by": ["zero_misses"], "kind": "zero_tolerance_miss", "planted": true, "seed": 20261286, "size": 1.0}
@@ -1502,7 +1502,7 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261287, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261287, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261287, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261288, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261288, "size": 0.01}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261288, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261288, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261288, "size": 0.0}
@@ -1547,8 +1547,8 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261292, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261292, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261292, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261293, "size": 0.01}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261293, "size": 0.02}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261293, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261293, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261293, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261293, "size": 0.0}
 {"blocked": true, "by": ["zero_misses"], "kind": "zero_tolerance_miss", "planted": true, "seed": 20261293, "size": 1.0}
@@ -1610,7 +1610,7 @@
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261299, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261299, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261299, "size": 10.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261300, "size": 0.01}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261300, "size": 0.01}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261300, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261300, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261300, "size": 0.0}
@@ -1647,7 +1647,7 @@
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261303, "size": 0.0}
 {"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261303, "size": 10.0}
 {"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261304, "size": 0.01}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261304, "size": 0.02}
+{"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261304, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261304, "size": 0.05}
 {"blocked": true, "by": ["metadata"], "kind": "missing_metadata", "planted": true, "seed": 20261304, "size": 0.0}
 {"blocked": true, "by": ["zero_misses"], "kind": "zero_tolerance_miss", "planted": true, "seed": 20261304, "size": 1.0}
@@ -1753,7 +1753,7 @@
 {"blocked": true, "by": ["slo_max"], "kind": "slo_breach", "planted": true, "seed": 20261315, "size": 746.4205443850035}
 {"blocked": false, "by": [], "kind": "identical", "planted": false, "seed": 20261315, "size": 0.0}
 {"blocked": false, "by": [], "kind": "reordered", "planted": false, "seed": 20261315, "size": 0.0}
-{"blocked": true, "by": ["paired_bootstrap"], "kind": "symmetric_noise", "planted": false, "seed": 20261315, "size": 10.0}
+{"blocked": false, "by": [], "kind": "symmetric_noise", "planted": false, "seed": 20261315, "size": 10.0}
 {"blocked": false, "by": [], "kind": "drop", "planted": true, "seed": 20261316, "size": 0.01}
 {"blocked": true, "by": ["paired_bootstrap"], "kind": "drop", "planted": true, "seed": 20261316, "size": 0.02}
 {"blocked": true, "by": ["paired_bootstrap", "eprocess"], "kind": "drop", "planted": true, "seed": 20261316, "size": 0.05}

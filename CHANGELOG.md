@@ -4,6 +4,9 @@ Dated entries for all modules, newest first. Dates are UTC.
 
 ## 2026-11-21
 
+- Corrected before publication (release-gate): a review found that paired rules ignored items dropped by the candidate, that a candidate could remove its own gate rules, that the bootstrap blocked on a handful of changed 0/1 items, and that promotion did not enforce the gate verdict. Fixed (release 0.1.1); gate validation rerun: a planted 2% drop is now caught in 0.775 [0.7108, 0.8309] of trials (RG-L002, was 0.8) and no-effect changes are blocked in 0.01 [0.0012, 0.0357] (RG-L009, was 0.015).
+- Corrected before publication (agent-harness): the gateway checked the token budget once per request, so concurrent or escalating requests could overspend; it now reserves an upper-bound estimate per attempt. The gateway bench was rerun (AH-L100 to AH-L108).
+- Fixed (voice-intake, before any run was reported): the distress guard was cancelled by an unrelated "no" earlier in a sentence, a read-back counted as confirmed unless the caller said no, and identifier matching accepted substrings.
 - release-gate: Runnable. Gate over every module's eval manifest (paired bootstrap and betting e-process, required run metadata, zero-tolerance suites, ledger-backed SLOs, governance check, fail-closed), replayable frozen decisions, gate validation on frozen ontology-studio scores, content-hashed bundles, canary with automatic rollback, recordkit-signed promotion and rollback, composite GitHub Action and umbrella CI job; three demo branches (clean, seeded regression, missing evidence) frozen as cases; tag `release-gate/v0.1.0`.
 - loopkit 0.1.1: eval manifests can give structured item-score locations and ledger-backed gate rules (tag `loopkit/v0.1.1`).
 - agent-harness: plain-code ReAct loop, MCP host, prompt registry, OpenAI-compatible gateway, locked container sandbox with escape probes, AgentRx-category triage, mdrkit tools over MCP, context P&L (Shapley); model trials still queued.

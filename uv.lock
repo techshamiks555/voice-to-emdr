@@ -1632,7 +1632,7 @@ requires-dist = [{ name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4"
 
 [[package]]
 name = "v2e-release-gate"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "release-gate" }
 dependencies = [
     { name = "fastapi" },
