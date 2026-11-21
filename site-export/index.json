@@ -25,7 +25,7 @@
     "id": "enterprise-sandbox",
     "last_updated": "2026-11-21",
     "name": "Enterprise Sandbox",
-    "status": "Design (not built)"
+    "status": "Demo on bundled data"
   },
   {
     "claim": "No measured result yet. This module will measure critical-token accuracy for lot numbers, serial numbers and dates on synthetic calls, and per-stage latency p50 and p95.",

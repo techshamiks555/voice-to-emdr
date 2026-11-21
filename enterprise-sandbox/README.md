@@ -1,6 +1,6 @@
 # Enterprise Sandbox (`enterprise-sandbox/`)
 
-**Status: Design (not built)** (last updated 2026-11-21)
+**Status: Demo on bundled data** (last updated 2026-11-21)
 
 **Claim:** After reward-hack patch RH-001, a scripted policy that ignores SOAP schema drift earns a mean training reward of 0.4778 [0.2518, 0.7518] on the SOAP intake task instead of the full reward the first verifier gave it (ES-L016, against ES-L010), over 9 seeded episodes run 2026-11-20 with deterministic policies (no model).
 
@@ -60,7 +60,7 @@ See [docs/design.md](docs/design.md) for budgets, rejected alternatives and risk
 ## Built on
 
 - Protocols: OpenID Connect Core (`1.0`), `RFC 7636` (PKCE), `RFC 7519` (JWT), the Model Context Protocol (MCP Python SDK 2.3.0). Records modeled on 21 CFR 11.10(e), 11.50 and 11.70 (context only; nothing here is validated or compliant).
-- Data: all synthetic, generated from seeds in this module and in mdrkit; field names imitate openFDA device events and the FDA MAUDE file layout (public-domain formats). No real report is used.
+- Data: all synthetic, generated from seeds by this module's and mdrkit's code (AGPL-3.0-or-later, like the code); field names imitate openFDA device events and the FDA MAUDE file layout (public-domain formats). No real report is used. The bundled outputs are the raw episode and load-test files under `ledger/raw/`, each with its run date, policy or snapshot, config hash, hardware and commit.
 - Libraries: FastAPI (MIT), uvicorn (BSD-3-Clause), httpx (BSD-3-Clause), PyJWT (MIT), lxml (BSD-3-Clause), itsdangerous (BSD), python-multipart (Apache-2.0), psycopg (LGPL-3.0-only), numpy; images python 3.12-slim, postgres 16-alpine and atmoz/sftp (MIT), all pinned by digest. Licences in [CITATIONS.md](CITATIONS.md).
 - Prior art: EnterpriseBench Corecraft (arXiv 2602.16179) trains agents in a simulated enterprise scored by rubrics; Agent-Diff (arXiv 2602.11224) scores enterprise API tasks by state-diff contracts over containerised SaaS replicas; AgenticAI-Supervisor (arXiv 2607.05773) uses internal state validation against reward hacking; tau-bench (arXiv 2406.12045) compares end database states and calls that test necessary but not sufficient; AgentDojo (arXiv 2406.13352) tests prompt injection through tool outputs; MCP-AgentBench (arXiv 2509.09734) judges MCP tool use with an LLM.
 - Closest existing tools and the overlap: Agent-Diff is the closest, with the same before-and-after state diff; OpenEnv (BSD-3-Clause) and Prime Intellect Verifiers (MIT) are general environment interfaces and libraries that this environment could be served through (the OpenEnv adapter is deferred, see DECISIONS.md). This module differs in its legacy faults (WSDL drift, a broken cursor, file deltas, an undocumented schema), its two programmatic verifiers with a public hack log, and its human sign-off Workbench on Part 11-style records. It is a demonstration of the skill, not a first, and not a benchmark.

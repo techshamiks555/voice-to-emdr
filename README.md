@@ -19,7 +19,7 @@ Product folder: [`product/`](product/). Not built yet: it is composed after the 
 | [Ontology Studio](ontology-studio/) | Build, edit and search the device-problem ontology: SKOS, OWL, SHACL, SPARQL; RAG, GraphRAG, HyperGraphRAG. LLM-routed retrieval recall@5 0.5641 [0.5256, 0.6026] on 624 questions (OS-L020); all 21 seeded invalid changes rejected (OS-L001) | Runnable |
 | [Fine-Tune and Eval](finetune-eval/) | Judge validation, preference-data audit, LoRA/QLoRA, DPO, GRPO, CAFT, serving Pareto | Design (not built) |
 | [Agent Harness](agent-harness/) | ReAct loop, prompt and context engineering, MCP, sandboxing, gateway, failure triage | Design (not built) |
-| [Enterprise Sandbox](enterprise-sandbox/) | Legacy enterprise in containers, Quality Workbench, verifiers, RL environment, governance aligned with ISO/IEC 42001 (self-assessed) | Design (not built) |
+| [Enterprise Sandbox](enterprise-sandbox/) | Synthetic legacy enterprise (SOAP drift, broken REST cursor, file deltas, undocumented database, OIDC), Quality Workbench with fail-closed export, RL environment with a training verifier and a stricter hidden check, governance aligned with ISO/IEC 42001 (self-assessed). Reward hack RH-001 patched: the naive policy's SOAP reward fell to 0.4778 [0.2518, 0.7518] (ES-L016) | Demo on bundled data |
 | [Voice Intake](voice-intake/) | Speech-to-text, text-to-speech, follow-up questioning, transcript grounding | Design (not built) |
 | [Release Gate](release-gate/) | Reproducible bundles, gated promotion, canary and rollback, observability, audit | Design (not built) |
 
@@ -27,7 +27,7 @@ Core packages in [`packages/`](packages/): `loopkit` (statistics, ledger, cached
 
 ## Governance
 
-Governance evidence lives in [`enterprise-sandbox/governance/`](enterprise-sandbox/governance/), aligned with ISO/IEC 42001, self-assessed; it is not certified. The skeleton is in place: policy, scope, roles, objectives, risk criteria and impact assessment (drafts awaiting owner approval), a risk register, a control map over clauses 4-10 and Annex A objectives A.2-A.10 (identifiers only, not checked against the standard text), an incident log, and `make aims-check`, which fails on missing or stale evidence and writes a draft Statement of Applicability.
+Governance evidence lives in [`enterprise-sandbox/governance/`](enterprise-sandbox/governance/), aligned with ISO/IEC 42001, self-assessed; it is not certified. In place: policy, scope, roles, objectives, risk criteria and impact assessment (drafts awaiting owner approval), a risk register, a control map over clauses 4-10 and Annex A objectives A.2-A.10 (identifiers only, not checked against the standard text), an incident log (one closed verifier failure), and `make aims-check`, which fails on missing or stale evidence and writes a draft Statement of Applicability.
 
 ## Status labels
 
