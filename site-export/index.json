@@ -35,11 +35,11 @@
     "status": "Design (not built)"
   },
   {
-    "claim": "No measured result yet. This module will measure seeded regressions caught out of planted and false blocks on clean changes.",
+    "claim": "On frozen ontology-studio search scores, the gate caught a planted 2% net drop in recall@5 in 0.8 [0.7378, 0.8531] of 200 seeded trials while falsely blocking 0.015 [0.0031, 0.0432] of 200 no-effect changes (RG-L002, RG-L009), run 2026-11-21 with deterministic code (no model).",
     "id": "release-gate",
-    "last_updated": "2026-11-20",
+    "last_updated": "2026-11-21",
     "name": "Release Gate",
-    "status": "Design (not built)"
+    "status": "Runnable"
   },
   {
     "claim": "No measured result yet. This module will measure end-to-end triage recall by category on seeded synthetic calls, reported as misses out of reportable cases with an upper bound.",

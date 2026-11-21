@@ -1,6 +1,6 @@
 # Release Gate (`release-gate/`)
 
-**Status: Design (not built)** (last updated 2026-11-21)
+**Status: Runnable** (last updated 2026-11-21)
 
 **Claim:** On frozen ontology-studio search scores, the gate caught a planted 2% net drop in recall@5 in 0.8 [0.7378, 0.8531] of 200 seeded trials while falsely blocking 0.015 [0.0031, 0.0432] of 200 no-effect changes (RG-L002, RG-L009), run 2026-11-21 with deterministic code (no model).
 

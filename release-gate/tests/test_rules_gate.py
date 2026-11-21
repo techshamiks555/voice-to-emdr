@@ -107,3 +107,16 @@ def test_gate_blocks_a_regression_and_missing_metadata_and_replays(repo, tmp_pat
     write_results(repo, BASE, {"snapshot": ""})
     report = check(repo, "HEAD", None, ("mod",), run_aims=False)
     assert [d.rule for d in report.decisions if d.status == "block"] == ["metadata"]
+
+
+def test_validation_catches_large_drops_and_passes_identical_changes():
+    from release_gate.validate import run, summary
+
+    gates = S({f"c{i}": 1.0 for i in range(10)})
+    rows = summary(run(S(BASE, {"snapshot": "x"}), gates, trials=3, drop_sizes=(0.1,)))
+    by = {(r["kind"], r["planted"]): r for r in rows}
+    assert by[("drop", True)]["blocked"] == 3
+    assert by[("missing_metadata", True)]["blocked"] == 3
+    assert by[("zero_tolerance_miss", True)]["blocked"] == 3
+    assert by[("identical", False)]["blocked"] == 0
+    assert by[("reordered", False)]["blocked"] == 0

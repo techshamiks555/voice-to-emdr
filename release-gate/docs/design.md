@@ -1,6 +1,6 @@
 # Release Gate: design note
 
-Status: Design (not built). Last updated 2026-11-21.
+Status: Runnable. Last updated 2026-11-21.
 
 ## Problem
 
