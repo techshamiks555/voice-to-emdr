@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from typing import Any
 
+from loopkit.cache import canonical_json
+from loopkit.ledger import utc_now
 from mdrkit.risk_table import load_table
 from mdrkit.synthetic import generate_cards
 from voice_to_emdr.pipeline import run_card, sign_and_export
@@ -96,6 +100,18 @@ def cmd_golden_build(args: argparse.Namespace) -> int:
     root = module_root()
     out = root / "cache" / "golden"
     out.mkdir(parents=True, exist_ok=True)
+    commit = (
+        subprocess.run(
+            ["git", "rev-parse", "--short=12", "HEAD"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.strip()
+        or "unknown"
+    )
+    plan = {"cards": golden_cards(), "pool": "voice-intake cards, n 60, seed 5", "caller": "model"}
+    config_hash = hashlib.sha256(canonical_json(plan).encode()).hexdigest()[:16]
     for cid in golden_cards():
         path = out / f"{cid}.json"
         if path.exists():
@@ -108,6 +124,10 @@ def cmd_golden_build(args: argparse.Namespace) -> int:
                     "card_id": cid,
                     "synthetic": True,
                     "stages": [s.__dict__ for s in run.stages],
+                    "snapshot": f"{r['agent_snapshot']} vs {r['caller']}",
+                    "run_date": utc_now(),
+                    "git_commit": commit,
+                    "config_hash": config_hash,
                     **r,
                 },
                 indent=1,
@@ -119,6 +139,47 @@ def cmd_golden_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_golden_report(args: argparse.Namespace) -> int:
+    """Per-card gate input for the release gate (zero misses); never reported as a rate."""
+    from mdrkit.case import ComplaintCase
+    from mdrkit.rules import EnterpriseContext, triage
+
+    root = module_root()
+    files = sorted((root / "cache" / "golden").glob("card-*.json"))
+    if len(files) != len(golden_cards()):
+        raise SystemExit(f"{len(files)} of {len(golden_cards())} golden outputs present")
+    rows = []
+    for f in files:
+        g = json.loads(f.read_text())
+        case = ComplaintCase.model_validate(g["case"])
+        result = triage(case, load_table(), EnterpriseContext(**g["context"]))
+        missed = g["expected_category"] in REPORTABLE and result.category == "not_reportable"
+        rows.append(
+            {
+                "card_id": g["card_id"],
+                "expected_category": g["expected_category"],
+                "triage_category": result.category,
+                "no_missed_reportable": not missed,
+                "synthetic": True,
+            }
+        )
+    first = json.loads(files[0].read_text())
+    meta = {
+        "snapshot": first["snapshot"],
+        "temperature": 0.0,
+        "run_date": first["run_date"],
+        "git_commit": first["git_commit"],
+        "config_hash": first["config_hash"],
+        "note": "golden regression suite; a gate input, never reported as a rate",
+    }
+    raw = root / "ledger" / "raw" / "golden.jsonl"
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    raw.write_text("\n".join(json.dumps(x, sort_keys=True) for x in [{"meta": meta}, *rows]) + "\n")
+    missed_ids = [r["card_id"] for r in rows if not r["no_missed_reportable"]]
+    print(f"{len(rows)} golden calls; missed reportable: {missed_ids or 'none'}")
+    return 1 if missed_ids else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="v2e")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -128,6 +189,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--live", action="store_true", help="call models instead of replaying the cache")
     p.add_argument("--no-workbench", action="store_true")
     p.set_defaults(fn=cmd_e2e)
+    p = sub.add_parser("golden-report", help="gate input from the cached golden outputs")
+    p.set_defaults(fn=cmd_golden_report)
     p = sub.add_parser("golden-build", help="run the golden cards and cache their outputs")
     p.add_argument("--live", action="store_true")
     p.set_defaults(fn=cmd_golden_build)

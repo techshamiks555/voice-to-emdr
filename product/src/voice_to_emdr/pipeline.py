@@ -226,6 +226,8 @@ def run_card(card_id: str, *, scripted_caller: bool, offline: bool) -> Run:
         )
         run.stage("triage (mdrkit rule engine, rule-derived)", t0, category=result.category)
         run.result = {
+            "agent_snapshot": call["agent_snapshot"],
+            "caller": call["caller"],
             "expected_category": card["expected_category"],
             "triage_category": result.category,
             "deadline_utc": result.deadline_utc.isoformat() if result.deadline_utc else None,
