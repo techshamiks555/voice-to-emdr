@@ -18,6 +18,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from mdrkit.transcript import Utterance, Word
 
 PIPER_REPO = "rhasspy/piper-voices"
@@ -110,6 +112,24 @@ class Speaker:
         return Synthesized(data, round(dur, 3), round(took, 4))
 
 
+def pcm16k(wav: bytes) -> np.ndarray:
+    """Mono 16 kHz float32 samples from 16-bit PCM WAV bytes (linear resampling)."""
+    with wave.open(io.BytesIO(wav), "rb") as w:
+        rate, channels = w.getframerate(), w.getnchannels()
+        if w.getsampwidth() != 2:
+            raise ValueError("expected 16-bit PCM audio")
+        data = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
+    if channels > 1:
+        data = data.reshape(-1, channels).mean(axis=1)
+    data /= 32768.0
+    if rate == 16000 or data.size == 0:
+        return data
+    n_out = round(data.size * 16000 / rate)
+    x_old = np.arange(data.size, dtype=np.float64) / rate
+    x_new = np.arange(n_out, dtype=np.float64) / 16000
+    return np.interp(x_new, x_old, data).astype(np.float32)
+
+
 @dataclass
 class Heard:
     text: str
@@ -129,8 +149,10 @@ class Listener:
 
     def hear(self, wav: bytes, offset_ms: int = 0) -> Heard:
         t0 = time.perf_counter()
+        # Decoded here rather than by faster-whisper: its own decoder calls PyAV with an
+        # argument that PyAV 19 no longer accepts.
         segments, _info = self.model.transcribe(
-            io.BytesIO(wav), language="en", beam_size=1, word_timestamps=True, vad_filter=False
+            pcm16k(wav), language="en", beam_size=1, word_timestamps=True, vad_filter=False
         )
         words: list[Word] = []
         texts: list[str] = []
