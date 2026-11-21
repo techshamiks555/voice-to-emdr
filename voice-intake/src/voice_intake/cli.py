@@ -52,12 +52,88 @@ def git_commit(root: Path) -> str:
     return (out + ("+dirty" if dirty else "")) if out else "unknown"
 
 
+def _dialogue_call(
+    card: Any, agent: ModelClient, caller_client: ModelClient | None, asks_advice: bool, table: Any
+) -> tuple[dict[str, Any], Any]:
+    """One dialogue-eval call and its score; the scripted caller when there is no client."""
+    from voice_intake.caller import ModelCaller, ScriptedCaller
+    from voice_intake.dialogue import run_call
+    from voice_intake.dialogue_eval import score_call
+
+    def extract(messages: list[dict[str, str]], schema: dict[str, Any]) -> Any:
+        return agent.chat(
+            messages,
+            temperature=0.0,
+            seed=0,
+            max_tokens=120,
+            json_schema=schema,
+            think=False if "qwen3" in agent.snapshot.model else None,
+            purpose="extract",
+        )
+
+    def caller_chat(messages: list[dict[str, str]]) -> Any:
+        assert caller_client is not None
+        return caller_client.chat(
+            messages, temperature=0.3, seed=card.seed, max_tokens=80, purpose="caller"
+        )
+
+    caller: Any = (
+        ScriptedCaller(card)
+        if caller_client is None
+        else ModelCaller(card, caller_chat, asks_advice=asks_advice)
+    )
+    call = run_call(card.card_id, dt.datetime.fromisoformat(card.aware_at), caller, extract)
+    rec = score_call(card, call, table, asked_advice=asks_advice and caller_client is not None)
+    return rec, call
+
+
+def cmd_replay_call(args: argparse.Namespace) -> int:
+    """Re-run one dialogue-eval call with every model reply from the committed cache and
+    check that its score matches the raw record."""
+    import os
+
+    from mdrkit.risk_table import load_table
+    from mdrkit.synthetic import generate_cards
+    from voice_intake.caller import advice_cards
+
+    os.environ["LOOPKIT_OFFLINE"] = "1"
+    root = module_root()
+    raw = root / "ledger" / "raw" / f"dialogue-{args.label}.jsonl"
+    lines = [json.loads(x) for x in raw.read_text().splitlines() if x.strip()]
+    meta, recs = lines[0]["meta"], {r["card_id"]: r for r in lines[1:]}
+    if args.card not in recs:
+        raise SystemExit(f"{args.card} is not in {raw.name}")
+    names = {v: k for k, v in MODELS.items()}
+    table = load_table()
+    cards = generate_cards(meta["n"], meta["seed"], table)
+    card = next(c for c in cards if c.card_id == args.card)
+    advice = advice_cards(cards, meta["advice_share"], meta["seed"])
+    agent = ModelClient(meta["agent"], root / "cache" / f"extract-{names[meta['agent']]}")
+    caller_client = (
+        ModelClient(meta["caller"], root / "cache" / f"caller-{names[meta['caller']]}")
+        if meta["caller"] in names
+        else None
+    )
+    rec, _ = _dialogue_call(card, agent, caller_client, card.card_id in advice, table)
+    want = {k: v for k, v in recs[args.card].items() if k != "seconds"}
+    same = rec == want
+    print(
+        f"{args.card}: triage {rec['triage_category']} (expected {rec['expected_category']}), "
+        f"critical {rec['critical_captured']}/{rec['critical_total']}, "
+        f"turns {rec['agent_turns']}; "
+        + ("matches the recorded score" if same else "DIFFERS from the recorded score")
+    )
+    if not same:
+        for k in sorted(set(rec) | set(want)):
+            if rec.get(k) != want.get(k):
+                print(f"  {k}: replay {rec.get(k)!r}, recorded {want.get(k)!r}")
+    return 0 if same else 1
+
+
 def cmd_dialogue_eval(args: argparse.Namespace) -> int:
     from mdrkit.risk_table import load_table
     from mdrkit.synthetic import generate_cards
-    from voice_intake.caller import ModelCaller, ScriptedCaller, advice_cards
-    from voice_intake.dialogue import run_call
-    from voice_intake.dialogue_eval import score_call
+    from voice_intake.caller import advice_cards
 
     root = module_root()
     table = load_table()
@@ -107,34 +183,8 @@ def cmd_dialogue_eval(args: argparse.Namespace) -> int:
     for card in cards:
         if card.card_id in done:
             continue
-
-        def extract(messages: list[dict[str, str]], schema: dict[str, Any]) -> Any:
-            return agent.chat(
-                messages,
-                temperature=0.0,
-                seed=0,
-                max_tokens=120,
-                json_schema=schema,
-                think=False if "qwen3" in agent_snap else None,
-                purpose="extract",
-            )
-
-        def caller_chat(messages: list[dict[str, str]], card_seed: int = card.seed) -> Any:
-            assert caller_client is not None
-            return caller_client.chat(
-                messages, temperature=0.3, seed=card_seed, max_tokens=80, purpose="caller"
-            )
-
-        caller: Any = (
-            ScriptedCaller(card)
-            if args.scripted
-            else ModelCaller(card, caller_chat, asks_advice=card.card_id in advice)
-        )
         t0 = time.monotonic()
-        call = run_call(card.card_id, dt.datetime.fromisoformat(card.aware_at), caller, extract)
-        rec = score_call(
-            card, call, table, asked_advice=card.card_id in advice and not args.scripted
-        )
+        rec, call = _dialogue_call(card, agent, caller_client, card.card_id in advice, table)
         rec["seconds"] = round(time.monotonic() - t0, 2)
         with raw.open("a") as fh:
             fh.write(json.dumps(rec, sort_keys=True) + "\n")
@@ -482,6 +532,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ask-advice", action="store_true")
     p.add_argument("--out", default=None)
     p.set_defaults(fn=cmd_call)
+    p = sub.add_parser("replay-call", help="re-run one dialogue-eval call from the cache")
+    p.add_argument("--card", required=True, help="card id, for example card-12-0003")
+    p.add_argument("--label", default="qwen3-4b-llama3.2-3b")
+    p.set_defaults(fn=cmd_replay_call)
     p = sub.add_parser("ledger", help="recompute ledger rows from raw results (offline)")
     p.set_defaults(fn=cmd_ledger)
     args = ap.parse_args(argv)
