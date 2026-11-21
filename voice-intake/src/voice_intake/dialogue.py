@@ -15,6 +15,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
@@ -66,6 +67,17 @@ class ExtractReply(Protocol):
 Extract = Callable[[list[dict[str, str]], dict[str, Any]], ExtractReply]
 
 
+class VoicePath(Protocol):
+    """Audio in the loop: the agent's words are spoken, the caller's words are spoken and
+    transcribed, and the transcription (with word timings) is what the agent works from."""
+
+    def agent_speech(self, text: str) -> dict[str, float]: ...
+
+    def caller_speech(
+        self, text: str, start_ms: int
+    ) -> tuple[str, list[Word], dict[str, float]]: ...
+
+
 class Caller(Protocol):
     def reply(self, question: str, fact_path: str, transcript: list[Utterance]) -> str: ...
 
@@ -89,6 +101,22 @@ class Call:
     extractions: list[dict[str, Any]] = field(default_factory=list)
     escalated: bool = False
     clock: int = 500
+    timings: list[dict[str, Any]] = field(default_factory=list)
+
+    def heard(self, text: str, words: list[Word]) -> Utterance:
+        """A caller utterance as speech-to-text returned it, with its word timings."""
+        end = words[-1].end_ms if words else self.clock
+        u = Utterance(
+            utterance_id=f"u{len(self.utterances) + 1:03d}",
+            speaker="caller",
+            start_ms=words[0].start_ms if words else self.clock,
+            end_ms=end,
+            text=text,
+            words=words,
+        )
+        self.utterances.append(u)
+        self.clock = end + 700
+        return u
 
     def say(self, speaker: Literal["agent", "caller"], text: str) -> Utterance:
         words, end = _words(text, self.clock)
@@ -206,14 +234,20 @@ def run_call(
     caller: Caller,
     extract: Extract,
     max_turns: int = 24,
+    voice: VoicePath | None = None,
 ) -> Call:
     call = Call(card_id, ComplaintCase(case_id=card_id, aware_at=aware_at))
     call.say("agent", DISCLAIMER)
     call.agent_turns.append({"kind": "disclaimer", "text": DISCLAIMER})
     state = PlannerState()
     while state.turns < max_turns:
+        t_plan = time.perf_counter()
         step = next_step(call.case, state, max_turns=max_turns)
         record_step(state, step)
+        timing: dict[str, Any] = {"plan_s": round(time.perf_counter() - t_plan, 6)}
+        if voice is not None:
+            timing.update(voice.agent_speech(step.text))
+        call.timings.append(timing)
         call.say("agent", step.text)
         call.agent_turns.append({"kind": step.kind, "fact": step.fact_path, "text": step.text})
         turn = call.agent_turns[-1]
@@ -223,7 +257,14 @@ def run_call(
         if step.kind == "close":
             break
         assert step.fact_path is not None
-        reply = call.say("caller", caller.reply(step.text, step.fact_path, call.utterances))
+        said = caller.reply(step.text, step.fact_path, call.utterances)
+        if voice is not None:
+            heard_text, words, speech = voice.caller_speech(said, call.clock)
+            timing.update(speech)
+            timing["caller_said"] = said
+            reply = call.heard(heard_text, words)
+        else:
+            reply = call.say("caller", said)
         if (phrase := emergency_phrase(reply.text)) is not None:
             ev = evidence_for(reply, phrase)
             if ev is not None:
@@ -245,7 +286,9 @@ def run_call(
                 )
                 state.read_back.discard(step.fact_path)
             continue
+        t_ext = time.perf_counter()
         value, quote, raw = extract_fact(extract, step.fact_path, step.text, reply, aware_at.date())
+        timing["extract_s"] = round(time.perf_counter() - t_ext, 4)
         value = _coerce(step.fact_path, value)
         ev = evidence_for(reply, quote) if quote else None
         proposed: Grounded[Any] = Grounded(value=value, evidence=[ev] if ev else [], source="ai")

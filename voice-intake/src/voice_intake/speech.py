@@ -163,3 +163,24 @@ def describe_models(models: Path) -> dict[str, Any]:
         },
         "folder": str(models),
     }
+
+
+class AudioPath:
+    """The voice path for a call: Piper speaks both sides, faster-whisper hears the caller."""
+
+    def __init__(self, agent: Speaker, caller: Speaker, listener: Listener) -> None:
+        self.agent, self.caller, self.listener = agent, caller, listener
+
+    def agent_speech(self, text: str) -> dict[str, float]:
+        audio = self.agent.say(text)
+        return {"tts_agent_s": audio.synth_seconds, "agent_audio_s": audio.seconds}
+
+    def caller_speech(self, text: str, start_ms: int) -> tuple[str, list[Word], dict[str, float]]:
+        audio = self.caller.say(text)
+        heard = self.listener.hear(audio.wav, offset_ms=start_ms)
+        timing = {
+            "tts_caller_s": audio.synth_seconds,
+            "caller_audio_s": audio.seconds,
+            "stt_s": heard.stt_seconds,
+        }
+        return heard.text, heard.words, timing

@@ -293,5 +293,65 @@ def speech_rows(root: Path) -> list[LedgerRow]:
     return rows
 
 
+def latency_rows(root: Path) -> list[LedgerRow]:
+    """VI-L140 on: p50 and p95 per stage of the voice path, run-level bootstrap."""
+    from collections import defaultdict
+
+    from loopkit.stats import latency_percentiles
+
+    raw = root / "ledger" / "raw" / "latency.jsonl"
+    if not raw.exists():
+        return []
+    meta, turns = _read(raw)
+    common = dict(
+        run_date=meta["run_date"],
+        model_snapshot_id=meta["snapshot"],
+        temperature=0.0,
+        seed=meta["seed"],
+        config_hash=meta["config_hash"],
+        hardware=meta["hardware"] + "; " + meta["engine"] + "; concurrency 1",
+        raw_file=str(raw.relative_to(root)),
+        git_commit=meta["git_commit"],
+    )
+    for t in turns:
+        if "stt_s" in t and "extract_s" in t:
+            t["turn_s"] = t["stt_s"] + t["extract_s"] + t["plan_s"] + t.get("tts_agent_s", 0.0)
+    stages = (
+        ("stt_s", "speech-to-text of a caller reply"),
+        ("extract_s", "grounded extraction (model call)"),
+        ("plan_s", "planner step"),
+        ("tts_agent_s", "text-to-speech of the agent's next line"),
+        ("turn_s", "caller reply heard to agent reply audio ready"),
+    )
+    rows: list[LedgerRow] = []
+    nid = 140
+    for key, label in stages:
+        by_run: dict[int, list[float]] = defaultdict(list)
+        for t in turns:
+            if key in t:
+                by_run[t["run"]].append(t[key] * 1000.0)
+        if not by_run:
+            continue
+        pct = latency_percentiles(list(by_run.values()), seed=SEED)
+        n = sum(len(v) for v in by_run.values())
+        for q in (50.0, 95.0):
+            p = pct[q]
+            rows.append(
+                LedgerRow(
+                    id=f"VI-L{nid:03d}",
+                    metric=f"{label} latency p{int(q)} ms ({len(by_run)} runs, synthetic calls)",
+                    value=round(p.estimate, 4),
+                    ci_low=round(p.low, 4),
+                    ci_high=round(p.high, 4),
+                    ci_method=p.method,
+                    n=n,
+                    raw_row=f'"{key}"' if key != "turn_s" else '"stt_s"',
+                    **common,
+                )
+            )
+            nid += 1
+    return rows
+
+
 def all_rows(root: Path) -> list[LedgerRow]:
-    return dialogue_rows(root) + speech_rows(root)
+    return dialogue_rows(root) + speech_rows(root) + latency_rows(root)

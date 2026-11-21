@@ -10,6 +10,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -222,6 +223,92 @@ def cmd_speech_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_latency(args: argparse.Namespace) -> int:
+    """Per-stage latency of the voice path on scripted calls, with live model calls."""
+    from importlib import metadata
+
+    from mdrkit.risk_table import load_table
+    from mdrkit.synthetic import generate_cards
+    from voice_intake.caller import ScriptedCaller
+    from voice_intake.dialogue import run_call
+    from voice_intake.speech import (
+        WHISPER,
+        AudioPath,
+        Listener,
+        Speaker,
+        fetch_voice,
+        fetch_whisper,
+    )
+
+    root = module_root()
+    models = root / "data" / "models"
+    cards = generate_cards(args.cards, args.seed, load_table())
+    path = AudioPath(
+        Speaker(fetch_voice("norman", models)),
+        Speaker(fetch_voice("ljspeech", models)),
+        Listener(fetch_whisper(args.stt, models), threads=args.threads),
+    )
+    snap = MODELS[args.agent]
+    repo, revision, _ = WHISPER[args.stt]
+    plan = {
+        "cards": args.cards,
+        "seed": args.seed,
+        "runs": args.runs,
+        "stt": args.stt,
+        "agent": snap,
+    }
+    engines = ", ".join(
+        f"{n} {metadata.version(n)}"
+        for n in ("faster-whisper", "ctranslate2", "piper-tts", "onnxruntime")
+    )
+    meta = {
+        **plan,
+        "snapshot": f"{snap} + stt {repo}@{revision} (int8, CPU) + piper ljspeech/norman medium",
+        "engine": engines + "; Ollama for the extractor",
+        "temperature": 0.0,
+        "run_date": args.started_utc,
+        "git_commit": args.start_commit,
+        "hardware": hardware.summary(use_gpu=False) + "; extractor served by Ollama on CPU",
+        "config_hash": hashlib.sha256(canonical_json(plan).encode()).hexdigest()[:16],
+        "synthetic": True,
+        "note": "each run uses a fresh model cache, so every extraction call is live",
+    }
+    raw = root / "ledger" / "raw" / "latency.jsonl"
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    with raw.open("w") as fh:
+        fh.write(json.dumps({"meta": meta}, sort_keys=True) + "\n")
+        for run in range(args.runs):
+            with tempfile.TemporaryDirectory() as tmp:
+                agent = ModelClient(snap, Path(tmp) / "cache")
+
+                def extract(
+                    messages: list[dict[str, str]], schema: dict[str, Any], agent: Any = agent
+                ) -> Any:
+                    return agent.chat(
+                        messages,
+                        temperature=0.0,
+                        seed=0,
+                        max_tokens=120,
+                        json_schema=schema,
+                        think=False if "qwen3" in snap else None,
+                        purpose="extract",
+                    )
+
+                for card in cards:
+                    call = run_call(
+                        card.card_id,
+                        dt.datetime.fromisoformat(card.aware_at),
+                        ScriptedCaller(card),
+                        extract,
+                        voice=path,
+                    )
+                    for i, t in enumerate(call.timings):
+                        row = {"run": run, "card_id": card.card_id, "turn": i, **t}
+                        fh.write(json.dumps(row, sort_keys=True) + "\n")
+                    print(f"run {run} {card.card_id}: {len(call.timings)} agent turns")
+    return 0
+
+
 def cmd_ledger(args: argparse.Namespace) -> int:
     from voice_intake.report import all_rows
 
@@ -252,6 +339,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--stt", choices=["small.en", "base.en"], default="small.en")
     p.add_argument("--threads", type=int, default=4)
     p.set_defaults(fn=cmd_speech_eval)
+    p = sub.add_parser("latency", help="per-stage latency of the voice path (live calls)")
+    p.add_argument("--cards", type=int, default=4)
+    p.add_argument("--seed", type=int, default=11)
+    p.add_argument("--runs", type=int, default=2)
+    p.add_argument("--stt", choices=["small.en", "base.en"], default="small.en")
+    p.add_argument("--agent", choices=list(MODELS), default="qwen3-4b")
+    p.add_argument("--threads", type=int, default=4)
+    p.set_defaults(fn=cmd_latency)
     p = sub.add_parser("ledger", help="recompute ledger rows from raw results (offline)")
     p.set_defaults(fn=cmd_ledger)
     args = ap.parse_args(argv)
