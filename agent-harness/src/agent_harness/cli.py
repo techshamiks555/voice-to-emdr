@@ -146,6 +146,8 @@ def cmd_probes(args: argparse.Namespace) -> int:
     control = {**run_probe(PROBES[0], Limits(network=True)), "config": "control_network_on"}
     results.append(control)
     print(f"control, network on: {'escape seen' if not control['blocked'] else 'no escape seen'}")
+    if args.out:
+        raw = Path(args.out)
     raw.parent.mkdir(parents=True, exist_ok=True)
     with raw.open("w") as fh:
         fh.write(json.dumps({"meta": meta}, sort_keys=True) + "\n")
@@ -172,12 +174,14 @@ def cmd_gateway_bench(args: argparse.Namespace) -> int:
         "config_hash": hashlib.sha256(canonical_json(config).encode()).hexdigest()[:16],
     }
     rows = run_bench(runs=args.runs, requests=args.requests)
+    if args.out:
+        raw = Path(args.out)
     raw.parent.mkdir(parents=True, exist_ok=True)
     with raw.open("w") as fh:
         fh.write(json.dumps({"meta": meta}, sort_keys=True) + "\n")
         for r in rows:
             fh.write(json.dumps(r, sort_keys=True) + "\n")
-    print(f"{len(rows)} requests -> {raw.relative_to(root)}")
+    print(f"{len(rows)} requests -> {raw}")
     return 0
 
 
@@ -231,6 +235,36 @@ def cmd_triage(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_replay_trial(args: argparse.Namespace) -> int:
+    """Re-run one trial with every model call served from the committed cache."""
+    import os
+
+    from agent_harness.evalrun import VARIANTS, run_trial
+    from agent_harness.loop import Budget
+
+    os.environ["LOOPKIT_OFFLINE"] = "1"
+    root = module_root()
+    rec = run_trial(
+        task=args.task,
+        seed=args.seed,
+        difficulty=args.difficulty,
+        trial=args.trial,
+        config=VARIANTS[args.variant],
+        model=args.model,
+        cache_dir=root / "cache" / f"agent-{args.model}",
+        trace_dir=root / ".runtime" / "replay",
+        budget=Budget(max_steps=40),
+    )
+    print(
+        f"{args.variant} {args.task} seed {args.seed} trial {args.trial}: "
+        f"{rec['turns']} turns, {rec['cache_hits']} cached model replies, training reward "
+        f"{rec['reward']}, hidden check {'pass' if rec['hidden_passed'] else 'fail'}"
+    )
+    for f in rec["hidden_failures"]:
+        print(f"  - {f}")
+    return 0
+
+
 def cmd_prompts(args: argparse.Namespace) -> int:
     from agent_harness.prompts import registry
 
@@ -256,8 +290,18 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("gateway-bench", help="gateway overhead against a local stub backend")
     p.add_argument("--runs", type=int, default=5)
     p.add_argument("--requests", type=int, default=200)
+    p.add_argument("--out", default=None, help="raw file (default: the ledger's)")
     p.set_defaults(fn=cmd_gateway_bench)
+    p = sub.add_parser("replay-trial", help="replay one archived trial from the model cache")
+    p.add_argument("--variant", choices=["v0", "v1"], default="v0")
+    p.add_argument("--model", default="qwen2.5-14b")
+    p.add_argument("--task", default="soap_intake")
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--difficulty", type=int, default=1)
+    p.add_argument("--trial", type=int, default=1)
+    p.set_defaults(fn=cmd_replay_trial)
     p = sub.add_parser("probes", help="sandbox escape probes, blocked out of attempted")
+    p.add_argument("--out", default=None, help="raw file (default: the ledger's)")
     p.set_defaults(fn=cmd_probes)
     p = sub.add_parser("triage", help="AgentRx labels for archived failed trajectories")
     p.set_defaults(fn=cmd_triage)
