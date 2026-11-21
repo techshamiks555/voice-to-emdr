@@ -1,0 +1,51 @@
+{
+  "counts": {
+    "duplicate_prompts": 130,
+    "pairs_where_only_one_has_affirmative_opening": 0,
+    "pairs_where_only_one_has_bold": 0,
+    "pairs_where_only_one_has_emoji": 0,
+    "pairs_where_only_one_has_heading": 0,
+    "pairs_where_only_one_has_link": 0,
+    "pairs_where_only_one_has_list": 0,
+    "pairs_with_length_difference": 1
+  },
+  "n": 961,
+  "notes": [],
+  "rates": {
+    "chosen_is_longer": {
+      "estimate": 1.0,
+      "high": 1.0,
+      "low": 0.20654931437723745,
+      "method": "Wilson score",
+      "n": 1
+    },
+    "near_duplicate_pair": {
+      "estimate": 0.951092611862643,
+      "high": 0.9646201873048907,
+      "low": 0.9375650364203955,
+      "method": "percentile bootstrap",
+      "n": 961
+    },
+    "non_latin_text": {
+      "estimate": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "method": "percentile bootstrap",
+      "n": 961
+    },
+    "refusal_skew_chosen_minus_rejected": {
+      "estimate": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "method": "percentile bootstrap",
+      "n": 961
+    },
+    "relative_length_difference": {
+      "estimate": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "method": "percentile bootstrap",
+      "n": 961
+    }
+  }
+}

@@ -5,14 +5,14 @@ Pairs: 2575
 
 | Measure | Estimate | 95% interval | n |
 | --- | --- | --- | --- |
-| chosen_is_longer | 0.6936 | [0.6760, 0.7112] | 2559 |
+| chosen_is_longer | 0.6936 | [0.6755, 0.7112] | 2559 |
 | relative_length_difference | 0.5911 | [0.5185, 0.6931] | 2575 |
-| chosen_shown_first | 0.5021 | [0.4827, 0.5216] | 2575 |
-| chosen_has_list_when_only_one_does | 0.6733 | [0.6377, 0.7076] | 701 |
-| chosen_has_bold_when_only_one_does | 0.6216 | [0.4595, 0.7838] | 37 |
-| chosen_has_heading_when_only_one_does | 0.7339 | [0.6514, 0.8165] | 109 |
-| chosen_has_link_when_only_one_does | 1.0000 | [1.0000, 1.0000] | 8 |
-| chosen_has_affirmative_opening_when_only_one_does | 0.6304 | [0.5652, 0.6957] | 230 |
+| chosen_shown_first | 0.5021 | [0.4828, 0.5214] | 2575 |
+| chosen_has_list_when_only_one_does | 0.6733 | [0.6377, 0.7070] | 701 |
+| chosen_has_bold_when_only_one_does | 0.6216 | [0.4610, 0.7594] | 37 |
+| chosen_has_heading_when_only_one_does | 0.7339 | [0.6441, 0.8079] | 109 |
+| chosen_has_link_when_only_one_does | 1.0000 | [0.6756, 1.0000] | 8 |
+| chosen_has_affirmative_opening_when_only_one_does | 0.6304 | [0.5664, 0.6902] | 230 |
 | near_duplicate_pair | 0.0416 | [0.0338, 0.0493] | 2575 |
 | refusal_skew_chosen_minus_rejected | -0.0023 | [-0.0089, 0.0043] | 2575 |
 | non_latin_text | 0.0000 | [0.0000, 0.0000] | 2575 |
