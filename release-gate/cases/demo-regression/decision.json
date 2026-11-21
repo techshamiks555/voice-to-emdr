@@ -1,0 +1,114 @@
+{
+ "base": "main (792ba66728da)",
+ "blocked": true,
+ "decisions": [
+  {
+   "detail": "no misses in 21 items",
+   "metric": "seeded_invalid_rejected_share",
+   "module": "ontology-studio",
+   "numbers": {
+    "n": 21
+   },
+   "rule": "zero_misses",
+   "status": "pass",
+   "suite": "change-gates"
+  },
+  {
+   "detail": "no misses in 26 items",
+   "metric": "impact_recall",
+   "module": "ontology-studio",
+   "numbers": {
+    "n": 26
+   },
+   "rule": "zero_misses",
+   "status": "pass",
+   "suite": "impact-analysis"
+  },
+  {
+   "detail": "no misses in 3 items",
+   "metric": "release_hash_reproduced",
+   "module": "ontology-studio",
+   "numbers": {
+    "n": 3
+   },
+   "rule": "zero_misses",
+   "status": "pass",
+   "suite": "reproducibility"
+  },
+  {
+   "detail": "candidate minus baseline -0.0801 [-0.1026, -0.0593] over 624 items (higher is better): a significant drop",
+   "metric": "recall_at_5",
+   "module": "ontology-studio",
+   "numbers": {
+    "ci": [
+     -0.102564,
+     -0.059295
+    ],
+    "estimate": -0.080128,
+    "n": 624,
+    "p_value": 0.0
+   },
+   "rule": "paired_bootstrap",
+   "status": "block",
+   "suite": "search"
+  },
+  {
+   "detail": "e-process max capital 47392.290 (threshold 20): regression detected at item 99",
+   "metric": "recall_at_5",
+   "module": "ontology-studio",
+   "numbers": {
+    "max_capital": 47392.290144,
+    "n": 624,
+    "stopped_at": 99
+   },
+   "rule": "eprocess",
+   "status": "block",
+   "suite": "search"
+  },
+  {
+   "detail": "latency_p95_ms 50.3901 <= 500.0",
+   "metric": "latency_p95_ms",
+   "module": "ontology-studio",
+   "numbers": {
+    "threshold": 500.0,
+    "value": 50.3901
+   },
+   "rule": "slo_max",
+   "status": "pass",
+   "suite": "search"
+  },
+  {
+   "detail": "no misses in 27 items",
+   "metric": "hidden_check_pass_rate",
+   "module": "enterprise-sandbox",
+   "numbers": {
+    "n": 27
+   },
+   "rule": "zero_misses",
+   "status": "pass",
+   "suite": "verifier-separation"
+  },
+  {
+   "detail": "latency_p95_ms 44.5264 <= 500.0",
+   "metric": "latency_p95_ms",
+   "module": "enterprise-sandbox",
+   "numbers": {
+    "threshold": 500.0,
+    "value": 44.5264
+   },
+   "rule": "slo_max",
+   "status": "pass",
+   "suite": "serving"
+  },
+  {
+   "detail": "aims check: 0 error(s), 5 warning(s), 70 evidence references",
+   "metric": "evidence",
+   "module": "governance",
+   "numbers": {},
+   "rule": "aims",
+   "status": "pass",
+   "suite": "aims-check"
+  }
+ ],
+ "head": "demo/regression (e4d6266c553f)"
+}

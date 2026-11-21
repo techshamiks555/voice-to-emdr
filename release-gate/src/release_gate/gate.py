@@ -224,7 +224,18 @@ def check(
     decisions = decide(inputs)
     if run_aims:
         decisions.append(aims_decision(repo, head))
-    return Report(base, head or "worktree", decisions, inputs)
+    return Report(_named(repo, base), _named(repo, head) if head else "worktree", decisions, inputs)
+
+
+def _named(repo: Path, rev: str) -> str:
+    sha = subprocess.run(
+        ["git", "rev-parse", "--short=12", rev],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    return f"{rev} ({sha})" if sha and sha != rev else rev
 
 
 def freeze(report: Report, folder: Path) -> None:

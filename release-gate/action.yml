@@ -1,0 +1,43 @@
+# Composite action: gate a change against the Voice-to-eMDR eval manifests.
+# Blocks on a paired regression (bootstrap or betting e-process), missing run metadata,
+# a miss in a zero-tolerance suite, an SLO breach, a misconfigured suite or a failed
+# governance check. Inputs reach the shell through environment variables, never by
+# expression interpolation into the script.
+name: v2e release gate
+description: Gate a change on every module's eval manifest, replaying committed results
+inputs:
+  base:
+    description: Baseline git revision (for example origin/main); needs full history
+    required: true
+  modules:
+    description: Space-separated module folders to gate (default all)
+    required: false
+    default: ""
+outputs:
+  blocked:
+    description: "true when the gate blocks the change"
+    value: ${{ steps.gate.outputs.blocked }}
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+    - shell: bash
+      run: uv sync --all-packages --frozen
+    - id: gate
+      shell: bash
+      env:
+        GATE_BASE: ${{ inputs.base }}
+        GATE_MODULES: ${{ inputs.modules }}
+      run: |
+        set +e
+        args=(--base "$GATE_BASE" --out "$GITHUB_WORKSPACE/gate-report.json")
+        if [ -n "$GATE_MODULES" ]; then
+          read -r -a mods <<< "$GATE_MODULES"
+          args+=(--modules "${mods[@]}")
+        fi
+        (cd release-gate && uv run --frozen gate check "${args[@]}") > "$GITHUB_WORKSPACE/gate-report.md"
+        code=$?
+        cat "$GITHUB_WORKSPACE/gate-report.md"
+        cat "$GITHUB_WORKSPACE/gate-report.md" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$code" -eq 0 ]; then echo "blocked=false" >> "$GITHUB_OUTPUT"; else echo "blocked=true" >> "$GITHUB_OUTPUT"; fi
+        exit "$code"
