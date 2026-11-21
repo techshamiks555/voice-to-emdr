@@ -55,10 +55,9 @@ def dialogue_rows(root: Path) -> list[LedgerRow]:
         key=lambda p: (json.loads(p.read_text().split("\n", 1)[0])["meta"]["run_date"], p.name),
     )
     rows: list[LedgerRow] = []
-    for block, raw in enumerate(raws):
+    complete = [r for r in raws if len(_read(r)[1]) >= _read(r)[0]["n"]]  # complete runs only
+    for block, raw in enumerate(complete):
         meta, calls = _read(raw)
-        if len(calls) < meta["n"]:
-            continue  # only complete runs are reported
         label = raw.stem.removeprefix("dialogue-")
         common = dict(
             run_date=meta["run_date"],
@@ -296,6 +295,7 @@ def speech_rows(root: Path) -> list[LedgerRow]:
 def latency_rows(root: Path) -> list[LedgerRow]:
     """VI-L140 on: p50 and p95 per stage of the voice path, run-level bootstrap."""
     from collections import defaultdict
+    from itertools import pairwise
 
     from loopkit.stats import latency_percentiles
 
@@ -313,9 +313,18 @@ def latency_rows(root: Path) -> list[LedgerRow]:
         raw_file=str(raw.relative_to(root)),
         git_commit=meta["git_commit"],
     )
+    # A turn runs from the caller's reply being heard to the agent's next line being ready:
+    # this entry's speech-to-text and extraction plus the next entry's planning and speech.
+    by_call: dict[tuple[int, str], list[dict[str, Any]]] = defaultdict(list)
     for t in turns:
-        if "stt_s" in t and "extract_s" in t:
-            t["turn_s"] = t["stt_s"] + t["extract_s"] + t["plan_s"] + t.get("tts_agent_s", 0.0)
+        by_call[(t["run"], t["card_id"])].append(t)
+    for seq in by_call.values():
+        seq.sort(key=lambda t: t["turn"])
+        for cur, nxt in pairwise(seq):
+            if "stt_s" in cur and "extract_s" in cur:
+                cur["turn_s"] = (
+                    cur["stt_s"] + cur["extract_s"] + nxt["plan_s"] + nxt.get("tts_agent_s", 0.0)
+                )
     stages = (
         ("stt_s", "speech-to-text of a caller reply"),
         ("extract_s", "grounded extraction (model call)"),

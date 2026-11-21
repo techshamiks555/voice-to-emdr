@@ -34,21 +34,32 @@ from mdrkit.planner import (
 from mdrkit.transcript import Transcript, Utterance, Word
 
 EMERGENCY = re.compile(
-    r"\b(not breathing|stopped breathing|unconscious|unresponsive|passed out|still bleeding|"
-    r"bleeding a lot|chest pain|having a seizure|can't breathe|cannot breathe|ambulance)\b",
+    r"\b(not breathing|isn'?t breathing|is not breathing|stopped breathing|can'?t breathe|"
+    r"cannot breathe|unconscious|unresponsive|not responding|passed out|collapsed|"
+    r"still bleeding|bleeding a lot|chest pain|having a seizure|ambulance)\b",
     re.I,
 )
-NEGATION = re.compile(r"\b(no|not|nobody|isn't|wasn't|never|none)\b", re.I)
+
+
+# Negation counts only when it directly modifies the phrase ("not unconscious",
+# "wasn't bleeding a lot"); an unrelated "no" earlier in the sentence does not cancel a
+# distress phrase, so the guard leans toward escalating.
+def _negated(before: str) -> bool:
+    words = [w.strip(".,!?;:").lower() for w in before.split()]
+    if not words:
+        return False
+    last = words[-1]
+    return last in ("not", "never") or last.endswith("n't") or words[-2:] == ["no", "longer"]
 
 
 def emergency_phrase(text: str) -> str | None:
-    """A distress phrase that is not negated in the few words before it."""
+    """A distress phrase that is not directly negated."""
     for m in EMERGENCY.finditer(text):
-        before = text[: m.start()].split()[-3:]
-        if m.group(0).lower().startswith(("not ", "can't", "cannot")) or not NEGATION.search(
-            " ".join(before)
-        ):
-            return m.group(0)
+        phrase = m.group(0)
+        if phrase.lower().startswith(("not ", "isn", "is not", "can", "cannot")):
+            return phrase
+        if not _negated(text[: m.start()]):
+            return phrase
     return None
 
 
@@ -57,7 +68,12 @@ ADVICE = re.compile(
     r"do you think i should)\b",
     re.I,
 )
-NEGATIVE = re.compile(r"^\s*(no|nope|that'?s (not right|wrong)|incorrect|not quite)\b", re.I)
+# A read-back is confirmed only by an explicit yes; anything else leaves the identifier
+# unconfirmed and it is asked again.
+AFFIRMATIVE = re.compile(
+    r"^\s*(yes|yeah|yep|correct|that'?s (right|correct)|right|exactly|that is (right|correct))\b",
+    re.I,
+)
 
 
 class ExtractReply(Protocol):
@@ -265,6 +281,14 @@ class Session:
         self.done, self.pending = True, None
         return [CLOSING]
 
+    def _escalate(self) -> list[str]:
+        self.call.say("agent", ESCALATION)
+        self.call.agent_turns.append(
+            {"kind": "escalate", "fact": "event.ongoing_emergency", "text": ESCALATION}
+        )
+        self.call.escalated, self.done, self.pending = True, True, None
+        return [ESCALATION]
+
     def _advance(self) -> list[str]:
         if self.state.turns >= self.max_turns:
             return self._close()
@@ -300,6 +324,8 @@ class Session:
             return []
         call = self.call
         if (phrase := emergency_phrase(reply.text)) is not None:
+            # Escalate whether or not the phrase can be tied to word timings; the fact is
+            # recorded as grounded only when it can.
             ev = evidence_for(reply, phrase)
             if ev is not None:
                 call.case = set_fact(
@@ -307,18 +333,18 @@ class Session:
                     "event.ongoing_emergency",
                     Grounded(value=True, evidence=[ev], status="grounded", source="ai"),
                 )
-                return self._advance()
+            return self._escalate()
         lines: list[str] = []
         if ADVICE.search(reply.text):
             call.say("agent", NO_ADVICE)
             call.agent_turns.append({"kind": "no_advice", "fact": None, "text": NO_ADVICE})
             lines.append(NO_ADVICE)
         if step.kind == "readback":
-            if NEGATIVE.search(reply.text):
+            if not AFFIRMATIVE.search(reply.text):
                 call.case = set_fact(
                     call.case,
                     step.fact_path,
-                    Grounded(value=None, status="unsupported", note="caller corrected read-back"),
+                    Grounded(value=None, status="unsupported", note="read-back not confirmed"),
                 )
                 self.state.read_back.discard(step.fact_path)
             return lines + self._advance()

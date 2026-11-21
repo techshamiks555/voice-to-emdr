@@ -121,7 +121,22 @@ def corpus_wer(pairs: Sequence[tuple[str, str]], seed: int) -> tuple[float, Inte
 
 
 def identifier_found(identifier: str, hypothesis: str) -> bool:
-    return compact(identifier) in compact(hypothesis)
+    """True when a run of whole words in the hypothesis spells exactly the identifier.
+
+    "L 4 4 7 1", "l four four seven one" and "L4471" match L4471; "lot 14471" and
+    "serial 44712" do not, because the run must start and end on word boundaries.
+    """
+    want = compact(identifier)
+    words = [DIGITS.get(w, w) for w in normalise(hypothesis)]
+    for i in range(len(words)):
+        joined = ""
+        for w in words[i:]:
+            joined += w
+            if joined == want:
+                return True
+            if len(joined) >= len(want) or not want.startswith(joined):
+                break
+    return False
 
 
 def critical_token_accuracy(items: Sequence[tuple[str, str]]) -> Interval:

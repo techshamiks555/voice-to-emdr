@@ -40,3 +40,12 @@ def test_corpus_wer_is_a_ratio_of_sums_with_an_interval():
 def test_critical_token_accuracy_uses_wilson():
     iv = critical_token_accuracy([("A1", "a 1"), ("B2", "b three")])
     assert iv.estimate == 0.5 and iv.method.lower().startswith("wilson")
+
+
+def test_identifier_must_match_whole_words_exactly():
+    assert identifier_found("L4471", "the lot is L 4 4 7 1")
+    assert identifier_found("L4471", "l four four seven one, yes")
+    assert not identifier_found("L42", "all 42 of them")
+    assert not identifier_found("345", "serial 12345")
+    assert not identifier_found("4512", "lot 14512")
+    assert not identifier_found("12", "dated 2012")

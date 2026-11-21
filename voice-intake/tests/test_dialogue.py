@@ -101,4 +101,33 @@ def test_emergency_guard_ignores_negated_phrases():
     assert emergency_phrase("No, nobody is in danger right now.") is None
     assert emergency_phrase("He was not unconscious, just dizzy.") is None
     assert emergency_phrase("She is unconscious and not breathing!") == "unconscious"
-    assert emergency_phrase("He is not breathing") == "not breathing"
+    assert emergency_phrase("He is not breathing") in ("not breathing", "is not breathing")
+
+
+def test_guard_cases_from_review():
+    from voice_intake.dialogue import emergency_phrase
+
+    assert emergency_phrase("No, she's unconscious right now") == "unconscious"
+    assert emergency_phrase("There's no time, he's unconscious") == "unconscious"
+    assert emergency_phrase("No, it's still bleeding") == "still bleeding"
+    assert emergency_phrase("He isn't breathing") is not None
+    assert emergency_phrase("She wasn't unconscious at any point") is None
+
+
+def test_readback_needs_an_explicit_yes():
+    card = card_of("serious_injury")
+
+    class Corrector(ScriptedCaller):
+        def reply(self, question, fact_path, transcript):
+            if question.startswith("I have the"):
+                return "Actually it is a different number."
+            return super().reply(question, fact_path, transcript)
+
+    call = run_call(
+        card.card_id,
+        dt.datetime.fromisoformat(card.aware_at),
+        Corrector(card),
+        label_extractor(card),
+    )
+    readbacks = [t for t in call.agent_turns if t["kind"] == "readback"]
+    assert readbacks and known_value(call.case, readbacks[0]["fact"]) is None
