@@ -1,6 +1,6 @@
 # Agent Harness (`agent-harness/`)
 
-**Status: Design (not built)** (last updated 2026-11-21)
+**Status: Demo on bundled data** (last updated 2026-11-21)
 
 **Claim:** All twelve escape probes against the locked tool sandbox were blocked, a share of 1.0 [0.7791, 1.0] (AH-L150), run 2026-11-21 with podman 3.4.4 and no model involved.
 

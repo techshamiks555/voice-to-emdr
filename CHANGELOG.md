@@ -4,6 +4,7 @@ Dated entries for all modules, newest first. Dates are UTC.
 
 ## 2026-11-21
 
+- agent-harness: Demo on bundled data. Plain-code ReAct loop (pre-call checks, shaped and spotlighted tool output, budgets), MCP host, mdrkit MCP server, OpenAI-compatible gateway, locked container sandbox (12 of 12 escape probes blocked), AgentRx-category triage, context P&L; hidden-check trials of qwen2.5:14b on enterprise-sandbox SOAP intake with archived trajectories and spans; tag `agent-harness/v0.1.0`.
 - Corrected before publication (release-gate): a review found that paired rules ignored items dropped by the candidate, that a candidate could remove its own gate rules, that the bootstrap blocked on a handful of changed 0/1 items, and that promotion did not enforce the gate verdict. Fixed (release 0.1.1); gate validation rerun: a planted 2% drop is now caught in 0.775 [0.7108, 0.8309] of trials (RG-L002, was 0.8) and no-effect changes are blocked in 0.01 [0.0012, 0.0357] (RG-L009, was 0.015).
 - Corrected before publication (agent-harness): the gateway checked the token budget once per request, so concurrent or escalating requests could overspend; it now reserves an upper-bound estimate per attempt. The gateway bench was rerun (AH-L100 to AH-L108).
 - Fixed (voice-intake, before any run was reported): the distress guard was cancelled by an unrelated "no" earlier in a sentence, a read-back counted as confirmed unless the caller said no, and identifier matching accepted substrings.

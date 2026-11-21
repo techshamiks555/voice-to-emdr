@@ -2,7 +2,7 @@
 
 ## Status
 
-Design (not built), 2026-11-21. Part of the Voice-to-eMDR demonstration: synthetic task data; not a medical device; nothing is sent to any regulator.
+Demo on bundled data, 2026-11-21. Part of the Voice-to-eMDR demonstration: synthetic task data; not a medical device; nothing is sent to any regulator.
 
 ## Claim
 

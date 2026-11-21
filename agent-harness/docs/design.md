@@ -1,6 +1,6 @@
 # Agent Harness: design note
 
-Status: Design (not built). Last updated 2026-11-21. The label in `project.json` and the README follows the evidence; this note describes the design as built.
+Status: Demo on bundled data. Last updated 2026-11-21.
 
 ## Problem
 
