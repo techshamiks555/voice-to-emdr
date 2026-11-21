@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from loopkit.stats import Interval, bootstrap_ci
+from loopkit.stats import Interval, bootstrap_ci, wilson_interval
 
 FEATURES: dict[str, re.Pattern[str]] = {
     "list": re.compile(r"^\s*([-*+]|\d+[.)])\s", re.M),
@@ -68,8 +68,12 @@ class Audit:
 
 
 def _rate(values: list[float], seed: int) -> Interval | None:
+    """Share with an interval: Wilson for 0/1 values (a percentile bootstrap collapses to
+    a point when every value agrees or n is tiny), the bootstrap otherwise."""
     if not values:
         return None
+    if all(v in (0.0, 1.0) for v in values):
+        return wilson_interval(int(sum(values)), len(values))
     return bootstrap_ci(np.asarray(values, dtype=float), seed=seed)
 
 
