@@ -1,0 +1,160 @@
+"""`harness`: run the agent on sandbox tasks, recompute the ledger, probes, gateway, triage."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from loopkit import hardware
+from loopkit.cache import canonical_json
+from loopkit.ledger import LedgerRow, upsert_rows, utc_now
+
+
+def module_root() -> Path:
+    here = Path.cwd()
+    for cand in (here, here / "agent-harness"):
+        if (cand / "evals.yaml").exists() and (cand / "src" / "agent_harness").exists():
+            return cand
+    raise SystemExit("run from the agent-harness folder")
+
+
+def git_commit(root: Path) -> str:
+    if shutil.which("git") is None:
+        return "unknown"
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=root, capture_output=True, text=True, check=False
+        ).stdout.strip()
+
+    out = git("rev-parse", "--short=12", "HEAD")
+    dirty = git("status", "--porcelain", "--", "src")
+    return (out + ("+dirty" if dirty else "")) if out else "unknown"
+
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    from agent_harness.evalrun import MODELS, TEMPERATURE, VARIANTS, run_trial, trial_name
+    from agent_harness.loop import Budget
+
+    root = module_root()
+    config = VARIANTS[args.variant]
+    budget = Budget(max_steps=args.max_steps)
+    label = f"{args.variant}-{args.model}"
+    raw = root / "ledger" / "raw" / f"trials-{label}.jsonl"
+    plan = {
+        "variant": args.variant,
+        "harness": config.describe(),
+        "model": args.model,
+        "tasks": args.tasks,
+        "difficulties": args.difficulties,
+        "seeds": args.seeds,
+        "trials": args.trials,
+        "max_steps": args.max_steps,
+        "temperature": TEMPERATURE,
+    }
+    meta = {
+        **plan,
+        "snapshot": MODELS[args.model],
+        "run_date": args.started_utc,
+        "git_commit": args.start_commit,
+        "hardware": hardware.summary(use_gpu=False) + "; model calls served by Ollama on CPU",
+        "config_hash": hashlib.sha256(canonical_json(plan).encode()).hexdigest()[:16],
+    }
+    done: set[str] = set()
+    if raw.exists():
+        lines = raw.read_text().splitlines()
+        old = json.loads(lines[0])["meta"]
+        if old["config_hash"] != meta["config_hash"]:
+            raise SystemExit(f"{raw.name} was written with another configuration; use a new label")
+        done = {
+            trial_name(r["task"], r["seed"], r["difficulty"], r["trial"])
+            for r in map(json.loads, lines[1:])
+        }
+    else:
+        raw.parent.mkdir(parents=True, exist_ok=True)
+        raw.write_text(json.dumps({"meta": meta}, sort_keys=True) + "\n")
+    trace_dir = root / "traces" / label
+    for task in args.tasks:
+        for difficulty in args.difficulties:
+            for seed in args.seeds:
+                for trial in range(args.trials):
+                    name = trial_name(task, seed, difficulty, trial)
+                    if name in done:
+                        continue
+                    rec = run_trial(
+                        task=task,
+                        seed=seed,
+                        difficulty=difficulty,
+                        trial=trial,
+                        config=config,
+                        model=args.model,
+                        cache_dir=root / "cache" / f"agent-{args.model}",
+                        trace_dir=trace_dir,
+                        budget=budget,
+                    )
+                    with raw.open("a") as fh:
+                        fh.write(json.dumps(rec, sort_keys=True) + "\n")
+                    print(
+                        f"{label} {name}: hidden {'pass' if rec['hidden_passed'] else 'fail'}, "
+                        f"reward {rec['reward']}, turns {rec['turns']}, {rec['stop_reason']}, "
+                        f"{rec['tokens']} tokens, {rec['wall_seconds']:.0f} s"
+                    )
+    return 0
+
+
+def ledger_rows(root: Path) -> list[LedgerRow]:
+    from agent_harness.report import trial_rows
+
+    return trial_rows(root / "ledger" / "raw", root)
+
+
+def cmd_ledger(args: argparse.Namespace) -> int:
+    root = module_root()
+    rows = ledger_rows(root)
+    if rows:
+        upsert_rows(root / "ledger" / "ledger.jsonl", rows)
+    for r in rows:
+        print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n}")
+    if not rows:
+        print("no complete raw results yet")
+    return 0
+
+
+def cmd_prompts(args: argparse.Namespace) -> int:
+    from agent_harness.prompts import registry
+
+    for pid, digest in registry().items():
+        print(f"{pid} sha256:{digest}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="harness")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("eval", help="hidden-check pass^k on enterprise-sandbox tasks")
+    p.add_argument("--variant", choices=["v0", "v1"], required=True)
+    p.add_argument("--model", default="qwen3-4b")
+    p.add_argument("--tasks", nargs="+", default=["soap_intake"])
+    p.add_argument("--difficulties", type=int, nargs="+", default=[1])
+    p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    p.add_argument("--trials", type=int, default=3)
+    p.add_argument("--max-steps", type=int, default=40)
+    p.set_defaults(fn=cmd_eval)
+    p = sub.add_parser("ledger", help="recompute ledger rows from raw results (offline)")
+    p.set_defaults(fn=cmd_ledger)
+    p = sub.add_parser("prompts", help="list registered prompts and their hashes")
+    p.set_defaults(fn=cmd_prompts)
+    args = ap.parse_args(argv)
+    args.started_utc = utc_now()
+    args.start_commit = git_commit(Path.cwd())
+    code: int = args.fn(args)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

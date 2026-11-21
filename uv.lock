@@ -1203,12 +1203,24 @@ name = "v2e-agent-harness"
 version = "0.0.1"
 source = { editable = "agent-harness" }
 dependencies = [
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "jsonschema" },
+    { name = "mcp" },
+    { name = "numpy" },
+    { name = "uvicorn" },
     { name = "v2e-loopkit" },
     { name = "v2e-mdrkit" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "fastapi", specifier = ">=0.115,<1" },
+    { name = "httpx", specifier = ">=0.28,<1" },
+    { name = "jsonschema", specifier = ">=4.23,<5" },
+    { name = "mcp", specifier = "==2.3.0" },
+    { name = "numpy", specifier = ">=2.2,<3" },
+    { name = "uvicorn", specifier = ">=0.32,<1" },
     { name = "v2e-loopkit", editable = "packages/loopkit" },
     { name = "v2e-mdrkit", editable = "packages/mdrkit" },
 ]

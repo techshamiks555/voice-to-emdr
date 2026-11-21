@@ -1,0 +1,173 @@
+"""Ledger rows from raw trial files: pass^k per variant, paired variant differences.
+
+IDs are stable by construction: AH-L001 to AH-L049 per variant and model, AH-L050 to
+AH-L099 for paired differences, AH-L100 on for the gateway and AH-L150 on for probes.
+"""
+
+from __future__ import annotations
+
+import json
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from loopkit.ledger import LedgerRow
+from loopkit.stats import bootstrap_ci, paired_bootstrap, pass_hat_k_ci
+
+SEED = 20261121
+K_VALUES = (1, 2, 3)
+
+
+def read_raw(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    lines = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    return lines[0]["meta"], lines[1:]
+
+
+def task_key(r: dict[str, Any]) -> tuple[str, int, int]:
+    return (r["task"], r["seed"], r["difficulty"])
+
+
+def by_task(rows: list[dict[str, Any]]) -> dict[tuple[str, int, int], list[dict[str, Any]]]:
+    out: dict[tuple[str, int, int], list[dict[str, Any]]] = defaultdict(list)
+    for r in rows:
+        out[task_key(r)].append(r)
+    return dict(sorted(out.items()))
+
+
+def complete_tasks(
+    groups: dict[tuple[str, int, int], list[dict[str, Any]]], trials: int
+) -> dict[tuple[str, int, int], list[dict[str, Any]]]:
+    return {k: v for k, v in groups.items() if len({r["trial"] for r in v}) >= trials}
+
+
+def trial_rows(raw_dir: Path, root: Path) -> list[LedgerRow]:
+    rows: list[LedgerRow] = []
+    files = sorted(raw_dir.glob("trials-*.jsonl"))
+    nid = 1
+    per_variant: dict[str, dict[tuple[str, int, int], list[dict[str, Any]]]] = {}
+    metas: dict[str, dict[str, Any]] = {}
+    for path in files:
+        meta, trials = read_raw(path)
+        n_trials = int(meta["trials"])
+        groups = complete_tasks(by_task(trials), n_trials)
+        if not groups:
+            continue
+        label = path.stem.removeprefix("trials-")
+        per_variant[label] = groups
+        metas[label] = {**meta, "_path": path}
+        common = dict(
+            run_date=meta["run_date"],
+            model_snapshot_id=meta["snapshot"],
+            temperature=meta["temperature"],
+            seed=None,
+            config_hash=meta["config_hash"],
+            hardware=meta["hardware"],
+            raw_file=str(path.relative_to(root)),
+            git_commit=meta["git_commit"],
+        )
+        where = f"variant {meta['variant']}, {len(groups)} tasks x {n_trials} trials"
+        for k in K_VALUES:
+            if k > n_trials:
+                continue
+            successes = [sum(r["hidden_passed"] for r in v[:n_trials]) for v in groups.values()]
+            ci = pass_hat_k_ci(successes, n_trials, k, seed=SEED)
+            rows.append(
+                LedgerRow(
+                    id=f"AH-L{nid:03d}",
+                    metric=f"hidden-check pass^{k}, {where}",
+                    value=round(ci.estimate, 4),
+                    ci_low=round(ci.low, 4),
+                    ci_high=round(ci.high, 4),
+                    ci_method=ci.method,
+                    n=ci.n,
+                    raw_row='"hidden_passed"',
+                    **common,
+                )
+            )
+            nid += 1
+        flat = [r for v in groups.values() for r in v[:n_trials]]
+        for metric, field in (
+            ("mean training reward per trial", "reward"),
+            ("mean tokens per trial", "tokens"),
+            ("mean turns per trial", "turns"),
+        ):
+            ci = bootstrap_ci(np.array([float(r[field]) for r in flat]), seed=SEED)
+            rows.append(
+                LedgerRow(
+                    id=f"AH-L{nid:03d}",
+                    metric=f"{metric}, {where}",
+                    value=round(ci.estimate, 4),
+                    ci_low=round(ci.low, 4),
+                    ci_high=round(ci.high, 4),
+                    ci_method=ci.method,
+                    n=ci.n,
+                    raw_row=f'"{field}"',
+                    **common,
+                )
+            )
+            nid += 1
+    rows += paired_rows(per_variant, metas, root)
+    return rows
+
+
+def paired_rows(
+    per_variant: dict[str, dict[tuple[str, int, int], list[dict[str, Any]]]],
+    metas: dict[str, dict[str, Any]],
+    root: Path,
+) -> list[LedgerRow]:
+    """Paired differences between variants of the same model on the tasks both completed."""
+    rows: list[LedgerRow] = []
+    nid = 50
+    labels = sorted(per_variant)
+    for i, a in enumerate(labels):
+        for b in labels[:i]:
+            ma, mb = metas[a], metas[b]
+            if ma["snapshot"] != mb["snapshot"]:
+                continue
+            shared = sorted(set(per_variant[a]) & set(per_variant[b]))
+            if len(shared) < 2:
+                continue
+            ta, tb = int(ma["trials"]), int(mb["trials"])
+            pa = np.array(
+                [np.mean([r["hidden_passed"] for r in per_variant[a][k][:ta]]) for k in shared]
+            )
+            pb = np.array(
+                [np.mean([r["hidden_passed"] for r in per_variant[b][k][:tb]]) for k in shared]
+            )
+            res = paired_bootstrap(pa, pb, seed=SEED)
+            tok_a = np.array(
+                [np.mean([r["tokens"] for r in per_variant[a][k][:ta]]) for k in shared]
+            )
+            tok_b = np.array(
+                [np.mean([r["tokens"] for r in per_variant[b][k][:tb]]) for k in shared]
+            )
+            tok = paired_bootstrap(tok_a, tok_b, seed=SEED)
+            other = Path(mb["_path"]).name
+            for metric, r in (
+                (f"pass^1 difference, {ma['variant']} minus {mb['variant']}", res),
+                (f"mean tokens per trial difference, {ma['variant']} minus {mb['variant']}", tok),
+            ):
+                rows.append(
+                    LedgerRow(
+                        id=f"AH-L{nid:03d}",
+                        metric=f"{metric}, {len(shared)} shared tasks (paired with {other})",
+                        value=round(r.estimate, 4),
+                        ci_low=round(r.interval.low, 4),
+                        ci_high=round(r.interval.high, 4),
+                        ci_method=r.interval.method,
+                        n=len(shared),
+                        run_date=max(ma["run_date"], mb["run_date"]),
+                        model_snapshot_id=ma["snapshot"],
+                        temperature=ma["temperature"],
+                        seed=SEED,
+                        config_hash=f"{ma['config_hash']}+{mb['config_hash']}",
+                        hardware=ma["hardware"],
+                        raw_file=str(Path(ma["_path"]).relative_to(root)),
+                        raw_row='"hidden_passed"',
+                        git_commit=ma["git_commit"],
+                    )
+                )
+                nid += 1
+    return rows

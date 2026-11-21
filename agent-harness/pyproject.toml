@@ -9,7 +9,17 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
   "v2e-loopkit>=0.1,<0.2",
   "v2e-mdrkit>=0.1,<0.2",
+  "numpy>=2.2,<3",
+  "jsonschema>=4.23,<5",
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.32,<1",
+  "httpx>=0.28,<1",
+  # MCP SDK pinned exactly: AI infrastructure, API checked at this version.
+  "mcp==2.3.0",
 ]
+
+[project.scripts]
+harness = "agent_harness.cli:main"
 
 [build-system]
 requires = ["hatchling==1.33.0"]
