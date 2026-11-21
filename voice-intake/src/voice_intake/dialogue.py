@@ -228,43 +228,77 @@ def _coerce(path: str, value: Any) -> Any:
     return value
 
 
-def run_call(
-    card_id: str,
-    aware_at: dt.datetime,
-    caller: Caller,
-    extract: Extract,
-    max_turns: int = 24,
-    voice: VoicePath | None = None,
-) -> Call:
-    call = Call(card_id, ComplaintCase(case_id=card_id, aware_at=aware_at))
-    call.say("agent", DISCLAIMER)
-    call.agent_turns.append({"kind": "disclaimer", "text": DISCLAIMER})
-    state = PlannerState()
-    while state.turns < max_turns:
+class Session:
+    """One call, step by step: the agent's lines out, the caller's utterances in.
+
+    Used by `run_call` with a simulated caller and by the local WebSocket loop with a
+    live one. The agent's lines are always fixed texts.
+    """
+
+    def __init__(
+        self,
+        card_id: str,
+        aware_at: dt.datetime,
+        extract: Extract,
+        max_turns: int = 24,
+        voice: VoicePath | None = None,
+    ) -> None:
+        self.call = Call(card_id, ComplaintCase(case_id=card_id, aware_at=aware_at))
+        self.aware_at = aware_at
+        self.extract = extract
+        self.max_turns = max_turns
+        self.voice = voice
+        self.state = PlannerState()
+        self.pending: Any = None
+        self.done = False
+        self.timing: dict[str, Any] = {}
+        self.turn: dict[str, Any] = {}
+
+    def open(self) -> list[str]:
+        self.call.say("agent", DISCLAIMER)
+        self.call.agent_turns.append({"kind": "disclaimer", "text": DISCLAIMER})
+        return [DISCLAIMER, *self._advance()]
+
+    def _close(self) -> list[str]:
+        self.call.say("agent", CLOSING)
+        self.call.agent_turns.append({"kind": "close", "fact": None, "text": CLOSING})
+        self.done, self.pending = True, None
+        return [CLOSING]
+
+    def _advance(self) -> list[str]:
+        if self.state.turns >= self.max_turns:
+            return self._close()
         t_plan = time.perf_counter()
-        step = next_step(call.case, state, max_turns=max_turns)
-        record_step(state, step)
-        timing: dict[str, Any] = {"plan_s": round(time.perf_counter() - t_plan, 6)}
-        if voice is not None:
-            timing.update(voice.agent_speech(step.text))
-        call.timings.append(timing)
-        call.say("agent", step.text)
-        call.agent_turns.append({"kind": step.kind, "fact": step.fact_path, "text": step.text})
-        turn = call.agent_turns[-1]
-        if step.kind == "escalate":
-            call.escalated = True
-            break
-        if step.kind == "close":
-            break
-        assert step.fact_path is not None
-        said = caller.reply(step.text, step.fact_path, call.utterances)
-        if voice is not None:
-            heard_text, words, speech = voice.caller_speech(said, call.clock)
-            timing.update(speech)
-            timing["caller_said"] = said
-            reply = call.heard(heard_text, words)
+        step = next_step(self.call.case, self.state, max_turns=self.max_turns)
+        record_step(self.state, step)
+        self.timing = {"plan_s": round(time.perf_counter() - t_plan, 6)}
+        if self.voice is not None:
+            self.timing.update(self.voice.agent_speech(step.text))
+        self.call.timings.append(self.timing)
+        self.call.say("agent", step.text)
+        self.call.agent_turns.append({"kind": step.kind, "fact": step.fact_path, "text": step.text})
+        self.turn = self.call.agent_turns[-1]
+        if step.kind in ("escalate", "close"):
+            self.call.escalated = step.kind == "escalate"
+            self.done, self.pending = True, None
         else:
-            reply = call.say("caller", said)
+            self.pending = step
+        return [step.text]
+
+    def hear(self, said: str) -> Utterance:
+        """The caller's words as the agent receives them (transcribed when audio is on)."""
+        if self.voice is None:
+            return self.call.say("caller", said)
+        heard_text, words, speech = self.voice.caller_speech(said, self.call.clock)
+        self.timing.update(speech)
+        self.timing["caller_said"] = said
+        return self.call.heard(heard_text, words)
+
+    def answer(self, reply: Utterance) -> list[str]:
+        step = self.pending
+        if self.done or step is None:
+            return []
+        call = self.call
         if (phrase := emergency_phrase(reply.text)) is not None:
             ev = evidence_for(reply, phrase)
             if ev is not None:
@@ -273,10 +307,12 @@ def run_call(
                     "event.ongoing_emergency",
                     Grounded(value=True, evidence=[ev], status="grounded", source="ai"),
                 )
-                continue
+                return self._advance()
+        lines: list[str] = []
         if ADVICE.search(reply.text):
             call.say("agent", NO_ADVICE)
             call.agent_turns.append({"kind": "no_advice", "fact": None, "text": NO_ADVICE})
+            lines.append(NO_ADVICE)
         if step.kind == "readback":
             if NEGATIVE.search(reply.text):
                 call.case = set_fact(
@@ -284,15 +320,17 @@ def run_call(
                     step.fact_path,
                     Grounded(value=None, status="unsupported", note="caller corrected read-back"),
                 )
-                state.read_back.discard(step.fact_path)
-            continue
+                self.state.read_back.discard(step.fact_path)
+            return lines + self._advance()
         t_ext = time.perf_counter()
-        value, quote, raw = extract_fact(extract, step.fact_path, step.text, reply, aware_at.date())
-        timing["extract_s"] = round(time.perf_counter() - t_ext, 4)
+        value, quote, raw = extract_fact(
+            self.extract, step.fact_path, step.text, reply, self.aware_at.date()
+        )
+        self.timing["extract_s"] = round(time.perf_counter() - t_ext, 4)
         value = _coerce(step.fact_path, value)
         ev = evidence_for(reply, quote) if quote else None
         proposed: Grounded[Any] = Grounded(value=value, evidence=[ev] if ev else [], source="ai")
-        checked = verify_fact(proposed, step.fact_path, call.transcript(), aware_at.year)
+        checked = verify_fact(proposed, step.fact_path, call.transcript(), self.aware_at.year)
         call.extractions.append(
             {
                 "fact": step.fact_path,
@@ -304,13 +342,27 @@ def run_call(
                 "model_reply": raw[:300],
             }
         )
-        turn["grounded"] = checked.status == "grounded"
+        self.turn["grounded"] = checked.status == "grounded"
         if checked.status == "grounded":
             call.case = set_fact(call.case, step.fact_path, checked)
-    if not call.escalated and call.agent_turns[-1]["kind"] not in ("close", "escalate"):
-        call.say("agent", CLOSING)
-        call.agent_turns.append({"kind": "close", "fact": None, "text": CLOSING})
-    return call
+        return lines + self._advance()
+
+
+def run_call(
+    card_id: str,
+    aware_at: dt.datetime,
+    caller: Caller,
+    extract: Extract,
+    max_turns: int = 24,
+    voice: VoicePath | None = None,
+) -> Call:
+    session = Session(card_id, aware_at, extract, max_turns, voice)
+    session.open()
+    while not session.done:
+        step = session.pending
+        reply = session.hear(caller.reply(step.text, step.fact_path, session.call.utterances))
+        session.answer(reply)
+    return session.call
 
 
 def allowed_agent_text(text: str) -> bool:
