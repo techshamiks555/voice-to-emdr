@@ -94,7 +94,7 @@ def with_codes(case: ComplaintCase, suggestion: dict[str, Any]) -> ComplaintCase
     codes = [
         CodeProposal(
             code=code,
-            annex=code[0],  # type: ignore[arg-type]
+            annex=code[0],
             confidence=round(1.0 / (i + 1), 4),
             evidence=evidence,
             ontology_version=suggestion.get("ontology_version"),

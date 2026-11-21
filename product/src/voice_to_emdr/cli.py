@@ -68,7 +68,7 @@ def print_run(run: Any) -> None:
         }
         print(f"  {s.seconds:8.2f} s  {s.name}  {json.dumps(extra) if extra else ''}")
     print(f"  {total:8.2f} s  total")
-    usage = next((s.detail for s in run.stages if "input_tokens" in s.detail), {})
+    usage: dict[str, Any] = next((s.detail for s in run.stages if "input_tokens" in s.detail), {})
     if usage:
         print(
             f"  model use: {usage.get('calls')} calls, {usage.get('input_tokens')} input and "
