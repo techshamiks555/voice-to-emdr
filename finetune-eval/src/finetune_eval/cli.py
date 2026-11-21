@@ -43,6 +43,14 @@ def data_dir(root: Path) -> Path:
     return root / "data"
 
 
+def data_file(root: Path, rel: str) -> Path:
+    """A data file from this module's data/ or, inside the umbrella, the shared one."""
+    for cand in (root / "data", root.parent / "data"):
+        if (cand / rel).exists():
+            return cand / rel
+    return root / "data" / rel
+
+
 def git_commit(root: Path) -> str:
     out = subprocess.run(
         ["git", "rev-parse", "--short=12", "HEAD"],
@@ -251,7 +259,7 @@ TEST_DATA = "processed/device-event-2025q1-p8.jsonl.gz"
 def coding_inputs(root: Path) -> tuple[list[coding.Example], dict[str, Any]]:
     from mdrkit.terminology import find_file, load_terms
 
-    examples = coding.load_examples(root / CANDIDATES, [data_dir(root) / TEST_DATA])
+    examples = coding.load_examples(root / CANDIDATES, [data_file(root, TEST_DATA)])
     terms = load_terms(find_file(root, root.parent, root / "data", root.parent / "data"))
     return examples, terms
 
@@ -332,7 +340,7 @@ def cmd_training_data(args: argparse.Namespace) -> int:
     root = module_root()
     terms = load_terms(find_file(root, root.parent, root / "data", root.parent / "data"))
     examples = coding.load_examples(
-        root / TRAIN_CANDIDATES, [data_dir(root) / d for d in TRAIN_DATA]
+        root / TRAIN_CANDIDATES, [data_file(root, d) for d in TRAIN_DATA]
     )
     out = root / "data" / "train"
     sft = trainingdata.sft_records(examples, terms)
@@ -364,7 +372,7 @@ def cmd_caft_check(args: argparse.Namespace) -> int:
     root = module_root()
     terms = load_terms(find_file(root, root.parent, root / "data", root.parent / "data"))
     code_of = {t.label.lower(): c for c, t in terms.items() if c.startswith("A")}
-    res = trainingdata.manufacturer_signal([data_dir(root) / d for d in TRAIN_DATA], code_of)
+    res = trainingdata.manufacturer_signal([data_file(root, d) for d in TRAIN_DATA], code_of)
     raw = root / "ledger" / "raw" / "caft-check.json"
     raw.parent.mkdir(parents=True, exist_ok=True)
     m = meta(
