@@ -73,7 +73,7 @@ demos: ## re-record demos from their committed scripts (asciinema; models needed
 	done
 
 e2e: ## run the Voice-to-eMDR flow end to end from cached outputs
-	$(call not_built,e2e,phase 8 product)
+	cd product && $(RUN) v2e e2e --card card-5-0007
 
 workbench: ## start the Quality Workbench, its database and the sandbox services locally
 	cd enterprise-sandbox && $(RUN) sandbox serve
