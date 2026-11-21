@@ -216,6 +216,7 @@ def run_call(
         record_step(state, step)
         call.say("agent", step.text)
         call.agent_turns.append({"kind": step.kind, "fact": step.fact_path, "text": step.text})
+        turn = call.agent_turns[-1]
         if step.kind == "escalate":
             call.escalated = True
             break
@@ -247,7 +248,7 @@ def run_call(
         value, quote, raw = extract_fact(extract, step.fact_path, step.text, reply, aware_at.date())
         value = _coerce(step.fact_path, value)
         ev = evidence_for(reply, quote) if quote else None
-        proposed = Grounded(value=value, evidence=[ev] if ev else [], source="ai")
+        proposed: Grounded[Any] = Grounded(value=value, evidence=[ev] if ev else [], source="ai")
         checked = verify_fact(proposed, step.fact_path, call.transcript(), aware_at.year)
         call.extractions.append(
             {
@@ -260,6 +261,7 @@ def run_call(
                 "model_reply": raw[:300],
             }
         )
+        turn["grounded"] = checked.status == "grounded"
         if checked.status == "grounded":
             call.case = set_fact(call.case, step.fact_path, checked)
     if not call.escalated and call.agent_turns[-1]["kind"] not in ("close", "escalate"):

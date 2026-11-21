@@ -1,0 +1,194 @@
+"""`voice`: dialogue eval, speech eval, latency, ledger."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import gzip
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+from loopkit import hardware
+from loopkit.cache import canonical_json
+from loopkit.client import ModelClient
+from loopkit.ledger import upsert_rows, utc_now
+
+MODELS = {
+    "qwen3-4b": "ollama/qwen3:4b@sha256:"
+    "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M",
+    "llama3.2-3b": "ollama/llama3.2:3b@sha256:"
+    "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72#Q4_K_M",
+    "llama3.1-8b": "ollama/llama3.1:8b@sha256:"
+    "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e#Q4_K_M",
+}
+
+
+def module_root() -> Path:
+    here = Path.cwd()
+    for cand in (here, here / "voice-intake"):
+        if (cand / "evals.yaml").exists() and (cand / "src" / "voice_intake").exists():
+            return cand
+    raise SystemExit("run from the voice-intake folder")
+
+
+def git_commit(root: Path) -> str:
+    if shutil.which("git") is None:
+        return "unknown"
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=root, capture_output=True, text=True, check=False
+        ).stdout.strip()
+
+    out = git("rev-parse", "--short=12", "HEAD")
+    dirty = git("status", "--porcelain", "--", "src")
+    return (out + ("+dirty" if dirty else "")) if out else "unknown"
+
+
+def cmd_dialogue_eval(args: argparse.Namespace) -> int:
+    from mdrkit.risk_table import load_table
+    from mdrkit.synthetic import generate_cards
+    from voice_intake.caller import ModelCaller, ScriptedCaller, advice_cards
+    from voice_intake.dialogue import run_call
+    from voice_intake.dialogue_eval import score_call
+
+    root = module_root()
+    table = load_table()
+    cards = generate_cards(args.n, args.seed, table)
+    advice = advice_cards(cards, 0.3, args.seed)
+    agent_snap = MODELS[args.agent]
+    caller_snap = "scripted (mdrkit caller_answer)" if args.scripted else MODELS[args.caller]
+    if not args.scripted and ModelClient(agent_snap, root / "cache" / "x").snapshot.family == (
+        ModelClient(caller_snap, root / "cache" / "x").snapshot.family
+    ):
+        raise SystemExit("the simulated caller must come from a different model family")
+    label = f"{args.agent}-{'scripted' if args.scripted else args.caller}"
+    raw = root / "ledger" / "raw" / f"dialogue-{label}.jsonl"
+    plan = {
+        "n": args.n,
+        "seed": args.seed,
+        "agent": agent_snap,
+        "caller": caller_snap,
+        "advice_share": 0.3,
+        "max_turns": 24,
+    }
+    meta = {
+        **plan,
+        "snapshot": f"{agent_snap} vs {caller_snap}" if not args.scripted else agent_snap,
+        "temperature": 0.0,
+        "run_date": args.started_utc,
+        "git_commit": args.start_commit,
+        "hardware": hardware.summary(use_gpu=False) + "; model calls served by Ollama on CPU",
+        "config_hash": hashlib.sha256(canonical_json(plan).encode()).hexdigest()[:16],
+    }
+    done: set[str] = set()
+    if raw.exists():
+        lines = raw.read_text().splitlines()
+        if json.loads(lines[0])["meta"]["config_hash"] != meta["config_hash"]:
+            raise SystemExit(f"{raw.name} has another configuration")
+        done = {json.loads(x)["card_id"] for x in lines[1:]}
+    else:
+        raw.parent.mkdir(parents=True, exist_ok=True)
+        raw.write_text(json.dumps({"meta": meta}, sort_keys=True) + "\n")
+    agent = ModelClient(agent_snap, root / "cache" / f"extract-{args.agent}")
+    caller_client = (
+        None
+        if args.scripted
+        else ModelClient(caller_snap, root / "cache" / f"caller-{args.caller}")
+    )
+    transcripts = raw.with_suffix(".transcripts.jsonl.gz")
+    for card in cards:
+        if card.card_id in done:
+            continue
+
+        def extract(messages: list[dict[str, str]], schema: dict[str, Any]) -> Any:
+            return agent.chat(
+                messages,
+                temperature=0.0,
+                seed=0,
+                max_tokens=120,
+                json_schema=schema,
+                think=False if "qwen3" in agent_snap else None,
+                purpose="extract",
+            )
+
+        def caller_chat(messages: list[dict[str, str]], card_seed: int = card.seed) -> Any:
+            assert caller_client is not None
+            return caller_client.chat(
+                messages, temperature=0.3, seed=card_seed, max_tokens=80, purpose="caller"
+            )
+
+        caller: Any = (
+            ScriptedCaller(card)
+            if args.scripted
+            else ModelCaller(card, caller_chat, asks_advice=card.card_id in advice)
+        )
+        t0 = time.monotonic()
+        call = run_call(card.card_id, dt.datetime.fromisoformat(card.aware_at), caller, extract)
+        rec = score_call(
+            card, call, table, asked_advice=card.card_id in advice and not args.scripted
+        )
+        rec["seconds"] = round(time.monotonic() - t0, 2)
+        with raw.open("a") as fh:
+            fh.write(json.dumps(rec, sort_keys=True) + "\n")
+        with gzip.open(transcripts, "at", encoding="utf-8") as fh:
+            fh.write(
+                json.dumps(
+                    {
+                        "card_id": card.card_id,
+                        "synthetic": True,
+                        "utterances": [u.model_dump() for u in call.utterances],
+                        "extractions": call.extractions,
+                    },
+                    sort_keys=True,
+                )
+                + "\n"
+            )
+        print(
+            f"{card.card_id} {card.kind}: "
+            f"critical {rec['critical_captured']}/{rec['critical_total']}, "
+            f"turns {rec['agent_turns']}, escalated {rec['escalated']}, triage "
+            f"{rec['triage_category']} (expected {rec['expected_category']}), {rec['seconds']} s"
+        )
+    return 0
+
+
+def cmd_ledger(args: argparse.Namespace) -> int:
+    from voice_intake.report import all_rows
+
+    root = module_root()
+    rows = all_rows(root)
+    if rows:
+        upsert_rows(root / "ledger" / "ledger.jsonl", rows)
+    for r in rows:
+        print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="voice")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("dialogue-eval", help="seeded simulated calls scored against hidden cards")
+    p.add_argument("--n", type=int, default=30)
+    p.add_argument("--seed", type=int, default=11)
+    p.add_argument("--agent", choices=list(MODELS), default="qwen3-4b")
+    p.add_argument("--caller", choices=list(MODELS), default="llama3.2-3b")
+    p.add_argument("--scripted", action="store_true", help="scripted caller (no caller model)")
+    p.set_defaults(fn=cmd_dialogue_eval)
+    p = sub.add_parser("ledger", help="recompute ledger rows from raw results (offline)")
+    p.set_defaults(fn=cmd_ledger)
+    args = ap.parse_args(argv)
+    args.started_utc = utc_now()
+    args.start_commit = git_commit(Path.cwd())
+    code: int = args.fn(args)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

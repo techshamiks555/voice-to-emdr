@@ -9,7 +9,11 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
   "v2e-loopkit>=0.1,<0.2",
   "v2e-mdrkit>=0.1,<0.2",
+  "numpy>=2.2,<3",
 ]
+
+[project.scripts]
+voice = "voice_intake.cli:main"
 
 [build-system]
 requires = ["hatchling==1.33.0"]

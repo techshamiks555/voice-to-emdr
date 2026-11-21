@@ -1416,12 +1416,14 @@ name = "v2e-voice-intake"
 version = "0.0.1"
 source = { editable = "voice-intake" }
 dependencies = [
+    { name = "numpy" },
     { name = "v2e-loopkit" },
     { name = "v2e-mdrkit" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "numpy", specifier = ">=2.2,<3" },
     { name = "v2e-loopkit", editable = "packages/loopkit" },
     { name = "v2e-mdrkit", editable = "packages/mdrkit" },
 ]

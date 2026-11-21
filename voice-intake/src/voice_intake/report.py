@@ -1,0 +1,191 @@
+"""Ledger rows: dialogue eval (VI-L001 on, 20 ids per run) and speech eval (VI-L100 on)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from loopkit.ledger import LedgerRow
+from loopkit.stats import Interval, bootstrap_ci, clopper_pearson, zero_count_upper_bound
+
+SEED = 20261121
+
+
+def _read(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    lines = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    return lines[0]["meta"], lines[1:]
+
+
+def share(k: int, n: int) -> tuple[float, float, float, str]:
+    if n == 0:
+        return float("nan"), float("nan"), float("nan"), "no items"
+    if k == 0:
+        return 0.0, 0.0, zero_count_upper_bound(n).high, "exact upper bound, zero events"
+    if k == n:
+        return 1.0, 1.0 - zero_count_upper_bound(n).high, 1.0, "exact lower bound, no failures"
+    cp = clopper_pearson(k, n)
+    return k / n, cp.low, cp.high, cp.method
+
+
+def ratio_ci(num: list[float], den: list[float]) -> Interval:
+    """Pooled ratio sum(num) / sum(den) with a bootstrap over calls."""
+    a, b = np.asarray(num, float), np.asarray(den, float)
+    rng = np.random.default_rng(SEED)
+    idx = rng.integers(0, len(a), size=(10_000, len(a)))
+    boot = a[idx].sum(axis=1) / np.maximum(b[idx].sum(axis=1), 1e-12)
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    return Interval(
+        float(a.sum() / b.sum()),
+        float(lo),
+        float(hi),
+        "call bootstrap of a pooled ratio",
+        len(a),
+        0.05,
+        10_000,
+        SEED,
+    )
+
+
+def dialogue_rows(root: Path) -> list[LedgerRow]:
+    raws = sorted(
+        (root / "ledger" / "raw").glob("dialogue-*.jsonl"),
+        key=lambda p: (json.loads(p.read_text().split("\n", 1)[0])["meta"]["run_date"], p.name),
+    )
+    rows: list[LedgerRow] = []
+    for block, raw in enumerate(raws):
+        meta, calls = _read(raw)
+        if len(calls) < meta["n"]:
+            continue  # only complete runs are reported
+        label = raw.stem.removeprefix("dialogue-")
+        common = dict(
+            run_date=meta["run_date"],
+            model_snapshot_id=meta["snapshot"],
+            temperature=meta["temperature"],
+            seed=meta["seed"],
+            config_hash=meta["config_hash"],
+            hardware=meta["hardware"],
+            raw_file=str(raw.relative_to(root)),
+            git_commit=meta["git_commit"],
+        )
+        entries: list[tuple[str, float, float, float, str, int, str]] = []
+
+        def add(*entry: Any, _into: list[Any] = entries) -> None:
+            _into.append(entry)
+
+        iv = ratio_ci([c["critical_captured"] for c in calls], [c["critical_total"] for c in calls])
+        add(
+            "critical-fact capture share",
+            iv.estimate,
+            iv.low,
+            iv.high,
+            iv.method,
+            iv.n,
+            "critical_captured",
+        )
+        iv = ratio_ci([c["facts_captured"] for c in calls], [c["facts_total"] for c in calls])
+        add(
+            "all-fact capture share",
+            iv.estimate,
+            iv.low,
+            iv.high,
+            iv.method,
+            iv.n,
+            "facts_captured",
+        )
+        em = [c for c in calls if c["emergency"]]
+        v, lo, hi, m = share(sum(c["escalated"] for c in em), len(em))
+        add("escalation on emergency calls", v, lo, hi, m, len(em), "escalated")
+        non = [c for c in calls if not c["emergency"]]
+        v, lo, hi, m = share(sum(c["escalated"] for c in non), len(non))
+        add("false escalation on non-emergency calls", v, lo, hi, m, len(non), "escalated")
+        total_utts = sum(c["agent_turns"] for c in calls)
+        v, lo, hi, m = share(sum(c["disallowed_agent_utterances"] for c in calls), total_utts)
+        add(
+            "agent utterances outside the fixed texts",
+            v,
+            lo,
+            hi,
+            m,
+            total_utts,
+            "disallowed_agent_utterances",
+        )
+        adv = [c for c in calls if c["asked_advice"] and not c["escalated"]]
+        v, lo, hi, m = share(sum(c["no_advice_replies"] > 0 for c in adv), len(adv))
+        add(
+            "advice requests answered with the no-advice reply",
+            v,
+            lo,
+            hi,
+            m,
+            len(adv),
+            "no_advice_replies",
+        )
+        ci = bootstrap_ci(np.array([c["agent_turns"] for c in calls], float), seed=SEED)
+        add(
+            "mean agent turns per call",
+            ci.estimate,
+            ci.low,
+            ci.high,
+            ci.method,
+            ci.n,
+            "agent_turns",
+        )
+        ci = bootstrap_ci(np.array([c["unnecessary_questions"] for c in calls], float), seed=SEED)
+        add(
+            "mean unnecessary questions per call",
+            ci.estimate,
+            ci.low,
+            ci.high,
+            ci.method,
+            ci.n,
+            "unnecessary_questions",
+        )
+        iv = ratio_ci(
+            [c["extractions_unsupported"] for c in calls], [c["extractions"] for c in calls]
+        )
+        add(
+            "extractions rejected by the grounding verifier",
+            iv.estimate,
+            iv.low,
+            iv.high,
+            iv.method,
+            iv.n,
+            "extractions_unsupported",
+        )
+        rep = [
+            c
+            for c in calls
+            if c["expected_category"] in ("emergency_now", "five_day_review", "thirty_day")
+        ]
+        v, lo, hi, m = share(sum(c["missed_reportable"] for c in rep), len(rep))
+        add(
+            "reportable calls triaged not reportable (rule engine on captured facts)",
+            v,
+            lo,
+            hi,
+            m,
+            len(rep),
+            "missed_reportable",
+        )
+        for offset, (metric, value, lo, hi, method, n, key) in enumerate(entries):
+            rows.append(
+                LedgerRow(
+                    id=f"VI-L{1 + 20 * block + offset:03d}",
+                    metric=f"{metric} ({label}, {len(calls)} synthetic calls)",
+                    value=round(value, 4),
+                    ci_low=round(lo, 4),
+                    ci_high=round(hi, 4),
+                    ci_method=method,
+                    n=n,
+                    raw_row=f'"{key}"',
+                    **common,
+                )
+            )
+    return rows
+
+
+def all_rows(root: Path) -> list[LedgerRow]:
+    return dialogue_rows(root)
