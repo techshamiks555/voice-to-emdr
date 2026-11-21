@@ -198,6 +198,7 @@ def run_episode(
         tool = str(action["tool"]) if action else ""
         args: Any = action.get("args", {}) if action else {}
         done = False
+        result: dict[str, Any]
         if action is None:
             outcome, result = "invalid_json", {"error": problem}
         elif tool not in specs:
