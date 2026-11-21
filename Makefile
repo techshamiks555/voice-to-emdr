@@ -84,7 +84,7 @@ site-export: ## write site-export/ from project.json and docs/page.md
 	$(RUN) python scripts/site_export.py
 
 cv-export: ## write .private/cv/ from project.json, ledgers and the owner's links
-	$(call not_built,cv-export,phase 10)
+	$(RUN) python scripts/cv_export.py
 
 secret-scan: ## scan the tracked tree and the full git history for secrets
 	$(RUN) python scripts/secret_scan.py --tree --history
