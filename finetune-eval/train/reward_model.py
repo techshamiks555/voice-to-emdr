@@ -37,6 +37,7 @@ def main() -> None:
         logging_steps=1,
         save_strategy="no",
         report_to=[],
+        bf16=not args.smoke,  # bf16 needs a GPU; the CPU smoke test runs in fp32
     )
     lora = LoraConfig(r=16, lora_alpha=32, task_type="SEQ_CLS", target_modules="all-linear")
     trainer = RewardTrainer(model=model_id, args=cfg, train_dataset=data, peft_config=lora)

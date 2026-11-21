@@ -43,6 +43,7 @@ def main() -> None:
         logging_steps=1,
         save_strategy="no",
         report_to=[],
+        bf16=not args.smoke,  # bf16 needs a GPU; the CPU smoke test runs in fp32
     )
     lora = LoraConfig(r=16, lora_alpha=32, task_type="CAUSAL_LM", target_modules="all-linear")
     trainer = DPOTrainer(model=model, args=cfg, train_dataset=data, peft_config=lora)
