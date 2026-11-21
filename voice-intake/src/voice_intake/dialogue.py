@@ -171,12 +171,15 @@ def evidence_for(u: Utterance, quote: str) -> Evidence | None:
 
 def value_schema(path: str) -> dict[str, Any]:
     spec = fact_specs()[path]
+    # Booleans and numbers are asked for as strings: with Ollama's constrained decoding a
+    # nullable boolean or number ("type": [..., "null"] or anyOf) came back null for every
+    # reply from qwen3:4b, while an enum or a digit string extracted correctly.
     if spec.value_type == "boolean":
-        v: dict[str, Any] = {"type": ["boolean", "null"]}
+        v: dict[str, Any] = {"type": "string", "enum": ["yes", "no", "not stated"]}
     elif spec.value_type == "choice":
         v = {"type": ["string", "null"], "enum": [*spec.choices, None]}
     elif spec.value_type in ("integer", "number"):
-        v = {"type": ["number", "null"]}
+        v = {"type": "string", "description": "a number in digits, or 'not stated'"}
     elif spec.value_type == "date":
         v = {"type": ["string", "null"], "description": "ISO date YYYY-MM-DD"}
     else:
@@ -192,8 +195,8 @@ EXTRACT_SYSTEM = (
     "You extract one fact from a caller's reply in a medical-device complaint call. Return "
     "the value the caller stated and the shortest exact words from the reply that state it. "
     "If the caller did not state it, or said they do not know, return null and an empty "
-    "quote. Never guess and never use outside knowledge. Dates are YYYY-MM-DD; the call "
-    "takes place on {today}."
+    "quote. Never guess and never use outside knowledge. Write dates as YYYY-MM-DD; only a "
+    "relative date such as 'yesterday' is resolved against the call date, {today}."
 )
 
 
@@ -234,13 +237,18 @@ def _coerce(path: str, value: Any) -> Any:
             return dt.date.fromisoformat(str(value))
         except ValueError:
             return None
-    if spec.value_type == "integer":
+    if spec.value_type in ("integer", "number"):
         try:
-            return int(value)
-        except (TypeError, ValueError):
+            number = float(str(value).strip())
+        except ValueError:
             return None
-    if spec.value_type == "boolean" and not isinstance(value, bool):
-        return None
+        if spec.value_type == "number":
+            return number
+        return int(number) if number.is_integer() else None
+    if spec.value_type == "boolean":
+        if isinstance(value, bool):
+            return value
+        return {"yes": True, "no": False}.get(str(value).strip().lower())
     return value
 
 

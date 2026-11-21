@@ -48,6 +48,15 @@ WHISPER = {
 }
 
 
+def speech_snapshot(stt: str) -> str:
+    """Snapshot id of the speech stack: every part pinned to a revision, as ledger rows require."""
+    repo, revision, _ = WHISPER[stt]
+    return (
+        f"stt {repo}@{revision} (int8, CPU) + "
+        f"tts {PIPER_REPO}@{PIPER_REVISION} (ljspeech and norman medium)"
+    )
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as fh:

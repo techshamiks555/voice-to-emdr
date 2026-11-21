@@ -177,12 +177,12 @@ def cmd_speech_eval(args: argparse.Namespace) -> int:
     from mdrkit.risk_table import load_table
     from mdrkit.synthetic import generate_cards
     from voice_intake.speech import (
-        WHISPER,
         Listener,
         Speaker,
         describe_models,
         fetch_voice,
         fetch_whisper,
+        speech_snapshot,
     )
     from voice_intake.speech_eval import caller_items, run_item
 
@@ -192,7 +192,6 @@ def cmd_speech_eval(args: argparse.Namespace) -> int:
     items = list(caller_items(cards))
     speakers = {v: Speaker(fetch_voice(v, models)) for v in ("ljspeech", "norman")}
     listener = Listener(fetch_whisper(args.stt, models), threads=args.threads)
-    repo, revision, _ = WHISPER[args.stt]
     plan = {"cards": args.cards, "seed": args.seed, "stt": args.stt, "threads": args.threads}
     engines = ", ".join(
         f"{n} {metadata.version(n)}"
@@ -200,8 +199,7 @@ def cmd_speech_eval(args: argparse.Namespace) -> int:
     )
     meta = {
         **plan,
-        "snapshot": f"stt {repo}@{revision} (int8, CPU) + tts piper voices ljspeech and norman "
-        "medium @ rhasspy/piper-voices e9c8a39444359388adaa94255becb37a5a2b8e51",
+        "snapshot": speech_snapshot(args.stt),
         "models": describe_models(models),
         "engine": engines,
         "temperature": 0.0,
@@ -232,12 +230,12 @@ def cmd_latency(args: argparse.Namespace) -> int:
     from voice_intake.caller import ScriptedCaller
     from voice_intake.dialogue import run_call
     from voice_intake.speech import (
-        WHISPER,
         AudioPath,
         Listener,
         Speaker,
         fetch_voice,
         fetch_whisper,
+        speech_snapshot,
     )
 
     root = module_root()
@@ -249,7 +247,6 @@ def cmd_latency(args: argparse.Namespace) -> int:
         Listener(fetch_whisper(args.stt, models), threads=args.threads),
     )
     snap = MODELS[args.agent]
-    repo, revision, _ = WHISPER[args.stt]
     plan = {
         "cards": args.cards,
         "seed": args.seed,
@@ -263,7 +260,7 @@ def cmd_latency(args: argparse.Namespace) -> int:
     )
     meta = {
         **plan,
-        "snapshot": f"{snap} + stt {repo}@{revision} (int8, CPU) + piper ljspeech/norman medium",
+        "snapshot": f"{snap} + {speech_snapshot(args.stt)}",
         "engine": engines + "; Ollama for the extractor",
         "temperature": 0.0,
         "run_date": args.started_utc,

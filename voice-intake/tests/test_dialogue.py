@@ -131,3 +131,18 @@ def test_readback_needs_an_explicit_yes():
     )
     readbacks = [t for t in call.agent_turns if t["kind"] == "readback"]
     assert readbacks and known_value(call.case, readbacks[0]["fact"]) is None
+
+
+def test_extraction_schema_asks_for_booleans_and_numbers_as_strings():
+    from voice_intake.dialogue import _coerce, value_schema
+
+    assert value_schema("event.death")["properties"]["value"]["enum"] == ["yes", "no", "not stated"]
+    assert value_schema("patient.age_years")["properties"]["value"]["type"] == "string"
+    assert _coerce("event.death", "yes") is True
+    assert _coerce("event.death", "No") is False
+    assert _coerce("event.death", "not stated") is None
+    assert _coerce("event.death", False) is False
+    assert _coerce("patient.age_years", "72") == 72
+    assert _coerce("patient.age_years", "72.5") is None
+    assert _coerce("patient.age_years", "not stated") is None
+    assert _coerce("patient.weight_kg", "80.5") == 80.5
