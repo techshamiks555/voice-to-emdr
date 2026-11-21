@@ -160,3 +160,19 @@ def test_progress_note_lists_writes_even_after_history_is_trimmed():
     assert traj.stop_reason == "done"
     assert seen[-1].startswith("Done so far:") and "K1, K2, K3" not in seen[-1]
     assert "put_item x3" in seen[-1]
+
+
+def test_spotlight_fences_tool_output():
+    from agent_harness.loop import SPOT_CLOSE, SPOT_OPEN
+
+    seen = []
+
+    def chat(messages):
+        seen.append(messages[-1]["content"])
+        return Reply(
+            json.dumps({"thought": "", **(act("list_items") if len(seen) == 1 else act("submit"))})
+        )
+
+    cfg = HarnessConfig("v1", PROMPT, spotlight=True)
+    run_episode("t", TOOLS, Store(), chat, cfg)
+    assert seen[1].startswith(SPOT_OPEN) and seen[1].endswith(SPOT_CLOSE)

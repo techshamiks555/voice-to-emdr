@@ -43,8 +43,8 @@ MAX_TOKENS = 400
 VARIANTS: dict[str, HarnessConfig] = {
     # The baseline: raw JSON results cut at a fixed length, no argument checks, no guard.
     "v0": HarnessConfig(name="v0", prompt=load("react-v1")),
-    # Harness change H: shaped results, schema checks before calls, a repeat guard and a
-    # progress note that survives history trimming.
+    # Harness change H: shaped results, schema checks before calls, a repeat guard, a
+    # progress note that survives history trimming, and spotlighted tool output.
     "v1": HarnessConfig(
         name="v1",
         prompt=load("react-v1"),
@@ -54,6 +54,7 @@ VARIANTS: dict[str, HarnessConfig] = {
         loop_guard=2,
         history_chars=16000,
         progress_notes=True,
+        spotlight=True,
     ),
 }
 

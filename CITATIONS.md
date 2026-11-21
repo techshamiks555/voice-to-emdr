@@ -96,6 +96,7 @@ Index of external sources opened during this build. Each module keeps its own `C
 | AgentRx (arXiv 2602.02475; microsoft/AgentRx, MIT) | https://arxiv.org/abs/2602.02475 | 2026-11-21 | Failure taxonomy (nine categories, verbatim) and the constraint-check-then-label order |
 | MAST (arXiv 2503.13657) | https://arxiv.org/abs/2503.13657 | 2026-11-21 | Related multi-agent failure taxonomy (not used for labels) |
 | HarnessFix (arXiv 2606.06324) | https://arxiv.org/abs/2606.06324 | 2026-11-21 | Prior art for trace-driven harness repairs |
+| Hines et al., spotlighting (arXiv 2403.14720) | https://arxiv.org/abs/2403.14720 | 2026-11-21 | Delimiting untrusted tool output (harness v1) |
 | Strumbelj and Kononenko (2010), JMLR 11 | https://jmlr.org/papers/v11/strumbelj10a.html | 2026-11-21 | Sampled Shapley values for the context P&L |
 | ContextCite (arXiv 2409.00729) | https://arxiv.org/abs/2409.00729 | 2026-11-21 | Prior art for context attribution |
 | OpenTelemetry GenAI semantic conventions, semantic-conventions-genai at commit 9f72b7f2ad759d49e61304dc4649ce2e68d29716 | https://github.com/open-telemetry/semantic-conventions-genai | 2026-11-21 | Span names and attributes for chat, tool and agent spans |
