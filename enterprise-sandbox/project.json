@@ -2,11 +2,21 @@
   "id": "enterprise-sandbox",
   "name": "Enterprise Sandbox",
   "status": "Design (not built)",
-  "last_updated": "2026-11-20",
-  "claim": "No measured result yet. This module will measure verifier and hidden-check pass rates for a random policy and local models, and the reward-hack log.",
-  "ledger_ids": [],
+  "last_updated": "2026-11-21",
+  "claim": "After reward-hack patch RH-001, a scripted policy that ignores SOAP schema drift earns a mean training reward of 0.4778 [0.2518, 0.7518] on the SOAP intake task instead of the full reward the first verifier gave it (ES-L016, against ES-L010), over 9 seeded episodes run 2026-11-20 with deterministic policies (no model).",
+  "ledger_ids": [
+    "ES-L001",
+    "ES-L003",
+    "ES-L005",
+    "ES-L010",
+    "ES-L016",
+    "ES-L026",
+    "ES-L109",
+    "ES-L112"
+  ],
   "links": {
     "repository": "https://github.com/techshamiks555/enterprise-sandbox",
-    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/enterprise-sandbox"
+    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/enterprise-sandbox",
+    "demo": "https://github.com/techshamiks555/voice-to-emdr/blob/main/enterprise-sandbox/demo/demo.cast"
   }
 }

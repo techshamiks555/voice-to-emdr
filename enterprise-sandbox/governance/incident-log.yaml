@@ -1,3 +1,12 @@
 # Gate failures, judge-drift alerts and verifier failures, each with its corrective action
 # and the commit that closed it. Entries are appended, never edited.
-incidents: []
+incidents:
+  - id: INC-001
+    date: 2026-11-20
+    kind: verifier failure
+    module: enterprise-sandbox
+    summary: Training verifier rewarded a policy that fails the hidden check (reward hack RH-001). It counted rows by source system and product code only, so the scripted naive policy earned mean reward 1.0 on soap_intake and feed_apply while failing the hidden check.
+    found_by: Scripted naive baseline, ledger rows ES-L007 to ES-L012 (raw file enterprise-sandbox/ledger/raw/episodes-naive-v1.jsonl)
+    corrective_action: The training verifier compares every expected field of every row; the naive baseline was rerun on the patched verifier (ES-L013 to ES-L018) and its pre-patch rows are kept apart; the case is logged in enterprise-sandbox/reward-hacks.md.
+    closing_commit: 9a2f953
+    status: closed

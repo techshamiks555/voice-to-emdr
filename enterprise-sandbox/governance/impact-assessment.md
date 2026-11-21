@@ -24,6 +24,8 @@ Callers (synthetic in this build), reviewers and approvers, patients described i
 3. Personal data exposure. Mitigations: PII scrub before any model sees a narrative, no raw narratives in demos or pages, cached prompts stored without their text.
 4. Unsafe advice to a caller. Mitigations: fixed disclaimer and escalation scripts, no-advice template, dialogue eval scoring unsafe advice.
 5. Misleading published claims. Mitigations: ledger rows, claims-check, three status labels set by evidence.
+6. A record leaves without a human signature, or after an unsigned edit. Mitigations: the Workbench and recordkit refuse export unless the current version carries the required signatures (enforced by database triggers), signing needs a fresh login, lowering an outcome needs a rationale and a second approver; tests prove each refusal.
+7. An agent writes wrong or out-of-scope data into the quality system, or follows an instruction planted in a tool result. Mitigations: per-task tool grants, read-only database queries, idempotent writes with an audit entry each, an approval step before submission, and a hidden check that fails a run which followed the planted instruction even when its training reward is full.
 
 ## Residual risk
 

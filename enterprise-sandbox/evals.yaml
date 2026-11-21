@@ -1,4 +1,39 @@
-# Eval manifest read by release-gate. Suites are added as they are built.
+# Eval manifest read by release-gate. Every suite replays from committed raw results or
+# from deterministic code; none needs a model server or a key.
 module: enterprise-sandbox
 ledger_prefix: ES
-suites: []
+ledger_commands:
+  - uv run --frozen sandbox ledger
+suites:
+  - name: verifier-separation
+    description: The oracle passes the hidden check on every task, seed and difficulty; the random policy earns no training reward; the scripted naive policy fails the hidden check and must not earn full training reward.
+    metrics: [hidden_check_pass_rate, mean_training_reward]
+    ledger_ids: [ES-L001, ES-L003, ES-L005, ES-L014, ES-L016, ES-L018, ES-L026, ES-L028, ES-L030]
+    item_scores: ledger/raw/episodes-oracle.jsonl
+    replay_command: uv run --frozen pytest -q tests/test_env.py
+    gate:
+      - kind: zero_misses
+        metric: hidden_check_pass_rate
+        note: any oracle episode that fails the hidden check means the task or the check is broken
+      - kind: floor_report_only
+        metric: mean_training_reward
+        note: naive and random rewards are reported; a verifier change that gives the naive policy full reward is a new reward hack
+  - name: workbench-fail-closed
+    description: Export of an unsigned version, or of a version edited after signing, is refused; lowering a triage outcome needs a rationale and two distinct approvers; a stale login cannot sign.
+    metrics: [unsigned_export_refused]
+    replay_command: uv run --frozen pytest -q tests/test_workbench.py tests/test_serve.py
+    gate:
+      - kind: zero_misses
+        metric: unsigned_export_refused
+        note: any export without the required signatures on the current version blocks the release
+  - name: serving
+    description: Workbench case page latency beside its HTTP 200 share, one and eight concurrent users, on the build laptop CPU.
+    metrics: [latency_p95_ms, http_200_share]
+    ledger_ids: [ES-L107, ES-L108, ES-L109, ES-L110, ES-L111, ES-L112]
+    item_scores: ledger/raw/load.jsonl
+    replays_from_cache: false
+    gate:
+      - kind: slo_max
+        metric: latency_p95_ms
+        threshold: 500
+        note: case page p95 with one user; the run needs PostgreSQL and is not replayed in CI

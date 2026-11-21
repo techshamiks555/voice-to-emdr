@@ -42,7 +42,8 @@ risks:
     treatment: Tool-result validation, scoped tools, sandbox with no network, injection probes.
     controls: ["A.6", "A.9"]
     checks:
-      - untested: agent-harness injection probes not built yet
+      - test: enterprise-sandbox/tests/test_env.py
+      - untested: agent-harness injection probes on caller speech not built yet
     status: open
   - id: R-05
     title: Uneven quality across device or reporter types
@@ -98,6 +99,8 @@ risks:
     controls: ["A.9", "7"]
     checks:
       - test: packages/recordkit/tests/test_records.py
+      - test: enterprise-sandbox/tests/test_workbench.py
+      - test: enterprise-sandbox/tests/test_serve.py
     status: open
   - id: R-10
     title: A published number has no evidence behind it
@@ -109,4 +112,18 @@ risks:
     checks:
       - test: packages/loopkit/tests/test_ledger_claims.py
       - ci_job: test
+    status: open
+  - id: R-11
+    title: A policy trained or evaluated against the training verifier passes it without doing the task
+    owner: AI system owner
+    severity: 2
+    likelihood: 3
+    treatment: A stricter hidden check that is never used as reward; every hack found is logged with how it was found and the patching commit; an exploit-agent pass looks for new hacks.
+    controls: ["A.6", "10"]
+    checks:
+      - test: enterprise-sandbox/tests/test_env.py
+      - file: enterprise-sandbox/reward-hacks.md
+        covers: [enterprise-sandbox/src/enterprise_sandbox/env.py]
+      - ledger: ES-L016
+      - untested: exploit-agent pass with a local model is queued, not run yet
     status: open

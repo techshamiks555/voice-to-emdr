@@ -70,6 +70,24 @@ Index of external sources opened during this build. Each module keeps its own `C
 | Openlayer, ISO 42001 guide | https://www.openlayer.com/blog/iso-42001-ai-management-systems-guide | 2026-11-20 | Public summary giving a different count (39 controls); cited to show the disagreement |
 | FDA, Quality Management System Regulation (QMSR) context in the 2016 MDR guidance preface | https://www.fda.gov/media/86420/download | 2026-11-20 | QMSR effective 2026-02-02, incorporating ISO 13485:2016 by reference (adjacent context only) |
 
+## Enterprise sandbox (enterprise-sandbox)
+
+| Source | URL | Opened | Supports |
+| --- | --- | --- | --- |
+| EnterpriseBench Corecraft (arXiv 2602.16179) | https://arxiv.org/abs/2602.16179 | 2026-11-20 | Prior art: simulated enterprise as an RL environment, rubric-scored |
+| AgenticAI-Supervisor, "Beyond Static Evaluation" (arXiv 2607.05773) | https://arxiv.org/abs/2607.05773 | 2026-11-20 | Prior art: internal state validation against reward hacking (abstract only) |
+| Agent-Diff (arXiv 2602.11224; agent-diff-bench/agent-diff, MIT) | https://arxiv.org/abs/2602.11224 | 2026-11-20 | Closest prior art: state-diff contracts over containerised enterprise API replicas |
+| MCP-AgentBench (arXiv 2509.09734) | https://arxiv.org/abs/2509.09734 | 2026-11-20 | MCP tool-use testbed scored by an LLM judge (contrast) |
+| tau-bench (arXiv 2406.12045) | https://arxiv.org/abs/2406.12045 | 2026-11-20 | End-state comparison described as necessary but not sufficient; pass^k |
+| AgentDojo (arXiv 2406.13352) | https://arxiv.org/abs/2406.13352 | 2026-11-20 | Prompt injection through tool outputs |
+| OpenEnv (openenv/OpenEnv, BSD-3-Clause; PyPI openenv 0.14.0) | https://github.com/openenv/OpenEnv | 2026-11-20 | Environment interface checked for an adapter (deferred) |
+| TRL documentation v1.18.2 (OpenEnv, GRPO trainer) | https://huggingface.co/docs/trl/openenv | 2026-11-20 | `environment_factory`; random-baseline sanity check for rewards |
+| Prime Intellect Verifiers (MIT) | https://github.com/PrimeIntellect-ai/verifiers | 2026-11-20 | Environment library with isolated grading (closest-tools list) |
+| OpenID Connect Core 1.0 (errata set 2) | https://openid.net/specs/openid-connect-core-1_0.html | 2026-11-21 | Sandbox OIDC provider: `auth_time`, `nonce`, `prompt=login`, `max_age` |
+| RFC 7636 (PKCE) and RFC 7519 (JWT) | https://www.rfc-editor.org/rfc/rfc7636.txt ; https://www.rfc-editor.org/rfc/rfc7519.txt | 2026-11-21 | PKCE S256; ID token registered claims |
+| Docker Hub tags: python 3.12-slim, postgres 16-alpine, atmoz/sftp alpine; atmoz/sftp repository (MIT) | https://hub.docker.com/v2/repositories/library/python/tags/3.12-slim ; https://github.com/atmoz/sftp | 2026-11-21 | Image digests pinned in the Dockerfile and Compose file |
+| PyPI metadata: FastAPI, uvicorn, httpx, PyJWT, lxml, itsdangerous, python-multipart, psycopg | https://pypi.org/pypi/fastapi/json (and the same path per package) | 2026-11-21 | Licences of the sandbox's dependencies |
+
 ## Dropped or not matching
 
 - OpenTelemetry GenAI pages on opentelemetry.io (https://opentelemetry.io/docs/specs/semconv/gen-ai/): now say the conventions moved; replaced by the pinned repository commit above.
@@ -80,3 +98,4 @@ Index of external sources opened during this build. Each module keeps its own `C
 - eMDR implementation package page says to read a "ReadMeFirst" file that is not in the downloaded package.
 - MADE dataset on Hugging Face (https://huggingface.co/datasets/ragarwal/MADE-Multilabel-Benchmark): gated, anonymous download refused; not used (see DECISIONS.md).
 - Reuse terms of the NCI EVS CDRH subset files and of the IMDRF annex files: not verified.
+- arXiv 2607.05773 resolves but does not match the expected description ("enterprise API emulation" and a reduction figure): its abstract says neither; cited only for state validation against reward hacking, with no number.

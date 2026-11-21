@@ -175,6 +175,9 @@ entries:
       - file: release-gate/docs/design.md
       - file: ontology-studio/releases/index.json
       - test: ontology-studio/tests/test_build_edit.py
+      - test: enterprise-sandbox/tests/test_env.py
+      - file: enterprise-sandbox/reward-hacks.md
+        covers: [enterprise-sandbox/src/enterprise_sandbox/env.py]
   - id: A.7
     kind: annex_a
     label: Data for AI systems (provenance, quality, preparation)
@@ -204,6 +207,7 @@ entries:
     evidence:
       - test: packages/recordkit/tests/test_records.py
       - test: packages/mdrkit/tests/test_rules.py
+      - test: enterprise-sandbox/tests/test_workbench.py
   - id: A.10
     kind: annex_a
     label: Third parties and customers (suppliers of models, data and tools)
