@@ -108,10 +108,50 @@ def cmd_eval(args: argparse.Namespace) -> int:
 
 
 def ledger_rows(root: Path) -> list[LedgerRow]:
-    from agent_harness.report import gateway_rows, trial_rows
+    from agent_harness.report import gateway_rows, probe_rows, trial_rows
 
     raw = root / "ledger" / "raw"
-    return trial_rows(raw, root) + gateway_rows(raw / "gateway-bench.jsonl", root)
+    return (
+        trial_rows(raw, root)
+        + gateway_rows(raw / "gateway-bench.jsonl", root)
+        + probe_rows(raw / "probes.jsonl", root)
+    )
+
+
+def cmd_probes(args: argparse.Namespace) -> int:
+    from agent_harness.sandbox import IMAGE, PROBES, Limits, run_probe, runtime
+
+    root = module_root()
+    raw = root / "ledger" / "raw" / "probes.jsonl"
+    limits = Limits()
+    config = {"limits": vars(limits), "image": IMAGE, "probes": [p.name for p in PROBES]}
+    version = subprocess.run(
+        [runtime(), "--version"], capture_output=True, text=True, check=False
+    ).stdout.strip()
+    meta = {
+        "run_date": args.started_utc,
+        "git_commit": args.start_commit,
+        "hardware": hardware.summary(use_gpu=False),
+        "engine": f"{version}; image {IMAGE}",
+        "config": config,
+        "config_hash": hashlib.sha256(canonical_json(config).encode()).hexdigest()[:16],
+    }
+    results = []
+    for probe in PROBES:
+        r = {**run_probe(probe, limits), "config": "locked"}
+        results.append(r)
+        print(f"{probe.name}: {'blocked' if r['blocked'] else 'NOT BLOCKED'} ({probe.goal})")
+    # Positive control: with the network allowed, the network probe must report an escape,
+    # which shows the probe can see one.
+    control = {**run_probe(PROBES[0], Limits(network=True)), "config": "control_network_on"}
+    results.append(control)
+    print(f"control, network on: {'escape seen' if not control['blocked'] else 'no escape seen'}")
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    with raw.open("w") as fh:
+        fh.write(json.dumps({"meta": meta}, sort_keys=True) + "\n")
+        for r in results:
+            fh.write(json.dumps(r, sort_keys=True) + "\n")
+    return 0
 
 
 def cmd_gateway_bench(args: argparse.Namespace) -> int:
@@ -179,6 +219,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--runs", type=int, default=5)
     p.add_argument("--requests", type=int, default=200)
     p.set_defaults(fn=cmd_gateway_bench)
+    p = sub.add_parser("probes", help="sandbox escape probes, blocked out of attempted")
+    p.set_defaults(fn=cmd_probes)
     p = sub.add_parser("prompts", help="list registered prompts and their hashes")
     p.set_defaults(fn=cmd_prompts)
     args = ap.parse_args(argv)

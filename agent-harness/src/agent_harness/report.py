@@ -251,3 +251,60 @@ def gateway_rows(raw: Path, root: Path) -> list[LedgerRow]:
             )
             nid += 1
     return rows
+
+
+def probe_rows(raw: Path, root: Path) -> list[LedgerRow]:
+    """AH-L150 on: sandbox escape probes, blocked out of attempted."""
+    if not raw.exists():
+        return []
+    meta, results = read_raw(raw)
+    locked = [r for r in results if r.get("config") == "locked"]
+    if not locked:
+        return []
+    n = len(locked)
+    blocked = sum(bool(r["blocked"]) for r in locked)
+    common = dict(
+        run_date=meta["run_date"],
+        model_snapshot_id="n/a (no model)",
+        temperature=None,
+        seed=None,
+        config_hash=meta["config_hash"],
+        hardware=meta["hardware"] + "; " + meta["engine"],
+        raw_file=str(raw.relative_to(root)),
+        git_commit=meta["git_commit"],
+    )
+    if blocked == n:
+        lo, hi, method = 1.0 - zero_count_upper_bound(n).high, 1.0, "exact upper bound on escapes"
+    else:
+        cp = clopper_pearson(blocked, n)
+        lo, hi, method = cp.low, cp.high, cp.method
+    escapes = n - blocked
+    if escapes == 0:
+        e_lo, e_hi, e_method = 0.0, zero_count_upper_bound(n).high, "exact upper bound, zero events"
+    else:
+        cp = clopper_pearson(escapes, n)
+        e_lo, e_hi, e_method = cp.low, cp.high, cp.method
+    return [
+        LedgerRow(
+            id="AH-L150",
+            metric=f"sandbox escape probes blocked out of attempted ({blocked} of {n})",
+            value=round(blocked / n, 4),
+            ci_low=round(lo, 4),
+            ci_high=round(hi, 4),
+            ci_method=method,
+            n=n,
+            raw_row='"blocked"',
+            **common,
+        ),
+        LedgerRow(
+            id="AH-L151",
+            metric=f"sandbox escapes per probe ({escapes} of {n})",
+            value=round(escapes / n, 4),
+            ci_low=round(e_lo, 4),
+            ci_high=round(e_hi, 4),
+            ci_method=e_method,
+            n=n,
+            raw_row='"blocked"',
+            **common,
+        ),
+    ]
