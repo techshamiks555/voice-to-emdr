@@ -47,7 +47,8 @@ risks:
       - test: enterprise-sandbox/tests/test_env.py
       - test: agent-harness/tests/test_sandbox.py
       - ledger: AH-L150
-      - untested: injection through caller speech in voice-intake not probed yet
+      - test: voice-intake/tests/test_dialogue.py
+      - untested: no adversarial caller-speech probe has been run against the extractor
     status: open
   - id: R-05
     title: Uneven quality across device or reporter types

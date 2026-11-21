@@ -182,6 +182,7 @@ entries:
       - test: release-gate/tests/test_rules_gate.py
       - file: release-gate/action.yml
       - ci_job: release-gate
+      - test: agent-harness/tests/test_sandbox.py
   - id: A.7
     kind: annex_a
     label: Data for AI systems (provenance, quality, preparation)
@@ -212,6 +213,8 @@ entries:
       - test: packages/recordkit/tests/test_records.py
       - test: packages/mdrkit/tests/test_rules.py
       - test: enterprise-sandbox/tests/test_workbench.py
+      - test: voice-intake/tests/test_dialogue.py
+      - test: agent-harness/tests/test_mdr_mcp.py
   - id: A.10
     kind: annex_a
     label: Third parties and customers (suppliers of models, data and tools)
