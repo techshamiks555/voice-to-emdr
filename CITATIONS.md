@@ -10,6 +10,15 @@ Index of external sources opened during this build. Each module keeps its own `C
 | detect-secrets on PyPI and GitHub (Yelp) | https://pypi.org/pypi/detect-secrets/json ; https://api.github.com/repos/Yelp/detect-secrets | 2026-11-20 | Secret scan tool, version 1.5.0, Apache-2.0, plugin API used by `scripts/secret_scan.py` |
 | Ollama API reference | https://raw.githubusercontent.com/ollama/ollama/main/docs/api.md ; https://docs.ollama.com/api/chat ; https://docs.ollama.com/api/tags | 2026-11-20 | `/api/chat`, `/api/tags`, `/api/embed` request and response fields used by `loopkit.client` |
 
+## Models (all served locally by Ollama, pinned by digest)
+
+| Source | URL | Opened | Supports |
+| --- | --- | --- | --- |
+| Qwen/Qwen3-4B and Qwen/Qwen3-8B model metadata on Hugging Face (licence apache-2.0, not gated) | https://huggingface.co/api/models/Qwen/Qwen3-4B ; https://huggingface.co/api/models/Qwen/Qwen3-8B | 2026-11-21 | Licence of qwen3:4b (voice-intake extractor, finetune-eval judge and coder, enterprise-sandbox policy) and qwen3:8b |
+| Qwen/Qwen2.5-14B-Instruct model metadata on Hugging Face (licence apache-2.0) | https://huggingface.co/api/models/Qwen/Qwen2.5-14B-Instruct | 2026-11-21 | Licence of qwen2.5:14b-instruct (agent-harness trials) |
+| meta-llama/Llama-3.2-3B-Instruct and Llama-3.1-8B-Instruct model metadata on Hugging Face (licences llama3.2 and llama3.1, gated) | https://huggingface.co/api/models/meta-llama/Llama-3.2-3B-Instruct ; https://huggingface.co/api/models/meta-llama/Llama-3.1-8B-Instruct | 2026-11-21 | Licence identifiers of llama3.2:3b and llama3.1:8b |
+| Llama 3.2 Community License Agreement (release date September 25, 2024); Llama 3.1 Community License Agreement (July 23, 2024) | https://www.llama.com/llama3_2/license/ ; https://www.llama.com/llama3_1/license/ | 2026-11-21 | Use is permitted; a product or service that contains Llama Materials displays "Built with Llama"; the 700 million monthly-active-user term does not apply here. Modules that call a Llama model say "Built with Llama" in their README |
+
 ## Statistics (loopkit)
 
 | Source | URL | Opened | Supports |

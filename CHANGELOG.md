@@ -4,6 +4,7 @@ Dated entries for all modules, newest first. Dates are UTC.
 
 ## 2026-11-21
 
+- Docs: model licences verified from their model cards and the Llama 3.1 and 3.2 licence pages; READMEs and pages of modules that call a Llama model now say "Built with Llama" (ontology-studio, enterprise-sandbox, voice-intake, and finetune-eval and the product when published).
 - Fixed (voice-intake, before any dialogue result was reported): with a nullable boolean in the extraction schema, Ollama's constrained decoding made qwen3:4b return null for every yes/no reply, so no outcome fact was grounded and every question was asked twice. Found by reading the latency run's transcripts. Booleans are now a yes/no/not stated enum and numbers a digit string; the affected runs are kept under `voice-intake/ledger/raw/superseded/` and feed no ledger row. mdrkit's verifier also rejects a boolean that contradicts an explicit yes or no in its own quote.
 - Fixed (finetune-eval): the coding runs looked for the openFDA partition only in the module's `data/` folder once that folder existed; data files are now found in the module or the shared folder.
 - agent-harness: Demo on bundled data. Plain-code ReAct loop (pre-call checks, shaped and spotlighted tool output, budgets), MCP host, mdrkit MCP server, OpenAI-compatible gateway, locked container sandbox (12 of 12 escape probes blocked), AgentRx-category triage, context P&L; hidden-check trials of qwen2.5:14b on enterprise-sandbox SOAP intake with archived trajectories and spans; tag `agent-harness/v0.1.0`.

@@ -33,7 +33,7 @@ Evals: all 21 seeded invalid change requests rejected (OS-L001); impact analysis
 
 ## Built on
 
-W3C SKOS, OWL 2 RL, SHACL, SPARQL 1.1 Update, PROV-O; rdflib, pySHACL, owlrl, pyoxigraph; HyperGraphRAG and GraphRAG as prior art (simplified re-implementations here). Closest tools: Protege, VocBench, ROBOT and the Ontology Development Kit (editing and release), Microsoft GraphRAG and LightRAG (graph search). The overlap and the difference are stated in the README.
+W3C SKOS, OWL 2 RL, SHACL, SPARQL 1.1 Update, PROV-O; rdflib, pySHACL, owlrl, pyoxigraph; HyperGraphRAG and GraphRAG as prior art (simplified re-implementations here). Closest tools: Protege, VocBench, ROBOT and the Ontology Development Kit (editing and release), Microsoft GraphRAG and LightRAG (graph search). The overlap and the difference are stated in the README. Models: nomic-embed-text (Apache-2.0) and llama3.2:3b (Llama 3.2 Community License), local through Ollama; built with Llama.
 
 ## Evidence ledger
 

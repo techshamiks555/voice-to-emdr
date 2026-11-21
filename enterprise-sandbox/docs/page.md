@@ -31,7 +31,7 @@ Evals: oracle hidden-check pass share 1.0 [0.6637, 1.0] per task (ES-L001); rand
 
 ## Built on
 
-OpenID Connect, PKCE, JWT and MCP; FastAPI, psycopg and recordkit on PostgreSQL. Prior art: EnterpriseBench Corecraft, Agent-Diff (closest: the same state-diff idea), AgenticAI-Supervisor, tau-bench, AgentDojo, MCP-AgentBench; environment libraries OpenEnv and Prime Intellect Verifiers. Differences: legacy faults, two programmatic verifiers with a public hack log, human sign-off on Part 11-style records.
+OpenID Connect, PKCE, JWT and MCP; FastAPI, psycopg and recordkit on PostgreSQL. Prior art: EnterpriseBench Corecraft, Agent-Diff (closest: the same state-diff idea), AgenticAI-Supervisor, tau-bench, AgentDojo, MCP-AgentBench; environment libraries OpenEnv and Prime Intellect Verifiers. Differences: legacy faults, two programmatic verifiers with a public hack log, human sign-off on Part 11-style records. Baseline models: qwen3:4b and qwen3:8b (Apache-2.0), llama3.1:8b (Llama 3.1 Community License), local through Ollama; built with Llama.
 
 ## Evidence ledger
 
