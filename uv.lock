@@ -1561,6 +1561,7 @@ name = "v2e-product"
 version = "0.0.1"
 source = { editable = "product" }
 dependencies = [
+    { name = "httpx" },
     { name = "v2e-loopkit" },
     { name = "v2e-mdrkit" },
     { name = "v2e-recordkit" },
@@ -1568,6 +1569,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx", specifier = ">=0.28,<1" },
     { name = "v2e-loopkit", editable = "packages/loopkit" },
     { name = "v2e-mdrkit", editable = "packages/mdrkit" },
     { name = "v2e-recordkit", editable = "packages/recordkit" },
