@@ -3,7 +3,7 @@
   "name": "Voice Intake",
   "status": "Demo on bundled data",
   "last_updated": "2026-11-22",
-  "claim": "On 30 synthetic calls with a simulated caller, the extractor and grounding verifier captured 0.7415 [0.6376, 0.8311] of the critical facts on the hidden cards (VI-L001), run 2026-11-21 with qwen3:4b as extractor and llama3.2:3b as caller, both pinned by digest, at temperature zero.",
+  "claim": "On 30 synthetic calls with a simulated caller, the extractor and grounding verifier captured 0.7415 [0.6376, 0.8311] of the critical facts on the hidden cards (VI-L001), run 2026-11-22 (re-run under mdrkit 0.1.3; first run 2026-11-21) with qwen3:4b as extractor and llama3.2:3b as caller, both pinned by digest, at temperature zero.",
   "ledger_ids": [
     "VI-L001",
     "VI-L005",
