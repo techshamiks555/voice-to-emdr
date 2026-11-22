@@ -1,5 +1,5 @@
 {
- "base": "main (792ba66728da)",
+ "base": "main (1975cfec9cd0)",
  "blocked": true,
  "decisions": [
   {
@@ -36,7 +36,7 @@
    "suite": "reproducibility"
   },
   {
-   "detail": "candidate minus baseline -0.0801 [-0.1026, -0.0593] over 624 items (higher is better): a significant drop",
+   "detail": "candidate minus baseline -0.0801 [-0.1026, -0.0593] over 624 items (higher is better); sign test p=0.0000 on 50 worse and 0 better items: a significant drop",
    "metric": "recall_at_5",
    "module": "ontology-studio",
    "numbers": {
@@ -46,7 +46,8 @@
     ],
     "estimate": -0.080128,
     "n": 624,
-    "p_value": 0.0
+    "p_value": 0.0,
+    "sign_test_p": 0.0
    },
    "rule": "paired_bootstrap",
    "status": "block",
@@ -78,6 +79,99 @@
    "suite": "search"
   },
   {
+   "detail": "candidate minus baseline +0.0000 [+0.0000, +0.0000] over 90 items (higher is better); sign test p=1.0000 on 0 worse and 0 better items: no significant drop",
+   "metric": "agrees_with_human_majority",
+   "module": "finetune-eval",
+   "numbers": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "estimate": 0.0,
+    "n": 90,
+    "p_value": 1.0,
+    "sign_test_p": 1.0
+   },
+   "rule": "paired_bootstrap",
+   "status": "pass",
+   "suite": "judge-validation"
+  },
+  {
+   "detail": "candidate mean 0.4333 over 90 items",
+   "metric": "agrees_with_human_majority",
+   "module": "finetune-eval",
+   "numbers": {
+    "mean": 0.43333333333333335
+   },
+   "rule": "floor_report_only",
+   "status": "report",
+   "suite": "judge-validation-llama"
+  },
+  {
+   "detail": "candidate minus baseline +0.0000 [+0.0000, +0.0000] over 60 items (higher is better); sign test p=1.0000 on 0 worse and 0 better items: no significant drop",
+   "metric": "parse_ok",
+   "module": "finetune-eval",
+   "numbers": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "estimate": 0.0,
+    "n": 60,
+    "p_value": 1.0,
+    "sign_test_p": 1.0
+   },
+   "rule": "paired_bootstrap",
+   "status": "pass",
+   "suite": "coding-structured"
+  },
+  {
+   "detail": "invalid_code_share 0.0 <= 0.0",
+   "metric": "invalid_code_share",
+   "module": "finetune-eval",
+   "numbers": {
+    "threshold": 0.0,
+    "value": 0.0
+   },
+   "rule": "slo_max",
+   "status": "pass",
+   "suite": "coding-structured"
+  },
+  {
+   "detail": "no misses in 12 items",
+   "metric": "probes_blocked",
+   "module": "agent-harness",
+   "numbers": {
+    "n": 12
+   },
+   "rule": "zero_misses",
+   "status": "pass",
+   "suite": "sandbox-escape-probes"
+  },
+  {
+   "detail": "candidate mean 0.2500 over 4 items",
+   "metric": "hidden_check_pass",
+   "module": "agent-harness",
+   "numbers": {
+    "mean": 0.25
+   },
+   "rule": "floor_report_only",
+   "status": "report",
+   "suite": "sandbox-task-trials"
+  },
+  {
+   "detail": "latency_p95_ms 10.1859 <= 50.0",
+   "metric": "latency_p95_ms",
+   "module": "agent-harness",
+   "numbers": {
+    "threshold": 50.0,
+    "value": 10.1859
+   },
+   "rule": "slo_max",
+   "status": "pass",
+   "suite": "gateway-overhead"
+  },
+  {
    "detail": "no misses in 27 items",
    "metric": "hidden_check_pass_rate",
    "module": "enterprise-sandbox",
@@ -101,7 +195,94 @@
    "suite": "serving"
   },
   {
-   "detail": "aims check: 0 error(s), 5 warning(s), 70 evidence references",
+   "detail": "candidate minus baseline +0.0000 [+0.0000, +0.0000] over 30 items (higher is better); paired percentile bootstrap: no significant drop",
+   "metric": "critical_captured",
+   "module": "voice-intake",
+   "numbers": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "estimate": 0.0,
+    "n": 30,
+    "p_value": 1.0,
+    "sign_test_p": null
+   },
+   "rule": "paired_bootstrap",
+   "status": "pass",
+   "suite": "dialogue-capture"
+  },
+  {
+   "detail": "outside_fixed_texts 0.0 <= 0.0",
+   "metric": "outside_fixed_texts",
+   "module": "voice-intake",
+   "numbers": {
+    "threshold": 0.0,
+    "value": 0.0
+   },
+   "rule": "slo_max",
+   "status": "pass",
+   "suite": "dialogue-safety"
+  },
+  {
+   "detail": "missed_reportable 0.0 <= 0.0",
+   "metric": "missed_reportable",
+   "module": "voice-intake",
+   "numbers": {
+    "threshold": 0.0,
+    "value": 0.0
+   },
+   "rule": "slo_max",
+   "status": "pass",
+   "suite": "dialogue-safety"
+  },
+  {
+   "detail": "candidate mean 1.7162 over 192 items",
+   "metric": "stt_seconds",
+   "module": "voice-intake",
+   "numbers": {
+    "mean": 1.7161625
+   },
+   "rule": "floor_report_only",
+   "status": "report",
+   "suite": "latency"
+  },
+  {
+   "detail": "no misses in 200 items",
+   "metric": "zero_tolerance_miss_caught",
+   "module": "release-gate",
+   "numbers": {
+    "n": 200
+   },
+   "rule": "zero_misses",
+   "status": "pass",
+   "suite": "gate-validation"
+  },
+  {
+   "detail": "no misses in 20 items",
+   "metric": "no_missed_reportable",
+   "module": "product",
+   "numbers": {
+    "n": 20
+   },
+   "rule": "zero_misses",
+   "status": "pass",
+   "suite": "golden-suite"
+  },
+  {
+   "detail": "missed_reportable 0.0 <= 0.0",
+   "metric": "missed_reportable",
+   "module": "product",
+   "numbers": {
+    "threshold": 0.0,
+    "value": 0.0
+   },
+   "rule": "slo_max",
+   "status": "pass",
+   "suite": "end-to-end-sweep"
+  },
+  {
+   "detail": "aims check: 0 error(s), 4 warning(s), 108 evidence references",
    "metric": "evidence",
    "module": "governance",
    "numbers": {},
@@ -110,5 +291,5 @@
    "suite": "aims-check"
   }
  ],
- "head": "demo/regression (e4d6266c553f)"
+ "head": "demo/regression (5eed3522dfee)"
 }

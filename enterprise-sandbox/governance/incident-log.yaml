@@ -19,3 +19,12 @@ incidents:
     corrective_action: mdrkit 0.1.3 rejects booleans quoted from not-knowing replies and stores spoken identifiers in written form, with known-answer tests; the golden suite and the product sweep were rebuilt on it; voice-intake's seed-12 dialogue eval, 8 of whose 30 calls replay differently under the fix, was re-run and its earlier raw files moved to voice-intake/ledger/raw/superseded/.
     closing_commit: d292e49
     status: closed
+  - id: INC-003
+    date: 2026-11-22
+    kind: gate failure
+    module: finetune-eval
+    summary: The release gate blocked every change on missing run metadata for finetune-eval's coding-structured suite. The suite's raw file keeps its metadata in a sidecar .meta.json, and the eval manifest did not name it, so the gate saw no snapshot, config hash, commit or run date.
+    found_by: Refreezing the release-gate demo cases on the final tree (the clean demo change was blocked).
+    corrective_action: The manifest names the sidecar file (meta_file); a gate check of the work tree against main passes; the three demo cases were refrozen after the fix.
+    closing_commit: 1975cfe
+    status: closed
