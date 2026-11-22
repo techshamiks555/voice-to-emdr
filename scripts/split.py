@@ -27,8 +27,9 @@ MODULES = [
     "enterprise-sandbox",
     "voice-intake",
     "release-gate",
-    "product",
 ]
+# product/ is the umbrella's composition of the six modules: it runs inside the umbrella
+# only and is never split (AGENTS.md section 5: split-check covers the six modules).
 CORE = {"v2e-loopkit": "loopkit", "v2e-mdrkit": "mdrkit", "v2e-recordkit": "recordkit"}
 
 
