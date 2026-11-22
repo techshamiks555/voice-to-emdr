@@ -1,5 +1,5 @@
 {
- "base": "main (1975cfec9cd0)",
+ "base": "main (83eaa5e9947a)",
  "blocked": true,
  "decisions": [
   {
@@ -282,7 +282,7 @@
    "suite": "end-to-end-sweep"
   },
   {
-   "detail": "aims check: 0 error(s), 4 warning(s), 108 evidence references",
+   "detail": "aims check: 0 error(s), 5 warning(s), 112 evidence references",
    "metric": "evidence",
    "module": "governance",
    "numbers": {},
@@ -291,5 +291,5 @@
    "suite": "aims-check"
   }
  ],
- "head": "demo/regression (5eed3522dfee)"
+ "head": "demo/regression (a47641dbaa67)"
 }

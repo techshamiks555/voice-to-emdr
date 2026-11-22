@@ -1,6 +1,6 @@
 # Release gate: BLOCKED
 
-Baseline `main (1975cfec9cd0)`, candidate `demo/missing-evidence (114e2c0feb45)`.
+Baseline `main (83eaa5e9947a)`, candidate `demo/missing-evidence (53172eb88166)`.
 
 | Module | Suite | Rule | Status | Detail |
 | --- | --- | --- | --- | --- |
@@ -26,4 +26,4 @@ Baseline `main (1975cfec9cd0)`, candidate `demo/missing-evidence (114e2c0feb45)`
 | release-gate | gate-validation | zero_misses | pass | no misses in 200 items |
 | product | golden-suite | zero_misses | pass | no misses in 20 items |
 | product | end-to-end-sweep | slo_max | pass | missed_reportable 0.0 <= 0.0 |
-| governance | aims-check | aims | block | aims check: 2 error(s), 4 warning(s), 108 evidence references |
+| governance | aims-check | aims | block | aims check: 2 error(s), 5 warning(s), 112 evidence references |
