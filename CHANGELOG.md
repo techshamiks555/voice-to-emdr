@@ -4,6 +4,7 @@ Dated entries for all modules, newest first. Dates are UTC.
 
 ## 2026-11-22
 
+- Releases (local tags): loopkit/v0.1.2, ontology-studio/v0.1.1, finetune-eval/v0.1.1, agent-harness/v0.1.1, enterprise-sandbox/v0.1.2, voice-intake/v0.1.1, release-gate/v0.1.2. Package versions now match their tags (three modules still said 0.0.1); the product package is 0.1.0 and untagged (it is not split).
 - Internal audit (AI reviewer, `enterprise-sandbox/governance/audit-2026-11-22.md`; aligned with ISO/IEC 42001, self-assessed; not a certification audit) and fixes from the pre-release review:
   - finetune-eval: every published number now has an interval. Run-to-run stability (FE-L004, FE-L009) gets Clopper-Pearson intervals, the judges' error correlation (FE-L012) a paired bootstrap, the candidate ceiling (FE-L101) and invalid-code shares (FE-L104) a cluster bootstrap over reports, zero invalid codes their exact upper bound over predicted codes (FE-L111, FE-L125, FE-L132), and model seconds per thousand reports a bootstrap (FE-L108 to FE-L136). Values are unchanged. loopkit 0.1.2 adds the ratio and correlation bootstraps with known-answer tests.
   - Root README data-flow diagram: agent-harness was drawn in the call path; the product calls voice-intake, ontology-studio's suggester, mdrkit and the Workbench, and the harness runs its own sandbox trials. agent-harness's README no longer says the product composes its sub-agents.

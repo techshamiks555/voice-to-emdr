@@ -1437,7 +1437,7 @@ wheels = [
 
 [[package]]
 name = "v2e-agent-harness"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "agent-harness" }
 dependencies = [
     { name = "fastapi" },
@@ -1478,7 +1478,7 @@ dev = [
 
 [[package]]
 name = "v2e-enterprise-sandbox"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "enterprise-sandbox" }
 dependencies = [
     { name = "fastapi" },
@@ -1529,7 +1529,7 @@ dev = [
 
 [[package]]
 name = "v2e-finetune-eval"
-version = "0.0.1"
+version = "0.1.1"
 source = { editable = "finetune-eval" }
 dependencies = [
     { name = "numpy" },
@@ -1598,7 +1598,7 @@ requires-dist = [
 
 [[package]]
 name = "v2e-ontology-studio"
-version = "0.0.1"
+version = "0.1.1"
 source = { editable = "ontology-studio" }
 dependencies = [
     { name = "fastapi" },
@@ -1651,7 +1651,7 @@ dev = [
 
 [[package]]
 name = "v2e-product"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "product" }
 dependencies = [
     { name = "httpx" },
@@ -1702,7 +1702,7 @@ requires-dist = [{ name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4"
 
 [[package]]
 name = "v2e-release-gate"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "release-gate" }
 dependencies = [
     { name = "fastapi" },
@@ -1743,7 +1743,7 @@ dev = [
 
 [[package]]
 name = "v2e-voice-intake"
-version = "0.0.1"
+version = "0.1.1"
 source = { editable = "voice-intake" }
 dependencies = [
     { name = "fastapi" },

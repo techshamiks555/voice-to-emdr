@@ -1,6 +1,6 @@
 [project]
 name = "v2e-agent-harness"
-version = "0.1.0"
+version = "0.1.1"
 description = "Agent Harness: part of the Voice-to-eMDR demonstration prototype"
 readme = "README.md"
 license = "AGPL-3.0-or-later"

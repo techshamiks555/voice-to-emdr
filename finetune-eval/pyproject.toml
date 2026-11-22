@@ -1,6 +1,6 @@
 [project]
 name = "v2e-finetune-eval"
-version = "0.0.1"
+version = "0.1.1"
 description = "Fine-Tune and Eval: part of the Voice-to-eMDR demonstration prototype"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
