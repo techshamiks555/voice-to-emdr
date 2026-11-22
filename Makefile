@@ -17,13 +17,10 @@ STATS := finetune-eval/src/finetune_eval/judge.py finetune-eval/src/finetune_eva
 	finetune-eval/src/finetune_eval/coding_report.py agent-harness/src/agent_harness/context.py \
 	agent-harness/src/agent_harness/report.py release-gate/src/release_gate/rules.py \
 	release-gate/src/release_gate/validate.py release-gate/src/release_gate/report.py \
-	voice-intake/src/voice_intake/wer.py voice-intake/src/voice_intake/report.py
+	voice-intake/src/voice_intake/wer.py voice-intake/src/voice_intake/report.py \
+	product/src/voice_to_emdr/sweep.py product/src/voice_to_emdr/golden.py
 TYPED := $(foreach d,$(TEST_DIRS),$(if $(filter packages/%,$(d)),$(d)/src,)) \
 	$(foreach f,$(STATS),$(if $(filter $(firstword $(subst /, ,$(f))),$(TEST_DIRS)),$(f),))
-
-define not_built
-	@echo "$(1): not built yet ($(2)). See .private/BUILD_STATE.md." >&2; exit 2
-endef
 
 .PHONY: help setup data test ledgers claims-check aims-check audit-verify diagrams demos e2e \
 	workbench split-check split site-export cv-export verify secret-scan

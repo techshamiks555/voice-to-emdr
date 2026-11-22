@@ -1,16 +1,19 @@
 """The recorded product run: one live synthetic call, then the Workbench steps in a browser.
 
-Run from the product folder (needs Ollama, podman or docker, and the `browser` extra):
+Run from the product folder (needs Ollama with the pinned extraction model, podman or
+docker, and the `browser` extra):
 
-    uv run python demo/record_run.py --card card-5-0046
+    uv run python demo/record_run.py --card card-5-0054
 
-It prints every stage with its time and model use (the terminal half of the demo,
-recorded with asciinema from demo/demo.sh), then drives a headless browser through the
-Workbench and saves the video as demo/workbench.webm: sign-in at the sandbox OIDC
-provider, the case page with evidence and the rule-derived triage, an export refused
-before signing, the approval signature after a fresh sign-in, and the export to the local
-eMDR mock. The signer is a fixture account labelled as scripted, in a throwaway
-database. Every call and case here is synthetic; nothing leaves the machine.
+The caller is scripted: it answers from its synthetic card, so what the call contains is
+known. The extraction model runs live. The script prints every stage with its time and
+model use (the terminal half of the demo, recorded with asciinema from demo/demo.sh), then
+drives a headless browser through the Workbench and saves the video as
+demo/workbench.webm: sign-in at the sandbox OIDC provider, the case page with evidence and
+the rule-derived triage, an export refused before signing, the approval signature after a
+fresh sign-in, and the export to the local eMDR mock. The signer is a fixture account
+labelled as scripted, in a throwaway database. Every call and case here is synthetic;
+nothing leaves the machine.
 """
 
 from __future__ import annotations
@@ -67,9 +70,14 @@ def browser_steps(wb: Workbench, rid: str, video_dir: Path) -> dict[str, int]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--card", default="card-5-0046")
+    ap.add_argument("--card", default="card-5-0054")
     ap.add_argument("--replay", action="store_true", help="replay model calls from the cache")
-    ap.add_argument("--scripted-caller", action="store_true", help="scripted caller, no model")
+    ap.add_argument(
+        "--model-caller",
+        dest="scripted_caller",
+        action="store_false",
+        help="simulated model caller instead of the scripted caller that answers from the card",
+    )
     args = ap.parse_args()
     run = run_card(args.card, scripted_caller=args.scripted_caller, offline=args.replay)
     with tempfile.TemporaryDirectory() as tmp, Workbench(Path(tmp) / "runtime") as wb:

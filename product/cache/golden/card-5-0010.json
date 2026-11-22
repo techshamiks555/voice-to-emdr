@@ -1,0 +1,3411 @@
+{
+ "agent_snapshot": "ollama/qwen3:4b@sha256:359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M",
+ "caller": "scripted",
+ "card_id": "card-5-0010",
+ "case": {
+  "aware_at": "2026-02-25T09:53:00Z",
+  "case_id": "card-5-0010",
+  "codes": [
+   {
+    "annex": "A",
+    "code": "A141204",
+    "confidence": 1.0,
+    "evidence": [
+     {
+      "end_ms": 237520,
+      "quote": "Well, the pump stopped delivering insulin overnight and showed no alarm.",
+      "start_ms": 230920,
+      "utterance_id": "u039"
+     }
+    ],
+    "ontology_version": "0.1.0",
+    "source": "ai",
+    "status": "proposed"
+   },
+   {
+    "annex": "A",
+    "code": "A141203",
+    "confidence": 0.5,
+    "evidence": [
+     {
+      "end_ms": 237520,
+      "quote": "Well, the pump stopped delivering insulin overnight and showed no alarm.",
+      "start_ms": 230920,
+      "utterance_id": "u039"
+     }
+    ],
+    "ontology_version": "0.1.0",
+    "source": "ai",
+    "status": "proposed"
+   },
+   {
+    "annex": "A",
+    "code": "A160102",
+    "confidence": 0.3333,
+    "evidence": [
+     {
+      "end_ms": 237520,
+      "quote": "Well, the pump stopped delivering insulin overnight and showed no alarm.",
+      "start_ms": 230920,
+      "utterance_id": "u039"
+     }
+    ],
+    "ontology_version": "0.1.0",
+    "source": "ai",
+    "status": "proposed"
+   }
+  ],
+  "device": {
+   "available_for_evaluation": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "brand_name": {
+    "evidence": [
+     {
+      "end_ms": 135100,
+      "quote": "Demo Delta",
+      "start_ms": 134040,
+      "utterance_id": "u019"
+     }
+    ],
+    "note": "",
+    "source": "ai",
+    "status": "grounded",
+    "value": "Demo Delta"
+   },
+   "common_name": {
+    "evidence": [
+     {
+      "end_ms": 143480,
+      "quote": "insulin pump",
+      "start_ms": 142300,
+      "utterance_id": "u021"
+     }
+    ],
+    "note": "",
+    "source": "ai",
+    "status": "grounded",
+    "value": "insulin pump"
+   },
+   "lot_number": {
+    "evidence": [
+     {
+      "end_ms": 177640,
+      "quote": "L R three five two three nine.",
+      "start_ms": 174080,
+      "utterance_id": "u027"
+     }
+    ],
+    "note": "",
+    "source": "ai",
+    "status": "grounded",
+    "value": "LR35239"
+   },
+   "manufacturer": {
+    "evidence": [
+     {
+      "end_ms": 272140,
+      "quote": "Demo Devices (fictional)",
+      "start_ms": 270140,
+      "utterance_id": "u045"
+     }
+    ],
+    "note": "",
+    "source": "ai",
+    "status": "grounded",
+    "value": "Demo Devices (fictional)"
+   },
+   "model_number": {
+    "evidence": [
+     {
+      "end_ms": 155940,
+      "quote": "M N four two zero seven",
+      "start_ms": 152960,
+      "utterance_id": "u023"
+     }
+    ],
+    "note": "written form of the spoken identifier 'M N four two zero seven'",
+    "source": "ai",
+    "status": "grounded",
+    "value": "MN4207"
+   },
+   "operator": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "product_code": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "serial_number": {
+    "evidence": [
+     {
+      "end_ms": 198380,
+      "quote": "S N seven eight two three four two",
+      "start_ms": 194280,
+      "utterance_id": "u031"
+     }
+    ],
+    "note": "written form of the spoken identifier 'S N seven eight two three four two'",
+    "source": "ai",
+    "status": "grounded",
+    "value": "SN782342"
+   },
+   "udi": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   }
+  },
+  "event": {
+   "death": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "description": {
+    "evidence": [
+     {
+      "end_ms": 237520,
+      "quote": "Well, the pump stopped delivering insulin overnight and showed no alarm.",
+      "start_ms": 230920,
+      "utterance_id": "u039"
+     }
+    ],
+    "note": "",
+    "source": "ai",
+    "status": "grounded",
+    "value": "Well, the pump stopped delivering insulin overnight and showed no alarm."
+   },
+   "event_date": {
+    "evidence": [
+     {
+      "end_ms": 215160,
+      "quote": "February 5, 2026.",
+      "start_ms": 213480,
+      "utterance_id": "u035"
+     }
+    ],
+    "note": "",
+    "source": "ai",
+    "status": "grounded",
+    "value": "2026-02-05"
+   },
+   "hospitalization": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "intervention_to_prevent_impairment": {
+    "evidence": [
+     {
+      "end_ms": 112340,
+      "quote": "No",
+      "start_ms": 111900,
+      "utterance_id": "u015"
+     }
+    ],
+    "note": "",
+    "source": "ai",
+    "status": "grounded",
+    "value": false
+   },
+   "life_threatening": {
+    "evidence": [
+     {
+      "end_ms": 71240,
+      "quote": "No, it was never life threatening.",
+      "start_ms": 67860,
+      "utterance_id": "u009"
+     }
+    ],
+    "note": "",
+    "source": "ai",
+    "status": "grounded",
+    "value": false
+   },
+   "malfunction": {
+    "evidence": [
+     {
+      "end_ms": 123080,
+      "quote": "Yes",
+      "start_ms": 122600,
+      "utterance_id": "u017"
+     }
+    ],
+    "note": "",
+    "source": "ai",
+    "status": "grounded",
+    "value": true
+   },
+   "ongoing_emergency": {
+    "evidence": [
+     {
+      "end_ms": 36900,
+      "quote": "nobody is in danger right now.",
+      "start_ms": 33680,
+      "utterance_id": "u003"
+     }
+    ],
+    "note": "",
+    "source": "ai",
+    "status": "grounded",
+    "value": false
+   },
+   "permanent_impairment": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   }
+  },
+  "patient": {
+   "age_years": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "sex": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "weight_kg": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   }
+  },
+  "reporter": {
+   "health_professional": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "occupation": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   }
+  },
+  "synthetic": true,
+  "triage": null
+ },
+ "codes": [
+  "A141204",
+  "A141203",
+  "A160102"
+ ],
+ "config_hash": "149c7c969a199672",
+ "context": {
+  "remedial_action_recorded": false
+ },
+ "deadline_utc": "2026-03-27T23:59:59+00:00",
+ "escalated": false,
+ "expected_category": "thirty_day",
+ "git_commit": "d292e49d22be",
+ "grounded_facts": 12,
+ "rule_path": [
+  "H2",
+  "H1"
+ ],
+ "run_date": "2026-11-22T01:32:22Z",
+ "snapshot": "ollama/qwen3:4b@sha256:359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M",
+ "stages": [
+  {
+   "detail": {
+    "cached": 20,
+    "calls": 20,
+    "input_tokens": 3386,
+    "model_seconds": 13.521,
+    "output_tokens": 428
+   },
+   "name": "voice intake (simulated call, grounded extraction)",
+   "seconds": 0.236
+  },
+  {
+   "detail": {
+    "codes": [
+     "A141204",
+     "A141203",
+     "A160102"
+    ]
+   },
+   "name": "code suggestion (ontology-studio, hybrid retrieval)",
+   "seconds": 1.101
+  },
+  {
+   "detail": {
+    "category": "needs_human"
+   },
+   "name": "triage (mdrkit rule engine, rule-derived)",
+   "seconds": 0.003
+  }
+ ],
+ "synthetic": true,
+ "transcript": {
+  "audio_sha256": null,
+  "call_id": "card-5-0010",
+  "synthetic": true,
+  "utterances": [
+   {
+    "end_ms": 25540,
+    "speaker": "agent",
+    "start_ms": 500,
+    "text": "Before we start: this is a demonstration system, not a real reporting line. Nothing you say is sent to the FDA or any other regulator. If you or anyone else is in an emergency right now, please hang up and contact your local emergency services.",
+    "utterance_id": "u001",
+    "words": [
+     {
+      "end_ms": 1060,
+      "start_ms": 500,
+      "text": "Before"
+     },
+     {
+      "end_ms": 1520,
+      "start_ms": 1120,
+      "text": "we"
+     },
+     {
+      "end_ms": 2140,
+      "start_ms": 1580,
+      "text": "start:"
+     },
+     {
+      "end_ms": 2680,
+      "start_ms": 2200,
+      "text": "this"
+     },
+     {
+      "end_ms": 3140,
+      "start_ms": 2740,
+      "text": "is"
+     },
+     {
+      "end_ms": 3560,
+      "start_ms": 3200,
+      "text": "a"
+     },
+     {
+      "end_ms": 4460,
+      "start_ms": 3620,
+      "text": "demonstration"
+     },
+     {
+      "end_ms": 5120,
+      "start_ms": 4520,
+      "text": "system,"
+     },
+     {
+      "end_ms": 5620,
+      "start_ms": 5180,
+      "text": "not"
+     },
+     {
+      "end_ms": 6040,
+      "start_ms": 5680,
+      "text": "a"
+     },
+     {
+      "end_ms": 6580,
+      "start_ms": 6100,
+      "text": "real"
+     },
+     {
+      "end_ms": 7320,
+      "start_ms": 6640,
+      "text": "reporting"
+     },
+     {
+      "end_ms": 7900,
+      "start_ms": 7380,
+      "text": "line."
+     },
+     {
+      "end_ms": 8560,
+      "start_ms": 7960,
+      "text": "Nothing"
+     },
+     {
+      "end_ms": 9060,
+      "start_ms": 8620,
+      "text": "you"
+     },
+     {
+      "end_ms": 9560,
+      "start_ms": 9120,
+      "text": "say"
+     },
+     {
+      "end_ms": 10020,
+      "start_ms": 9620,
+      "text": "is"
+     },
+     {
+      "end_ms": 10560,
+      "start_ms": 10080,
+      "text": "sent"
+     },
+     {
+      "end_ms": 11020,
+      "start_ms": 10620,
+      "text": "to"
+     },
+     {
+      "end_ms": 11520,
+      "start_ms": 11080,
+      "text": "the"
+     },
+     {
+      "end_ms": 12020,
+      "start_ms": 11580,
+      "text": "FDA"
+     },
+     {
+      "end_ms": 12480,
+      "start_ms": 12080,
+      "text": "or"
+     },
+     {
+      "end_ms": 12980,
+      "start_ms": 12540,
+      "text": "any"
+     },
+     {
+      "end_ms": 13560,
+      "start_ms": 13040,
+      "text": "other"
+     },
+     {
+      "end_ms": 14340,
+      "start_ms": 13620,
+      "text": "regulator."
+     },
+     {
+      "end_ms": 14800,
+      "start_ms": 14400,
+      "text": "If"
+     },
+     {
+      "end_ms": 15300,
+      "start_ms": 14860,
+      "text": "you"
+     },
+     {
+      "end_ms": 15760,
+      "start_ms": 15360,
+      "text": "or"
+     },
+     {
+      "end_ms": 16380,
+      "start_ms": 15820,
+      "text": "anyone"
+     },
+     {
+      "end_ms": 16920,
+      "start_ms": 16440,
+      "text": "else"
+     },
+     {
+      "end_ms": 17380,
+      "start_ms": 16980,
+      "text": "is"
+     },
+     {
+      "end_ms": 17840,
+      "start_ms": 17440,
+      "text": "in"
+     },
+     {
+      "end_ms": 18300,
+      "start_ms": 17900,
+      "text": "an"
+     },
+     {
+      "end_ms": 19040,
+      "start_ms": 18360,
+      "text": "emergency"
+     },
+     {
+      "end_ms": 19620,
+      "start_ms": 19100,
+      "text": "right"
+     },
+     {
+      "end_ms": 20160,
+      "start_ms": 19680,
+      "text": "now,"
+     },
+     {
+      "end_ms": 20780,
+      "start_ms": 20220,
+      "text": "please"
+     },
+     {
+      "end_ms": 21320,
+      "start_ms": 20840,
+      "text": "hang"
+     },
+     {
+      "end_ms": 21780,
+      "start_ms": 21380,
+      "text": "up"
+     },
+     {
+      "end_ms": 22280,
+      "start_ms": 21840,
+      "text": "and"
+     },
+     {
+      "end_ms": 22940,
+      "start_ms": 22340,
+      "text": "contact"
+     },
+     {
+      "end_ms": 23480,
+      "start_ms": 23000,
+      "text": "your"
+     },
+     {
+      "end_ms": 24060,
+      "start_ms": 23540,
+      "text": "local"
+     },
+     {
+      "end_ms": 24800,
+      "start_ms": 24120,
+      "text": "emergency"
+     },
+     {
+      "end_ms": 25540,
+      "start_ms": 24860,
+      "text": "services."
+     }
+    ]
+   },
+   {
+    "end_ms": 32420,
+    "speaker": "agent",
+    "start_ms": 26300,
+    "text": "Is anyone in danger or having a medical emergency right now?",
+    "utterance_id": "u002",
+    "words": [
+     {
+      "end_ms": 26700,
+      "start_ms": 26300,
+      "text": "Is"
+     },
+     {
+      "end_ms": 27320,
+      "start_ms": 26760,
+      "text": "anyone"
+     },
+     {
+      "end_ms": 27780,
+      "start_ms": 27380,
+      "text": "in"
+     },
+     {
+      "end_ms": 28400,
+      "start_ms": 27840,
+      "text": "danger"
+     },
+     {
+      "end_ms": 28860,
+      "start_ms": 28460,
+      "text": "or"
+     },
+     {
+      "end_ms": 29480,
+      "start_ms": 28920,
+      "text": "having"
+     },
+     {
+      "end_ms": 29900,
+      "start_ms": 29540,
+      "text": "a"
+     },
+     {
+      "end_ms": 30560,
+      "start_ms": 29960,
+      "text": "medical"
+     },
+     {
+      "end_ms": 31300,
+      "start_ms": 30620,
+      "text": "emergency"
+     },
+     {
+      "end_ms": 31880,
+      "start_ms": 31360,
+      "text": "right"
+     },
+     {
+      "end_ms": 32420,
+      "start_ms": 31940,
+      "text": "now?"
+     }
+    ]
+   },
+   {
+    "end_ms": 36900,
+    "speaker": "caller",
+    "start_ms": 33180,
+    "text": "No, nobody is in danger right now.",
+    "utterance_id": "u003",
+    "words": [
+     {
+      "end_ms": 33620,
+      "start_ms": 33180,
+      "text": "No,"
+     },
+     {
+      "end_ms": 34240,
+      "start_ms": 33680,
+      "text": "nobody"
+     },
+     {
+      "end_ms": 34700,
+      "start_ms": 34300,
+      "text": "is"
+     },
+     {
+      "end_ms": 35160,
+      "start_ms": 34760,
+      "text": "in"
+     },
+     {
+      "end_ms": 35780,
+      "start_ms": 35220,
+      "text": "danger"
+     },
+     {
+      "end_ms": 36360,
+      "start_ms": 35840,
+      "text": "right"
+     },
+     {
+      "end_ms": 36900,
+      "start_ms": 36420,
+      "text": "now."
+     }
+    ]
+   },
+   {
+    "end_ms": 45160,
+    "speaker": "agent",
+    "start_ms": 37660,
+    "text": "I am sorry to ask this. Did anyone die in connection with this event?",
+    "utterance_id": "u004",
+    "words": [
+     {
+      "end_ms": 38020,
+      "start_ms": 37660,
+      "text": "I"
+     },
+     {
+      "end_ms": 38480,
+      "start_ms": 38080,
+      "text": "am"
+     },
+     {
+      "end_ms": 39060,
+      "start_ms": 38540,
+      "text": "sorry"
+     },
+     {
+      "end_ms": 39520,
+      "start_ms": 39120,
+      "text": "to"
+     },
+     {
+      "end_ms": 40020,
+      "start_ms": 39580,
+      "text": "ask"
+     },
+     {
+      "end_ms": 40600,
+      "start_ms": 40080,
+      "text": "this."
+     },
+     {
+      "end_ms": 41100,
+      "start_ms": 40660,
+      "text": "Did"
+     },
+     {
+      "end_ms": 41720,
+      "start_ms": 41160,
+      "text": "anyone"
+     },
+     {
+      "end_ms": 42220,
+      "start_ms": 41780,
+      "text": "die"
+     },
+     {
+      "end_ms": 42680,
+      "start_ms": 42280,
+      "text": "in"
+     },
+     {
+      "end_ms": 43460,
+      "start_ms": 42740,
+      "text": "connection"
+     },
+     {
+      "end_ms": 44000,
+      "start_ms": 43520,
+      "text": "with"
+     },
+     {
+      "end_ms": 44540,
+      "start_ms": 44060,
+      "text": "this"
+     },
+     {
+      "end_ms": 45160,
+      "start_ms": 44600,
+      "text": "event?"
+     }
+    ]
+   },
+   {
+    "end_ms": 49180,
+    "speaker": "caller",
+    "start_ms": 45920,
+    "text": "I'm sorry, I really don't know.",
+    "utterance_id": "u005",
+    "words": [
+     {
+      "end_ms": 46360,
+      "start_ms": 45920,
+      "text": "I'm"
+     },
+     {
+      "end_ms": 46980,
+      "start_ms": 46420,
+      "text": "sorry,"
+     },
+     {
+      "end_ms": 47400,
+      "start_ms": 47040,
+      "text": "I"
+     },
+     {
+      "end_ms": 48020,
+      "start_ms": 47460,
+      "text": "really"
+     },
+     {
+      "end_ms": 48600,
+      "start_ms": 48080,
+      "text": "don't"
+     },
+     {
+      "end_ms": 49180,
+      "start_ms": 48660,
+      "text": "know."
+     }
+    ]
+   },
+   {
+    "end_ms": 57440,
+    "speaker": "agent",
+    "start_ms": 49940,
+    "text": "I am sorry to ask this. Did anyone die in connection with this event?",
+    "utterance_id": "u006",
+    "words": [
+     {
+      "end_ms": 50300,
+      "start_ms": 49940,
+      "text": "I"
+     },
+     {
+      "end_ms": 50760,
+      "start_ms": 50360,
+      "text": "am"
+     },
+     {
+      "end_ms": 51340,
+      "start_ms": 50820,
+      "text": "sorry"
+     },
+     {
+      "end_ms": 51800,
+      "start_ms": 51400,
+      "text": "to"
+     },
+     {
+      "end_ms": 52300,
+      "start_ms": 51860,
+      "text": "ask"
+     },
+     {
+      "end_ms": 52880,
+      "start_ms": 52360,
+      "text": "this."
+     },
+     {
+      "end_ms": 53380,
+      "start_ms": 52940,
+      "text": "Did"
+     },
+     {
+      "end_ms": 54000,
+      "start_ms": 53440,
+      "text": "anyone"
+     },
+     {
+      "end_ms": 54500,
+      "start_ms": 54060,
+      "text": "die"
+     },
+     {
+      "end_ms": 54960,
+      "start_ms": 54560,
+      "text": "in"
+     },
+     {
+      "end_ms": 55740,
+      "start_ms": 55020,
+      "text": "connection"
+     },
+     {
+      "end_ms": 56280,
+      "start_ms": 55800,
+      "text": "with"
+     },
+     {
+      "end_ms": 56820,
+      "start_ms": 56340,
+      "text": "this"
+     },
+     {
+      "end_ms": 57440,
+      "start_ms": 56880,
+      "text": "event?"
+     }
+    ]
+   },
+   {
+    "end_ms": 61460,
+    "speaker": "caller",
+    "start_ms": 58200,
+    "text": "I'm sorry, I really don't know.",
+    "utterance_id": "u007",
+    "words": [
+     {
+      "end_ms": 58640,
+      "start_ms": 58200,
+      "text": "I'm"
+     },
+     {
+      "end_ms": 59260,
+      "start_ms": 58700,
+      "text": "sorry,"
+     },
+     {
+      "end_ms": 59680,
+      "start_ms": 59320,
+      "text": "I"
+     },
+     {
+      "end_ms": 60300,
+      "start_ms": 59740,
+      "text": "really"
+     },
+     {
+      "end_ms": 60880,
+      "start_ms": 60360,
+      "text": "don't"
+     },
+     {
+      "end_ms": 61460,
+      "start_ms": 60940,
+      "text": "know."
+     }
+    ]
+   },
+   {
+    "end_ms": 67100,
+    "speaker": "agent",
+    "start_ms": 62220,
+    "text": "At any point, was the person's life in danger?",
+    "utterance_id": "u008",
+    "words": [
+     {
+      "end_ms": 62620,
+      "start_ms": 62220,
+      "text": "At"
+     },
+     {
+      "end_ms": 63120,
+      "start_ms": 62680,
+      "text": "any"
+     },
+     {
+      "end_ms": 63740,
+      "start_ms": 63180,
+      "text": "point,"
+     },
+     {
+      "end_ms": 64240,
+      "start_ms": 63800,
+      "text": "was"
+     },
+     {
+      "end_ms": 64740,
+      "start_ms": 64300,
+      "text": "the"
+     },
+     {
+      "end_ms": 65440,
+      "start_ms": 64800,
+      "text": "person's"
+     },
+     {
+      "end_ms": 65980,
+      "start_ms": 65500,
+      "text": "life"
+     },
+     {
+      "end_ms": 66440,
+      "start_ms": 66040,
+      "text": "in"
+     },
+     {
+      "end_ms": 67100,
+      "start_ms": 66500,
+      "text": "danger?"
+     }
+    ]
+   },
+   {
+    "end_ms": 71240,
+    "speaker": "caller",
+    "start_ms": 67860,
+    "text": "No, it was never life threatening.",
+    "utterance_id": "u009",
+    "words": [
+     {
+      "end_ms": 68300,
+      "start_ms": 67860,
+      "text": "No,"
+     },
+     {
+      "end_ms": 68760,
+      "start_ms": 68360,
+      "text": "it"
+     },
+     {
+      "end_ms": 69260,
+      "start_ms": 68820,
+      "text": "was"
+     },
+     {
+      "end_ms": 69840,
+      "start_ms": 69320,
+      "text": "never"
+     },
+     {
+      "end_ms": 70380,
+      "start_ms": 69900,
+      "text": "life"
+     },
+     {
+      "end_ms": 71240,
+      "start_ms": 70440,
+      "text": "threatening."
+     }
+    ]
+   },
+   {
+    "end_ms": 81560,
+    "speaker": "agent",
+    "start_ms": 72000,
+    "text": "Did the event cause any lasting harm or permanent damage to the person's body or its functions?",
+    "utterance_id": "u010",
+    "words": [
+     {
+      "end_ms": 72440,
+      "start_ms": 72000,
+      "text": "Did"
+     },
+     {
+      "end_ms": 72940,
+      "start_ms": 72500,
+      "text": "the"
+     },
+     {
+      "end_ms": 73520,
+      "start_ms": 73000,
+      "text": "event"
+     },
+     {
+      "end_ms": 74100,
+      "start_ms": 73580,
+      "text": "cause"
+     },
+     {
+      "end_ms": 74600,
+      "start_ms": 74160,
+      "text": "any"
+     },
+     {
+      "end_ms": 75260,
+      "start_ms": 74660,
+      "text": "lasting"
+     },
+     {
+      "end_ms": 75800,
+      "start_ms": 75320,
+      "text": "harm"
+     },
+     {
+      "end_ms": 76260,
+      "start_ms": 75860,
+      "text": "or"
+     },
+     {
+      "end_ms": 77000,
+      "start_ms": 76320,
+      "text": "permanent"
+     },
+     {
+      "end_ms": 77620,
+      "start_ms": 77060,
+      "text": "damage"
+     },
+     {
+      "end_ms": 78080,
+      "start_ms": 77680,
+      "text": "to"
+     },
+     {
+      "end_ms": 78580,
+      "start_ms": 78140,
+      "text": "the"
+     },
+     {
+      "end_ms": 79280,
+      "start_ms": 78640,
+      "text": "person's"
+     },
+     {
+      "end_ms": 79820,
+      "start_ms": 79340,
+      "text": "body"
+     },
+     {
+      "end_ms": 80280,
+      "start_ms": 79880,
+      "text": "or"
+     },
+     {
+      "end_ms": 80780,
+      "start_ms": 80340,
+      "text": "its"
+     },
+     {
+      "end_ms": 81560,
+      "start_ms": 80840,
+      "text": "functions?"
+     }
+    ]
+   },
+   {
+    "end_ms": 85580,
+    "speaker": "caller",
+    "start_ms": 82320,
+    "text": "I'm sorry, I really don't know.",
+    "utterance_id": "u011",
+    "words": [
+     {
+      "end_ms": 82760,
+      "start_ms": 82320,
+      "text": "I'm"
+     },
+     {
+      "end_ms": 83380,
+      "start_ms": 82820,
+      "text": "sorry,"
+     },
+     {
+      "end_ms": 83800,
+      "start_ms": 83440,
+      "text": "I"
+     },
+     {
+      "end_ms": 84420,
+      "start_ms": 83860,
+      "text": "really"
+     },
+     {
+      "end_ms": 85000,
+      "start_ms": 84480,
+      "text": "don't"
+     },
+     {
+      "end_ms": 85580,
+      "start_ms": 85060,
+      "text": "know."
+     }
+    ]
+   },
+   {
+    "end_ms": 95900,
+    "speaker": "agent",
+    "start_ms": 86340,
+    "text": "Did the event cause any lasting harm or permanent damage to the person's body or its functions?",
+    "utterance_id": "u012",
+    "words": [
+     {
+      "end_ms": 86780,
+      "start_ms": 86340,
+      "text": "Did"
+     },
+     {
+      "end_ms": 87280,
+      "start_ms": 86840,
+      "text": "the"
+     },
+     {
+      "end_ms": 87860,
+      "start_ms": 87340,
+      "text": "event"
+     },
+     {
+      "end_ms": 88440,
+      "start_ms": 87920,
+      "text": "cause"
+     },
+     {
+      "end_ms": 88940,
+      "start_ms": 88500,
+      "text": "any"
+     },
+     {
+      "end_ms": 89600,
+      "start_ms": 89000,
+      "text": "lasting"
+     },
+     {
+      "end_ms": 90140,
+      "start_ms": 89660,
+      "text": "harm"
+     },
+     {
+      "end_ms": 90600,
+      "start_ms": 90200,
+      "text": "or"
+     },
+     {
+      "end_ms": 91340,
+      "start_ms": 90660,
+      "text": "permanent"
+     },
+     {
+      "end_ms": 91960,
+      "start_ms": 91400,
+      "text": "damage"
+     },
+     {
+      "end_ms": 92420,
+      "start_ms": 92020,
+      "text": "to"
+     },
+     {
+      "end_ms": 92920,
+      "start_ms": 92480,
+      "text": "the"
+     },
+     {
+      "end_ms": 93620,
+      "start_ms": 92980,
+      "text": "person's"
+     },
+     {
+      "end_ms": 94160,
+      "start_ms": 93680,
+      "text": "body"
+     },
+     {
+      "end_ms": 94620,
+      "start_ms": 94220,
+      "text": "or"
+     },
+     {
+      "end_ms": 95120,
+      "start_ms": 94680,
+      "text": "its"
+     },
+     {
+      "end_ms": 95900,
+      "start_ms": 95180,
+      "text": "functions?"
+     }
+    ]
+   },
+   {
+    "end_ms": 99920,
+    "speaker": "caller",
+    "start_ms": 96660,
+    "text": "I'm sorry, I really don't know.",
+    "utterance_id": "u013",
+    "words": [
+     {
+      "end_ms": 97100,
+      "start_ms": 96660,
+      "text": "I'm"
+     },
+     {
+      "end_ms": 97720,
+      "start_ms": 97160,
+      "text": "sorry,"
+     },
+     {
+      "end_ms": 98140,
+      "start_ms": 97780,
+      "text": "I"
+     },
+     {
+      "end_ms": 98760,
+      "start_ms": 98200,
+      "text": "really"
+     },
+     {
+      "end_ms": 99340,
+      "start_ms": 98820,
+      "text": "don't"
+     },
+     {
+      "end_ms": 99920,
+      "start_ms": 99400,
+      "text": "know."
+     }
+    ]
+   },
+   {
+    "end_ms": 111140,
+    "speaker": "agent",
+    "start_ms": 100680,
+    "text": "Did the person need medical or surgical treatment because of this event, for example to prevent lasting harm?",
+    "utterance_id": "u014",
+    "words": [
+     {
+      "end_ms": 101120,
+      "start_ms": 100680,
+      "text": "Did"
+     },
+     {
+      "end_ms": 101620,
+      "start_ms": 101180,
+      "text": "the"
+     },
+     {
+      "end_ms": 102240,
+      "start_ms": 101680,
+      "text": "person"
+     },
+     {
+      "end_ms": 102780,
+      "start_ms": 102300,
+      "text": "need"
+     },
+     {
+      "end_ms": 103440,
+      "start_ms": 102840,
+      "text": "medical"
+     },
+     {
+      "end_ms": 103900,
+      "start_ms": 103500,
+      "text": "or"
+     },
+     {
+      "end_ms": 104600,
+      "start_ms": 103960,
+      "text": "surgical"
+     },
+     {
+      "end_ms": 105340,
+      "start_ms": 104660,
+      "text": "treatment"
+     },
+     {
+      "end_ms": 106000,
+      "start_ms": 105400,
+      "text": "because"
+     },
+     {
+      "end_ms": 106460,
+      "start_ms": 106060,
+      "text": "of"
+     },
+     {
+      "end_ms": 107000,
+      "start_ms": 106520,
+      "text": "this"
+     },
+     {
+      "end_ms": 107620,
+      "start_ms": 107060,
+      "text": "event,"
+     },
+     {
+      "end_ms": 108120,
+      "start_ms": 107680,
+      "text": "for"
+     },
+     {
+      "end_ms": 108780,
+      "start_ms": 108180,
+      "text": "example"
+     },
+     {
+      "end_ms": 109240,
+      "start_ms": 108840,
+      "text": "to"
+     },
+     {
+      "end_ms": 109900,
+      "start_ms": 109300,
+      "text": "prevent"
+     },
+     {
+      "end_ms": 110560,
+      "start_ms": 109960,
+      "text": "lasting"
+     },
+     {
+      "end_ms": 111140,
+      "start_ms": 110620,
+      "text": "harm?"
+     }
+    ]
+   },
+   {
+    "end_ms": 114860,
+    "speaker": "caller",
+    "start_ms": 111900,
+    "text": "No, nobody needed any treatment.",
+    "utterance_id": "u015",
+    "words": [
+     {
+      "end_ms": 112340,
+      "start_ms": 111900,
+      "text": "No,"
+     },
+     {
+      "end_ms": 112960,
+      "start_ms": 112400,
+      "text": "nobody"
+     },
+     {
+      "end_ms": 113580,
+      "start_ms": 113020,
+      "text": "needed"
+     },
+     {
+      "end_ms": 114080,
+      "start_ms": 113640,
+      "text": "any"
+     },
+     {
+      "end_ms": 114860,
+      "start_ms": 114140,
+      "text": "treatment."
+     }
+    ]
+   },
+   {
+    "end_ms": 121840,
+    "speaker": "agent",
+    "start_ms": 115620,
+    "text": "Did the device fail to work the way it is supposed to?",
+    "utterance_id": "u016",
+    "words": [
+     {
+      "end_ms": 116060,
+      "start_ms": 115620,
+      "text": "Did"
+     },
+     {
+      "end_ms": 116560,
+      "start_ms": 116120,
+      "text": "the"
+     },
+     {
+      "end_ms": 117180,
+      "start_ms": 116620,
+      "text": "device"
+     },
+     {
+      "end_ms": 117720,
+      "start_ms": 117240,
+      "text": "fail"
+     },
+     {
+      "end_ms": 118180,
+      "start_ms": 117780,
+      "text": "to"
+     },
+     {
+      "end_ms": 118720,
+      "start_ms": 118240,
+      "text": "work"
+     },
+     {
+      "end_ms": 119220,
+      "start_ms": 118780,
+      "text": "the"
+     },
+     {
+      "end_ms": 119720,
+      "start_ms": 119280,
+      "text": "way"
+     },
+     {
+      "end_ms": 120180,
+      "start_ms": 119780,
+      "text": "it"
+     },
+     {
+      "end_ms": 120640,
+      "start_ms": 120240,
+      "text": "is"
+     },
+     {
+      "end_ms": 121340,
+      "start_ms": 120700,
+      "text": "supposed"
+     },
+     {
+      "end_ms": 121840,
+      "start_ms": 121400,
+      "text": "to?"
+     }
+    ]
+   },
+   {
+    "end_ms": 126920,
+    "speaker": "caller",
+    "start_ms": 122600,
+    "text": "Yes, the insulin pump stopped delivering insulin.",
+    "utterance_id": "u017",
+    "words": [
+     {
+      "end_ms": 123080,
+      "start_ms": 122600,
+      "text": "Yes,"
+     },
+     {
+      "end_ms": 123580,
+      "start_ms": 123140,
+      "text": "the"
+     },
+     {
+      "end_ms": 124240,
+      "start_ms": 123640,
+      "text": "insulin"
+     },
+     {
+      "end_ms": 124780,
+      "start_ms": 124300,
+      "text": "pump"
+     },
+     {
+      "end_ms": 125440,
+      "start_ms": 124840,
+      "text": "stopped"
+     },
+     {
+      "end_ms": 126220,
+      "start_ms": 125500,
+      "text": "delivering"
+     },
+     {
+      "end_ms": 126920,
+      "start_ms": 126280,
+      "text": "insulin."
+     }
+    ]
+   },
+   {
+    "end_ms": 131860,
+    "speaker": "agent",
+    "start_ms": 127680,
+    "text": "What is the brand name of the device?",
+    "utterance_id": "u018",
+    "words": [
+     {
+      "end_ms": 128160,
+      "start_ms": 127680,
+      "text": "What"
+     },
+     {
+      "end_ms": 128620,
+      "start_ms": 128220,
+      "text": "is"
+     },
+     {
+      "end_ms": 129120,
+      "start_ms": 128680,
+      "text": "the"
+     },
+     {
+      "end_ms": 129700,
+      "start_ms": 129180,
+      "text": "brand"
+     },
+     {
+      "end_ms": 130240,
+      "start_ms": 129760,
+      "text": "name"
+     },
+     {
+      "end_ms": 130700,
+      "start_ms": 130300,
+      "text": "of"
+     },
+     {
+      "end_ms": 131200,
+      "start_ms": 130760,
+      "text": "the"
+     },
+     {
+      "end_ms": 131860,
+      "start_ms": 131260,
+      "text": "device?"
+     }
+    ]
+   },
+   {
+    "end_ms": 136340,
+    "speaker": "caller",
+    "start_ms": 132620,
+    "text": "It is the Demo Delta Insulin Pump.",
+    "utterance_id": "u019",
+    "words": [
+     {
+      "end_ms": 133020,
+      "start_ms": 132620,
+      "text": "It"
+     },
+     {
+      "end_ms": 133480,
+      "start_ms": 133080,
+      "text": "is"
+     },
+     {
+      "end_ms": 133980,
+      "start_ms": 133540,
+      "text": "the"
+     },
+     {
+      "end_ms": 134520,
+      "start_ms": 134040,
+      "text": "Demo"
+     },
+     {
+      "end_ms": 135100,
+      "start_ms": 134580,
+      "text": "Delta"
+     },
+     {
+      "end_ms": 135760,
+      "start_ms": 135160,
+      "text": "Insulin"
+     },
+     {
+      "end_ms": 136340,
+      "start_ms": 135820,
+      "text": "Pump."
+     }
+    ]
+   },
+   {
+    "end_ms": 140160,
+    "speaker": "agent",
+    "start_ms": 137100,
+    "text": "What kind of device is it?",
+    "utterance_id": "u020",
+    "words": [
+     {
+      "end_ms": 137580,
+      "start_ms": 137100,
+      "text": "What"
+     },
+     {
+      "end_ms": 138120,
+      "start_ms": 137640,
+      "text": "kind"
+     },
+     {
+      "end_ms": 138580,
+      "start_ms": 138180,
+      "text": "of"
+     },
+     {
+      "end_ms": 139200,
+      "start_ms": 138640,
+      "text": "device"
+     },
+     {
+      "end_ms": 139660,
+      "start_ms": 139260,
+      "text": "is"
+     },
+     {
+      "end_ms": 140160,
+      "start_ms": 139720,
+      "text": "it?"
+     }
+    ]
+   },
+   {
+    "end_ms": 143480,
+    "speaker": "caller",
+    "start_ms": 140920,
+    "text": "It is an insulin pump.",
+    "utterance_id": "u021",
+    "words": [
+     {
+      "end_ms": 141320,
+      "start_ms": 140920,
+      "text": "It"
+     },
+     {
+      "end_ms": 141780,
+      "start_ms": 141380,
+      "text": "is"
+     },
+     {
+      "end_ms": 142240,
+      "start_ms": 141840,
+      "text": "an"
+     },
+     {
+      "end_ms": 142900,
+      "start_ms": 142300,
+      "text": "insulin"
+     },
+     {
+      "end_ms": 143480,
+      "start_ms": 142960,
+      "text": "pump."
+     }
+    ]
+   },
+   {
+    "end_ms": 150040,
+    "speaker": "agent",
+    "start_ms": 144240,
+    "text": "What is the model number on the device or its label?",
+    "utterance_id": "u022",
+    "words": [
+     {
+      "end_ms": 144720,
+      "start_ms": 144240,
+      "text": "What"
+     },
+     {
+      "end_ms": 145180,
+      "start_ms": 144780,
+      "text": "is"
+     },
+     {
+      "end_ms": 145680,
+      "start_ms": 145240,
+      "text": "the"
+     },
+     {
+      "end_ms": 146260,
+      "start_ms": 145740,
+      "text": "model"
+     },
+     {
+      "end_ms": 146880,
+      "start_ms": 146320,
+      "text": "number"
+     },
+     {
+      "end_ms": 147340,
+      "start_ms": 146940,
+      "text": "on"
+     },
+     {
+      "end_ms": 147840,
+      "start_ms": 147400,
+      "text": "the"
+     },
+     {
+      "end_ms": 148460,
+      "start_ms": 147900,
+      "text": "device"
+     },
+     {
+      "end_ms": 148920,
+      "start_ms": 148520,
+      "text": "or"
+     },
+     {
+      "end_ms": 149420,
+      "start_ms": 148980,
+      "text": "its"
+     },
+     {
+      "end_ms": 150040,
+      "start_ms": 149480,
+      "text": "label?"
+     }
+    ]
+   },
+   {
+    "end_ms": 155940,
+    "speaker": "caller",
+    "start_ms": 150800,
+    "text": "The model number is M N four two zero seven.",
+    "utterance_id": "u023",
+    "words": [
+     {
+      "end_ms": 151240,
+      "start_ms": 150800,
+      "text": "The"
+     },
+     {
+      "end_ms": 151820,
+      "start_ms": 151300,
+      "text": "model"
+     },
+     {
+      "end_ms": 152440,
+      "start_ms": 151880,
+      "text": "number"
+     },
+     {
+      "end_ms": 152900,
+      "start_ms": 152500,
+      "text": "is"
+     },
+     {
+      "end_ms": 153320,
+      "start_ms": 152960,
+      "text": "M"
+     },
+     {
+      "end_ms": 153740,
+      "start_ms": 153380,
+      "text": "N"
+     },
+     {
+      "end_ms": 154280,
+      "start_ms": 153800,
+      "text": "four"
+     },
+     {
+      "end_ms": 154780,
+      "start_ms": 154340,
+      "text": "two"
+     },
+     {
+      "end_ms": 155320,
+      "start_ms": 154840,
+      "text": "zero"
+     },
+     {
+      "end_ms": 155940,
+      "start_ms": 155380,
+      "text": "seven."
+     }
+    ]
+   },
+   {
+    "end_ms": 162120,
+    "speaker": "agent",
+    "start_ms": 156700,
+    "text": "I have the model number as MN4207. Is that correct?",
+    "utterance_id": "u024",
+    "words": [
+     {
+      "end_ms": 157060,
+      "start_ms": 156700,
+      "text": "I"
+     },
+     {
+      "end_ms": 157600,
+      "start_ms": 157120,
+      "text": "have"
+     },
+     {
+      "end_ms": 158100,
+      "start_ms": 157660,
+      "text": "the"
+     },
+     {
+      "end_ms": 158680,
+      "start_ms": 158160,
+      "text": "model"
+     },
+     {
+      "end_ms": 159300,
+      "start_ms": 158740,
+      "text": "number"
+     },
+     {
+      "end_ms": 159760,
+      "start_ms": 159360,
+      "text": "as"
+     },
+     {
+      "end_ms": 160420,
+      "start_ms": 159820,
+      "text": "MN4207."
+     },
+     {
+      "end_ms": 160880,
+      "start_ms": 160480,
+      "text": "Is"
+     },
+     {
+      "end_ms": 161420,
+      "start_ms": 160940,
+      "text": "that"
+     },
+     {
+      "end_ms": 162120,
+      "start_ms": 161480,
+      "text": "correct?"
+     }
+    ]
+   },
+   {
+    "end_ms": 164600,
+    "speaker": "caller",
+    "start_ms": 162880,
+    "text": "Yes, that's right.",
+    "utterance_id": "u025",
+    "words": [
+     {
+      "end_ms": 163360,
+      "start_ms": 162880,
+      "text": "Yes,"
+     },
+     {
+      "end_ms": 163980,
+      "start_ms": 163420,
+      "text": "that's"
+     },
+     {
+      "end_ms": 164600,
+      "start_ms": 164040,
+      "text": "right."
+     }
+    ]
+   },
+   {
+    "end_ms": 171240,
+    "speaker": "agent",
+    "start_ms": 165360,
+    "text": "What is the lot number on the device or its packaging?",
+    "utterance_id": "u026",
+    "words": [
+     {
+      "end_ms": 165840,
+      "start_ms": 165360,
+      "text": "What"
+     },
+     {
+      "end_ms": 166300,
+      "start_ms": 165900,
+      "text": "is"
+     },
+     {
+      "end_ms": 166800,
+      "start_ms": 166360,
+      "text": "the"
+     },
+     {
+      "end_ms": 167300,
+      "start_ms": 166860,
+      "text": "lot"
+     },
+     {
+      "end_ms": 167920,
+      "start_ms": 167360,
+      "text": "number"
+     },
+     {
+      "end_ms": 168380,
+      "start_ms": 167980,
+      "text": "on"
+     },
+     {
+      "end_ms": 168880,
+      "start_ms": 168440,
+      "text": "the"
+     },
+     {
+      "end_ms": 169500,
+      "start_ms": 168940,
+      "text": "device"
+     },
+     {
+      "end_ms": 169960,
+      "start_ms": 169560,
+      "text": "or"
+     },
+     {
+      "end_ms": 170460,
+      "start_ms": 170020,
+      "text": "its"
+     },
+     {
+      "end_ms": 171240,
+      "start_ms": 170520,
+      "text": "packaging?"
+     }
+    ]
+   },
+   {
+    "end_ms": 177640,
+    "speaker": "caller",
+    "start_ms": 172000,
+    "text": "The lot number is L R three five two three nine.",
+    "utterance_id": "u027",
+    "words": [
+     {
+      "end_ms": 172440,
+      "start_ms": 172000,
+      "text": "The"
+     },
+     {
+      "end_ms": 172940,
+      "start_ms": 172500,
+      "text": "lot"
+     },
+     {
+      "end_ms": 173560,
+      "start_ms": 173000,
+      "text": "number"
+     },
+     {
+      "end_ms": 174020,
+      "start_ms": 173620,
+      "text": "is"
+     },
+     {
+      "end_ms": 174440,
+      "start_ms": 174080,
+      "text": "L"
+     },
+     {
+      "end_ms": 174860,
+      "start_ms": 174500,
+      "text": "R"
+     },
+     {
+      "end_ms": 175440,
+      "start_ms": 174920,
+      "text": "three"
+     },
+     {
+      "end_ms": 175980,
+      "start_ms": 175500,
+      "text": "five"
+     },
+     {
+      "end_ms": 176480,
+      "start_ms": 176040,
+      "text": "two"
+     },
+     {
+      "end_ms": 177060,
+      "start_ms": 176540,
+      "text": "three"
+     },
+     {
+      "end_ms": 177640,
+      "start_ms": 177120,
+      "text": "nine."
+     }
+    ]
+   },
+   {
+    "end_ms": 183780,
+    "speaker": "agent",
+    "start_ms": 178400,
+    "text": "I have the lot number as LR35239. Is that correct?",
+    "utterance_id": "u028",
+    "words": [
+     {
+      "end_ms": 178760,
+      "start_ms": 178400,
+      "text": "I"
+     },
+     {
+      "end_ms": 179300,
+      "start_ms": 178820,
+      "text": "have"
+     },
+     {
+      "end_ms": 179800,
+      "start_ms": 179360,
+      "text": "the"
+     },
+     {
+      "end_ms": 180300,
+      "start_ms": 179860,
+      "text": "lot"
+     },
+     {
+      "end_ms": 180920,
+      "start_ms": 180360,
+      "text": "number"
+     },
+     {
+      "end_ms": 181380,
+      "start_ms": 180980,
+      "text": "as"
+     },
+     {
+      "end_ms": 182080,
+      "start_ms": 181440,
+      "text": "LR35239."
+     },
+     {
+      "end_ms": 182540,
+      "start_ms": 182140,
+      "text": "Is"
+     },
+     {
+      "end_ms": 183080,
+      "start_ms": 182600,
+      "text": "that"
+     },
+     {
+      "end_ms": 183780,
+      "start_ms": 183140,
+      "text": "correct?"
+     }
+    ]
+   },
+   {
+    "end_ms": 186260,
+    "speaker": "caller",
+    "start_ms": 184540,
+    "text": "Yes, that's right.",
+    "utterance_id": "u029",
+    "words": [
+     {
+      "end_ms": 185020,
+      "start_ms": 184540,
+      "text": "Yes,"
+     },
+     {
+      "end_ms": 185640,
+      "start_ms": 185080,
+      "text": "that's"
+     },
+     {
+      "end_ms": 186260,
+      "start_ms": 185700,
+      "text": "right."
+     }
+    ]
+   },
+   {
+    "end_ms": 191320,
+    "speaker": "agent",
+    "start_ms": 187020,
+    "text": "What is the serial number on the device?",
+    "utterance_id": "u030",
+    "words": [
+     {
+      "end_ms": 187500,
+      "start_ms": 187020,
+      "text": "What"
+     },
+     {
+      "end_ms": 187960,
+      "start_ms": 187560,
+      "text": "is"
+     },
+     {
+      "end_ms": 188460,
+      "start_ms": 188020,
+      "text": "the"
+     },
+     {
+      "end_ms": 189080,
+      "start_ms": 188520,
+      "text": "serial"
+     },
+     {
+      "end_ms": 189700,
+      "start_ms": 189140,
+      "text": "number"
+     },
+     {
+      "end_ms": 190160,
+      "start_ms": 189760,
+      "text": "on"
+     },
+     {
+      "end_ms": 190660,
+      "start_ms": 190220,
+      "text": "the"
+     },
+     {
+      "end_ms": 191320,
+      "start_ms": 190720,
+      "text": "device?"
+     }
+    ]
+   },
+   {
+    "end_ms": 198380,
+    "speaker": "caller",
+    "start_ms": 192080,
+    "text": "The serial number is S N seven eight two three four two.",
+    "utterance_id": "u031",
+    "words": [
+     {
+      "end_ms": 192520,
+      "start_ms": 192080,
+      "text": "The"
+     },
+     {
+      "end_ms": 193140,
+      "start_ms": 192580,
+      "text": "serial"
+     },
+     {
+      "end_ms": 193760,
+      "start_ms": 193200,
+      "text": "number"
+     },
+     {
+      "end_ms": 194220,
+      "start_ms": 193820,
+      "text": "is"
+     },
+     {
+      "end_ms": 194640,
+      "start_ms": 194280,
+      "text": "S"
+     },
+     {
+      "end_ms": 195060,
+      "start_ms": 194700,
+      "text": "N"
+     },
+     {
+      "end_ms": 195640,
+      "start_ms": 195120,
+      "text": "seven"
+     },
+     {
+      "end_ms": 196220,
+      "start_ms": 195700,
+      "text": "eight"
+     },
+     {
+      "end_ms": 196720,
+      "start_ms": 196280,
+      "text": "two"
+     },
+     {
+      "end_ms": 197300,
+      "start_ms": 196780,
+      "text": "three"
+     },
+     {
+      "end_ms": 197840,
+      "start_ms": 197360,
+      "text": "four"
+     },
+     {
+      "end_ms": 198380,
+      "start_ms": 197900,
+      "text": "two."
+     }
+    ]
+   },
+   {
+    "end_ms": 204680,
+    "speaker": "agent",
+    "start_ms": 199140,
+    "text": "I have the serial number as SN782342. Is that correct?",
+    "utterance_id": "u032",
+    "words": [
+     {
+      "end_ms": 199500,
+      "start_ms": 199140,
+      "text": "I"
+     },
+     {
+      "end_ms": 200040,
+      "start_ms": 199560,
+      "text": "have"
+     },
+     {
+      "end_ms": 200540,
+      "start_ms": 200100,
+      "text": "the"
+     },
+     {
+      "end_ms": 201160,
+      "start_ms": 200600,
+      "text": "serial"
+     },
+     {
+      "end_ms": 201780,
+      "start_ms": 201220,
+      "text": "number"
+     },
+     {
+      "end_ms": 202240,
+      "start_ms": 201840,
+      "text": "as"
+     },
+     {
+      "end_ms": 202980,
+      "start_ms": 202300,
+      "text": "SN782342."
+     },
+     {
+      "end_ms": 203440,
+      "start_ms": 203040,
+      "text": "Is"
+     },
+     {
+      "end_ms": 203980,
+      "start_ms": 203500,
+      "text": "that"
+     },
+     {
+      "end_ms": 204680,
+      "start_ms": 204040,
+      "text": "correct?"
+     }
+    ]
+   },
+   {
+    "end_ms": 207160,
+    "speaker": "caller",
+    "start_ms": 205440,
+    "text": "Yes, that's right.",
+    "utterance_id": "u033",
+    "words": [
+     {
+      "end_ms": 205920,
+      "start_ms": 205440,
+      "text": "Yes,"
+     },
+     {
+      "end_ms": 206540,
+      "start_ms": 205980,
+      "text": "that's"
+     },
+     {
+      "end_ms": 207160,
+      "start_ms": 206600,
+      "text": "right."
+     }
+    ]
+   },
+   {
+    "end_ms": 211100,
+    "speaker": "agent",
+    "start_ms": 207920,
+    "text": "On what date did this happen?",
+    "utterance_id": "u034",
+    "words": [
+     {
+      "end_ms": 208320,
+      "start_ms": 207920,
+      "text": "On"
+     },
+     {
+      "end_ms": 208860,
+      "start_ms": 208380,
+      "text": "what"
+     },
+     {
+      "end_ms": 209400,
+      "start_ms": 208920,
+      "text": "date"
+     },
+     {
+      "end_ms": 209900,
+      "start_ms": 209460,
+      "text": "did"
+     },
+     {
+      "end_ms": 210440,
+      "start_ms": 209960,
+      "text": "this"
+     },
+     {
+      "end_ms": 211100,
+      "start_ms": 210500,
+      "text": "happen?"
+     }
+    ]
+   },
+   {
+    "end_ms": 215160,
+    "speaker": "caller",
+    "start_ms": 211860,
+    "text": "It happened on February 5, 2026.",
+    "utterance_id": "u035",
+    "words": [
+     {
+      "end_ms": 212260,
+      "start_ms": 211860,
+      "text": "It"
+     },
+     {
+      "end_ms": 212960,
+      "start_ms": 212320,
+      "text": "happened"
+     },
+     {
+      "end_ms": 213420,
+      "start_ms": 213020,
+      "text": "on"
+     },
+     {
+      "end_ms": 214120,
+      "start_ms": 213480,
+      "text": "February"
+     },
+     {
+      "end_ms": 214580,
+      "start_ms": 214180,
+      "text": "5,"
+     },
+     {
+      "end_ms": 215160,
+      "start_ms": 214640,
+      "text": "2026."
+     }
+    ]
+   },
+   {
+    "end_ms": 221880,
+    "speaker": "agent",
+    "start_ms": 215920,
+    "text": "I have the date of event as 2026-02-05. Is that correct?",
+    "utterance_id": "u036",
+    "words": [
+     {
+      "end_ms": 216280,
+      "start_ms": 215920,
+      "text": "I"
+     },
+     {
+      "end_ms": 216820,
+      "start_ms": 216340,
+      "text": "have"
+     },
+     {
+      "end_ms": 217320,
+      "start_ms": 216880,
+      "text": "the"
+     },
+     {
+      "end_ms": 217860,
+      "start_ms": 217380,
+      "text": "date"
+     },
+     {
+      "end_ms": 218320,
+      "start_ms": 217920,
+      "text": "of"
+     },
+     {
+      "end_ms": 218900,
+      "start_ms": 218380,
+      "text": "event"
+     },
+     {
+      "end_ms": 219360,
+      "start_ms": 218960,
+      "text": "as"
+     },
+     {
+      "end_ms": 220180,
+      "start_ms": 219420,
+      "text": "2026-02-05."
+     },
+     {
+      "end_ms": 220640,
+      "start_ms": 220240,
+      "text": "Is"
+     },
+     {
+      "end_ms": 221180,
+      "start_ms": 220700,
+      "text": "that"
+     },
+     {
+      "end_ms": 221880,
+      "start_ms": 221240,
+      "text": "correct?"
+     }
+    ]
+   },
+   {
+    "end_ms": 224360,
+    "speaker": "caller",
+    "start_ms": 222640,
+    "text": "Yes, that's right.",
+    "utterance_id": "u037",
+    "words": [
+     {
+      "end_ms": 223120,
+      "start_ms": 222640,
+      "text": "Yes,"
+     },
+     {
+      "end_ms": 223740,
+      "start_ms": 223180,
+      "text": "that's"
+     },
+     {
+      "end_ms": 224360,
+      "start_ms": 223800,
+      "text": "right."
+     }
+    ]
+   },
+   {
+    "end_ms": 230160,
+    "speaker": "agent",
+    "start_ms": 225120,
+    "text": "Can you describe what happened, in your own words?",
+    "utterance_id": "u038",
+    "words": [
+     {
+      "end_ms": 225560,
+      "start_ms": 225120,
+      "text": "Can"
+     },
+     {
+      "end_ms": 226060,
+      "start_ms": 225620,
+      "text": "you"
+     },
+     {
+      "end_ms": 226760,
+      "start_ms": 226120,
+      "text": "describe"
+     },
+     {
+      "end_ms": 227300,
+      "start_ms": 226820,
+      "text": "what"
+     },
+     {
+      "end_ms": 228040,
+      "start_ms": 227360,
+      "text": "happened,"
+     },
+     {
+      "end_ms": 228500,
+      "start_ms": 228100,
+      "text": "in"
+     },
+     {
+      "end_ms": 229040,
+      "start_ms": 228560,
+      "text": "your"
+     },
+     {
+      "end_ms": 229540,
+      "start_ms": 229100,
+      "text": "own"
+     },
+     {
+      "end_ms": 230160,
+      "start_ms": 229600,
+      "text": "words?"
+     }
+    ]
+   },
+   {
+    "end_ms": 237520,
+    "speaker": "caller",
+    "start_ms": 230920,
+    "text": "Well, the pump stopped delivering insulin overnight and showed no alarm.",
+    "utterance_id": "u039",
+    "words": [
+     {
+      "end_ms": 231440,
+      "start_ms": 230920,
+      "text": "Well,"
+     },
+     {
+      "end_ms": 231940,
+      "start_ms": 231500,
+      "text": "the"
+     },
+     {
+      "end_ms": 232480,
+      "start_ms": 232000,
+      "text": "pump"
+     },
+     {
+      "end_ms": 233140,
+      "start_ms": 232540,
+      "text": "stopped"
+     },
+     {
+      "end_ms": 233920,
+      "start_ms": 233200,
+      "text": "delivering"
+     },
+     {
+      "end_ms": 234580,
+      "start_ms": 233980,
+      "text": "insulin"
+     },
+     {
+      "end_ms": 235320,
+      "start_ms": 234640,
+      "text": "overnight"
+     },
+     {
+      "end_ms": 235820,
+      "start_ms": 235380,
+      "text": "and"
+     },
+     {
+      "end_ms": 236440,
+      "start_ms": 235880,
+      "text": "showed"
+     },
+     {
+      "end_ms": 236900,
+      "start_ms": 236500,
+      "text": "no"
+     },
+     {
+      "end_ms": 237520,
+      "start_ms": 236960,
+      "text": "alarm."
+     }
+    ]
+   },
+   {
+    "end_ms": 245620,
+    "speaker": "agent",
+    "start_ms": 238280,
+    "text": "If the label shows a UDI barcode number, could you read it to me?",
+    "utterance_id": "u040",
+    "words": [
+     {
+      "end_ms": 238680,
+      "start_ms": 238280,
+      "text": "If"
+     },
+     {
+      "end_ms": 239180,
+      "start_ms": 238740,
+      "text": "the"
+     },
+     {
+      "end_ms": 239760,
+      "start_ms": 239240,
+      "text": "label"
+     },
+     {
+      "end_ms": 240340,
+      "start_ms": 239820,
+      "text": "shows"
+     },
+     {
+      "end_ms": 240760,
+      "start_ms": 240400,
+      "text": "a"
+     },
+     {
+      "end_ms": 241260,
+      "start_ms": 240820,
+      "text": "UDI"
+     },
+     {
+      "end_ms": 241920,
+      "start_ms": 241320,
+      "text": "barcode"
+     },
+     {
+      "end_ms": 242580,
+      "start_ms": 241980,
+      "text": "number,"
+     },
+     {
+      "end_ms": 243160,
+      "start_ms": 242640,
+      "text": "could"
+     },
+     {
+      "end_ms": 243660,
+      "start_ms": 243220,
+      "text": "you"
+     },
+     {
+      "end_ms": 244200,
+      "start_ms": 243720,
+      "text": "read"
+     },
+     {
+      "end_ms": 244660,
+      "start_ms": 244260,
+      "text": "it"
+     },
+     {
+      "end_ms": 245120,
+      "start_ms": 244720,
+      "text": "to"
+     },
+     {
+      "end_ms": 245620,
+      "start_ms": 245180,
+      "text": "me?"
+     }
+    ]
+   },
+   {
+    "end_ms": 251020,
+    "speaker": "caller",
+    "start_ms": 246380,
+    "text": "I'm not sure, I don't have that with me.",
+    "utterance_id": "u041",
+    "words": [
+     {
+      "end_ms": 246820,
+      "start_ms": 246380,
+      "text": "I'm"
+     },
+     {
+      "end_ms": 247320,
+      "start_ms": 246880,
+      "text": "not"
+     },
+     {
+      "end_ms": 247900,
+      "start_ms": 247380,
+      "text": "sure,"
+     },
+     {
+      "end_ms": 248320,
+      "start_ms": 247960,
+      "text": "I"
+     },
+     {
+      "end_ms": 248900,
+      "start_ms": 248380,
+      "text": "don't"
+     },
+     {
+      "end_ms": 249440,
+      "start_ms": 248960,
+      "text": "have"
+     },
+     {
+      "end_ms": 249980,
+      "start_ms": 249500,
+      "text": "that"
+     },
+     {
+      "end_ms": 250520,
+      "start_ms": 250040,
+      "text": "with"
+     },
+     {
+      "end_ms": 251020,
+      "start_ms": 250580,
+      "text": "me."
+     }
+    ]
+   },
+   {
+    "end_ms": 259120,
+    "speaker": "agent",
+    "start_ms": 251780,
+    "text": "If the label shows a UDI barcode number, could you read it to me?",
+    "utterance_id": "u042",
+    "words": [
+     {
+      "end_ms": 252180,
+      "start_ms": 251780,
+      "text": "If"
+     },
+     {
+      "end_ms": 252680,
+      "start_ms": 252240,
+      "text": "the"
+     },
+     {
+      "end_ms": 253260,
+      "start_ms": 252740,
+      "text": "label"
+     },
+     {
+      "end_ms": 253840,
+      "start_ms": 253320,
+      "text": "shows"
+     },
+     {
+      "end_ms": 254260,
+      "start_ms": 253900,
+      "text": "a"
+     },
+     {
+      "end_ms": 254760,
+      "start_ms": 254320,
+      "text": "UDI"
+     },
+     {
+      "end_ms": 255420,
+      "start_ms": 254820,
+      "text": "barcode"
+     },
+     {
+      "end_ms": 256080,
+      "start_ms": 255480,
+      "text": "number,"
+     },
+     {
+      "end_ms": 256660,
+      "start_ms": 256140,
+      "text": "could"
+     },
+     {
+      "end_ms": 257160,
+      "start_ms": 256720,
+      "text": "you"
+     },
+     {
+      "end_ms": 257700,
+      "start_ms": 257220,
+      "text": "read"
+     },
+     {
+      "end_ms": 258160,
+      "start_ms": 257760,
+      "text": "it"
+     },
+     {
+      "end_ms": 258620,
+      "start_ms": 258220,
+      "text": "to"
+     },
+     {
+      "end_ms": 259120,
+      "start_ms": 258680,
+      "text": "me?"
+     }
+    ]
+   },
+   {
+    "end_ms": 264520,
+    "speaker": "caller",
+    "start_ms": 259880,
+    "text": "I'm not sure, I don't have that with me.",
+    "utterance_id": "u043",
+    "words": [
+     {
+      "end_ms": 260320,
+      "start_ms": 259880,
+      "text": "I'm"
+     },
+     {
+      "end_ms": 260820,
+      "start_ms": 260380,
+      "text": "not"
+     },
+     {
+      "end_ms": 261400,
+      "start_ms": 260880,
+      "text": "sure,"
+     },
+     {
+      "end_ms": 261820,
+      "start_ms": 261460,
+      "text": "I"
+     },
+     {
+      "end_ms": 262400,
+      "start_ms": 261880,
+      "text": "don't"
+     },
+     {
+      "end_ms": 262940,
+      "start_ms": 262460,
+      "text": "have"
+     },
+     {
+      "end_ms": 263480,
+      "start_ms": 263000,
+      "text": "that"
+     },
+     {
+      "end_ms": 264020,
+      "start_ms": 263540,
+      "text": "with"
+     },
+     {
+      "end_ms": 264520,
+      "start_ms": 264080,
+      "text": "me."
+     }
+    ]
+   },
+   {
+    "end_ms": 267460,
+    "speaker": "agent",
+    "start_ms": 265280,
+    "text": "Who makes the device?",
+    "utterance_id": "u044",
+    "words": [
+     {
+      "end_ms": 265720,
+      "start_ms": 265280,
+      "text": "Who"
+     },
+     {
+      "end_ms": 266300,
+      "start_ms": 265780,
+      "text": "makes"
+     },
+     {
+      "end_ms": 266800,
+      "start_ms": 266360,
+      "text": "the"
+     },
+     {
+      "end_ms": 267460,
+      "start_ms": 266860,
+      "text": "device?"
+     }
+    ]
+   },
+   {
+    "end_ms": 272140,
+    "speaker": "caller",
+    "start_ms": 268220,
+    "text": "It is made by Demo Devices (fictional).",
+    "utterance_id": "u045",
+    "words": [
+     {
+      "end_ms": 268620,
+      "start_ms": 268220,
+      "text": "It"
+     },
+     {
+      "end_ms": 269080,
+      "start_ms": 268680,
+      "text": "is"
+     },
+     {
+      "end_ms": 269620,
+      "start_ms": 269140,
+      "text": "made"
+     },
+     {
+      "end_ms": 270080,
+      "start_ms": 269680,
+      "text": "by"
+     },
+     {
+      "end_ms": 270620,
+      "start_ms": 270140,
+      "text": "Demo"
+     },
+     {
+      "end_ms": 271280,
+      "start_ms": 270680,
+      "text": "Devices"
+     },
+     {
+      "end_ms": 272140,
+      "start_ms": 271340,
+      "text": "(fictional)."
+     }
+    ]
+   },
+   {
+    "end_ms": 281920,
+    "speaker": "agent",
+    "start_ms": 272900,
+    "text": "Who was using the device at the time: a health professional, the patient, or someone else?",
+    "utterance_id": "u046",
+    "words": [
+     {
+      "end_ms": 273340,
+      "start_ms": 272900,
+      "text": "Who"
+     },
+     {
+      "end_ms": 273840,
+      "start_ms": 273400,
+      "text": "was"
+     },
+     {
+      "end_ms": 274420,
+      "start_ms": 273900,
+      "text": "using"
+     },
+     {
+      "end_ms": 274920,
+      "start_ms": 274480,
+      "text": "the"
+     },
+     {
+      "end_ms": 275540,
+      "start_ms": 274980,
+      "text": "device"
+     },
+     {
+      "end_ms": 276000,
+      "start_ms": 275600,
+      "text": "at"
+     },
+     {
+      "end_ms": 276500,
+      "start_ms": 276060,
+      "text": "the"
+     },
+     {
+      "end_ms": 277080,
+      "start_ms": 276560,
+      "text": "time:"
+     },
+     {
+      "end_ms": 277500,
+      "start_ms": 277140,
+      "text": "a"
+     },
+     {
+      "end_ms": 278120,
+      "start_ms": 277560,
+      "text": "health"
+     },
+     {
+      "end_ms": 279020,
+      "start_ms": 278180,
+      "text": "professional,"
+     },
+     {
+      "end_ms": 279520,
+      "start_ms": 279080,
+      "text": "the"
+     },
+     {
+      "end_ms": 280220,
+      "start_ms": 279580,
+      "text": "patient,"
+     },
+     {
+      "end_ms": 280680,
+      "start_ms": 280280,
+      "text": "or"
+     },
+     {
+      "end_ms": 281340,
+      "start_ms": 280740,
+      "text": "someone"
+     },
+     {
+      "end_ms": 281920,
+      "start_ms": 281400,
+      "text": "else?"
+     }
+    ]
+   },
+   {
+    "end_ms": 287320,
+    "speaker": "caller",
+    "start_ms": 282680,
+    "text": "I'm not sure, I don't have that with me.",
+    "utterance_id": "u047",
+    "words": [
+     {
+      "end_ms": 283120,
+      "start_ms": 282680,
+      "text": "I'm"
+     },
+     {
+      "end_ms": 283620,
+      "start_ms": 283180,
+      "text": "not"
+     },
+     {
+      "end_ms": 284200,
+      "start_ms": 283680,
+      "text": "sure,"
+     },
+     {
+      "end_ms": 284620,
+      "start_ms": 284260,
+      "text": "I"
+     },
+     {
+      "end_ms": 285200,
+      "start_ms": 284680,
+      "text": "don't"
+     },
+     {
+      "end_ms": 285740,
+      "start_ms": 285260,
+      "text": "have"
+     },
+     {
+      "end_ms": 286280,
+      "start_ms": 285800,
+      "text": "that"
+     },
+     {
+      "end_ms": 286820,
+      "start_ms": 286340,
+      "text": "with"
+     },
+     {
+      "end_ms": 287320,
+      "start_ms": 286880,
+      "text": "me."
+     }
+    ]
+   },
+   {
+    "end_ms": 297100,
+    "speaker": "agent",
+    "start_ms": 288080,
+    "text": "Who was using the device at the time: a health professional, the patient, or someone else?",
+    "utterance_id": "u048",
+    "words": [
+     {
+      "end_ms": 288520,
+      "start_ms": 288080,
+      "text": "Who"
+     },
+     {
+      "end_ms": 289020,
+      "start_ms": 288580,
+      "text": "was"
+     },
+     {
+      "end_ms": 289600,
+      "start_ms": 289080,
+      "text": "using"
+     },
+     {
+      "end_ms": 290100,
+      "start_ms": 289660,
+      "text": "the"
+     },
+     {
+      "end_ms": 290720,
+      "start_ms": 290160,
+      "text": "device"
+     },
+     {
+      "end_ms": 291180,
+      "start_ms": 290780,
+      "text": "at"
+     },
+     {
+      "end_ms": 291680,
+      "start_ms": 291240,
+      "text": "the"
+     },
+     {
+      "end_ms": 292260,
+      "start_ms": 291740,
+      "text": "time:"
+     },
+     {
+      "end_ms": 292680,
+      "start_ms": 292320,
+      "text": "a"
+     },
+     {
+      "end_ms": 293300,
+      "start_ms": 292740,
+      "text": "health"
+     },
+     {
+      "end_ms": 294200,
+      "start_ms": 293360,
+      "text": "professional,"
+     },
+     {
+      "end_ms": 294700,
+      "start_ms": 294260,
+      "text": "the"
+     },
+     {
+      "end_ms": 295400,
+      "start_ms": 294760,
+      "text": "patient,"
+     },
+     {
+      "end_ms": 295860,
+      "start_ms": 295460,
+      "text": "or"
+     },
+     {
+      "end_ms": 296520,
+      "start_ms": 295920,
+      "text": "someone"
+     },
+     {
+      "end_ms": 297100,
+      "start_ms": 296580,
+      "text": "else?"
+     }
+    ]
+   },
+   {
+    "end_ms": 302500,
+    "speaker": "caller",
+    "start_ms": 297860,
+    "text": "I'm not sure, I don't have that with me.",
+    "utterance_id": "u049",
+    "words": [
+     {
+      "end_ms": 298300,
+      "start_ms": 297860,
+      "text": "I'm"
+     },
+     {
+      "end_ms": 298800,
+      "start_ms": 298360,
+      "text": "not"
+     },
+     {
+      "end_ms": 299380,
+      "start_ms": 298860,
+      "text": "sure,"
+     },
+     {
+      "end_ms": 299800,
+      "start_ms": 299440,
+      "text": "I"
+     },
+     {
+      "end_ms": 300380,
+      "start_ms": 299860,
+      "text": "don't"
+     },
+     {
+      "end_ms": 300920,
+      "start_ms": 300440,
+      "text": "have"
+     },
+     {
+      "end_ms": 301460,
+      "start_ms": 300980,
+      "text": "that"
+     },
+     {
+      "end_ms": 302000,
+      "start_ms": 301520,
+      "text": "with"
+     },
+     {
+      "end_ms": 302500,
+      "start_ms": 302060,
+      "text": "me."
+     }
+    ]
+   },
+   {
+    "end_ms": 319620,
+    "speaker": "agent",
+    "start_ms": 303260,
+    "text": "Thank you. I have recorded your report. A person will review it before anything else happens. Remember that this is a demonstration and nothing is sent to the FDA.",
+    "utterance_id": "u050",
+    "words": [
+     {
+      "end_ms": 303780,
+      "start_ms": 303260,
+      "text": "Thank"
+     },
+     {
+      "end_ms": 304320,
+      "start_ms": 303840,
+      "text": "you."
+     },
+     {
+      "end_ms": 304740,
+      "start_ms": 304380,
+      "text": "I"
+     },
+     {
+      "end_ms": 305280,
+      "start_ms": 304800,
+      "text": "have"
+     },
+     {
+      "end_ms": 305980,
+      "start_ms": 305340,
+      "text": "recorded"
+     },
+     {
+      "end_ms": 306520,
+      "start_ms": 306040,
+      "text": "your"
+     },
+     {
+      "end_ms": 307180,
+      "start_ms": 306580,
+      "text": "report."
+     },
+     {
+      "end_ms": 307600,
+      "start_ms": 307240,
+      "text": "A"
+     },
+     {
+      "end_ms": 308220,
+      "start_ms": 307660,
+      "text": "person"
+     },
+     {
+      "end_ms": 308760,
+      "start_ms": 308280,
+      "text": "will"
+     },
+     {
+      "end_ms": 309380,
+      "start_ms": 308820,
+      "text": "review"
+     },
+     {
+      "end_ms": 309840,
+      "start_ms": 309440,
+      "text": "it"
+     },
+     {
+      "end_ms": 310460,
+      "start_ms": 309900,
+      "text": "before"
+     },
+     {
+      "end_ms": 311160,
+      "start_ms": 310520,
+      "text": "anything"
+     },
+     {
+      "end_ms": 311700,
+      "start_ms": 311220,
+      "text": "else"
+     },
+     {
+      "end_ms": 312400,
+      "start_ms": 311760,
+      "text": "happens."
+     },
+     {
+      "end_ms": 313100,
+      "start_ms": 312460,
+      "text": "Remember"
+     },
+     {
+      "end_ms": 313640,
+      "start_ms": 313160,
+      "text": "that"
+     },
+     {
+      "end_ms": 314180,
+      "start_ms": 313700,
+      "text": "this"
+     },
+     {
+      "end_ms": 314640,
+      "start_ms": 314240,
+      "text": "is"
+     },
+     {
+      "end_ms": 315060,
+      "start_ms": 314700,
+      "text": "a"
+     },
+     {
+      "end_ms": 315960,
+      "start_ms": 315120,
+      "text": "demonstration"
+     },
+     {
+      "end_ms": 316460,
+      "start_ms": 316020,
+      "text": "and"
+     },
+     {
+      "end_ms": 317120,
+      "start_ms": 316520,
+      "text": "nothing"
+     },
+     {
+      "end_ms": 317580,
+      "start_ms": 317180,
+      "text": "is"
+     },
+     {
+      "end_ms": 318120,
+      "start_ms": 317640,
+      "text": "sent"
+     },
+     {
+      "end_ms": 318580,
+      "start_ms": 318180,
+      "text": "to"
+     },
+     {
+      "end_ms": 319080,
+      "start_ms": 318640,
+      "text": "the"
+     },
+     {
+      "end_ms": 319620,
+      "start_ms": 319140,
+      "text": "FDA."
+     }
+    ]
+   }
+  ]
+ },
+ "triage_category": "needs_human"
+}

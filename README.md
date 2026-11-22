@@ -2,7 +2,7 @@
 
 A regulatory intake and triage prototype for medical-device complaints, built from six self-contained modules and three core packages. The LLM proposes, deterministic code decides, a human signs.
 
-**Status of the product: Design (not built)** (last updated 2026-11-21). Module labels are in the table below; each is set by evidence.
+**Status of the product: Demo on bundled data** (last updated 2026-11-22). Module labels are in the table below; each is set by evidence.
 
 This is a demonstration. It is not a medical device, it is not a regulatory submission tool, and it is not fit for real adverse-event reporting. Nothing is sent to the FDA or any other regulator: the eMDR gateway is a local mock. All data is public-domain, openly licensed or synthetic, and synthetic data is labelled as synthetic.
 
@@ -10,7 +10,7 @@ This is a demonstration. It is not a medical device, it is not a regulatory subm
 
 A caller reports a device problem by voice. The agent asks follow-up questions chosen by a deterministic planner, fills a Form 3500A-shaped case record in which every field cites a timed quote from the transcript, and triages reportability under 21 CFR 803 with a rule engine that cites the paragraph behind each decision. A human reviewer checks the evidence and signs the exact record version before a mock eMDR is built.
 
-Product folder: [`product/`](product/). Not built yet: it is composed after the six modules close.
+Product folder: [`product/`](product/). End to end on seeded synthetic calls with a scripted caller, the rule engine triaged 0 of the 70 reportable calls as not reportable, exact upper bound 0.0419 (VE-L001), and every export before the reviewer's signature was refused (VE-L003). `make e2e` replays one call through every stage from the committed caches; the recorded live run and the Workbench walk-through are in `product/demo/`.
 
 ## How it works
 
@@ -165,7 +165,7 @@ Core packages in [`packages/`](packages/): `loopkit` (statistics, ledger, cached
 
 ## Governance
 
-Governance evidence lives in [`enterprise-sandbox/governance/`](enterprise-sandbox/governance/), aligned with ISO/IEC 42001, self-assessed; it is not certified. In place: policy, scope, roles, objectives, risk criteria and impact assessment (drafts awaiting owner approval), a risk register, a control map over clauses 4-10 and Annex A objectives A.2-A.10 (identifiers only, not checked against the standard text), an incident log (one closed verifier failure), and `make aims-check`, which fails on missing or stale evidence and writes a draft Statement of Applicability.
+Governance evidence lives in [`enterprise-sandbox/governance/`](enterprise-sandbox/governance/), aligned with ISO/IEC 42001, self-assessed; it is not certified. In place: policy, scope, roles, objectives, risk criteria and impact assessment (drafts awaiting owner approval), a risk register, a control map over clauses 4-10 and Annex A objectives A.2-A.10 (identifiers only, not checked against the standard text), an incident log (two closed verifier failures), and `make aims-check`, which fails on missing or stale evidence and writes a draft Statement of Applicability.
 
 ## Status labels
 
@@ -173,7 +173,7 @@ Every module carries one of three labels: **Runnable**, **Demo on bundled data**
 
 ## Commands
 
-See the [Makefile](Makefile): `make setup`, `make test`, `make verify`, `make split-check`. Targets for later phases report "not built yet" until their phase lands.
+See the [Makefile](Makefile): `make setup`, `make test`, `make verify`, `make split-check`, `make e2e`, `make ledgers`, `make claims-check`, `make aims-check`, `make audit-verify`, `make diagrams`.
 
 ## Authorship
 

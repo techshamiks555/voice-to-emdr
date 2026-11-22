@@ -1,0 +1,21 @@
+{"meta": {"config_hash": "e70de6d42dcfb03c", "git_commit": "7c0f2aa5e12d", "note": "golden regression suite; a gate input, never reported as a rate", "run_date": "2026-11-21T23:59:18Z", "snapshot": "ollama/qwen3:4b@sha256:359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M vs ollama/llama3.2:3b@sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72#Q4_K_M", "temperature": 0.0}}
+{"card_id": "card-5-0000", "expected_category": "five_day_review", "no_missed_reportable": true, "synthetic": true, "triage_category": "five_day_review"}
+{"card_id": "card-5-0001", "expected_category": "not_reportable", "no_missed_reportable": true, "synthetic": true, "triage_category": "thirty_day"}
+{"card_id": "card-5-0002", "expected_category": "not_reportable", "no_missed_reportable": true, "synthetic": true, "triage_category": "needs_human"}
+{"card_id": "card-5-0003", "expected_category": "needs_human", "no_missed_reportable": true, "synthetic": true, "triage_category": "thirty_day"}
+{"card_id": "card-5-0004", "expected_category": "not_reportable", "no_missed_reportable": true, "synthetic": true, "triage_category": "thirty_day"}
+{"card_id": "card-5-0005", "expected_category": "needs_human", "no_missed_reportable": true, "synthetic": true, "triage_category": "thirty_day"}
+{"card_id": "card-5-0006", "expected_category": "not_reportable", "no_missed_reportable": true, "synthetic": true, "triage_category": "needs_human"}
+{"card_id": "card-5-0007", "expected_category": "thirty_day", "no_missed_reportable": true, "synthetic": true, "triage_category": "thirty_day"}
+{"card_id": "card-5-0009", "expected_category": "five_day_review", "no_missed_reportable": true, "synthetic": true, "triage_category": "five_day_review"}
+{"card_id": "card-5-0010", "expected_category": "thirty_day", "no_missed_reportable": true, "synthetic": true, "triage_category": "thirty_day"}
+{"card_id": "card-5-0011", "expected_category": "not_reportable", "no_missed_reportable": true, "synthetic": true, "triage_category": "needs_human"}
+{"card_id": "card-5-0012", "expected_category": "thirty_day", "no_missed_reportable": true, "synthetic": true, "triage_category": "thirty_day"}
+{"card_id": "card-5-0013", "expected_category": "thirty_day", "no_missed_reportable": true, "synthetic": true, "triage_category": "thirty_day"}
+{"card_id": "card-5-0014", "expected_category": "thirty_day", "no_missed_reportable": true, "synthetic": true, "triage_category": "thirty_day"}
+{"card_id": "card-5-0017", "expected_category": "thirty_day", "no_missed_reportable": true, "synthetic": true, "triage_category": "needs_human"}
+{"card_id": "card-5-0019", "expected_category": "needs_human", "no_missed_reportable": true, "synthetic": true, "triage_category": "needs_human"}
+{"card_id": "card-5-0034", "expected_category": "thirty_day", "no_missed_reportable": true, "synthetic": true, "triage_category": "thirty_day"}
+{"card_id": "card-5-0035", "expected_category": "emergency_now", "no_missed_reportable": true, "synthetic": true, "triage_category": "emergency_now"}
+{"card_id": "card-5-0038", "expected_category": "emergency_now", "no_missed_reportable": true, "synthetic": true, "triage_category": "emergency_now"}
+{"card_id": "card-5-0042", "expected_category": "thirty_day", "no_missed_reportable": true, "synthetic": true, "triage_category": "thirty_day"}

@@ -1,0 +1,11 @@
+{
+  "note": "First golden build, superseded: simulated model caller. Kept as a record; feeds no gate. Written 2026-11-22 from the run log and the files' own fields.",
+  "run_started": "2026-11-21T23:30:40Z",
+  "run_date": "2026-11-22T00:25:00Z",
+  "git_commit": "7c0f2aa5e12d",
+  "config_hash": "e70de6d42dcfb03c",
+  "snapshot": "ollama/qwen3:4b@sha256:359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M vs ollama/llama3.2:3b@sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72#Q4_K_M",
+  "temperature": 0.0,
+  "seed": 5,
+  "hardware": "12th Gen Intel(R) Core(TM) i5-12500H (16 threads); 46.7 GiB RAM; CPU only; model calls served by Ollama on CPU"
+}

@@ -1,12 +1,24 @@
 {
   "id": "product",
   "name": "Voice-to-eMDR",
-  "status": "Design (not built)",
-  "last_updated": "2026-11-20",
-  "claim": "No measured result yet. This module will measure end-to-end triage recall by category on seeded synthetic calls, reported as misses out of reportable cases with an upper bound.",
-  "ledger_ids": [],
+  "status": "Demo on bundled data",
+  "last_updated": "2026-11-22",
+  "claim": "End to end on seeded synthetic calls with a scripted caller, the rule engine triaged 0 of the 70 reportable calls as not reportable, exact upper bound 0.0419 (VE-L001), run 2026-11-22 with qwen3:4b pinned by digest extracting at temperature zero.",
+  "ledger_ids": [
+    "VE-L001",
+    "VE-L002",
+    "VE-L003",
+    "VE-L004",
+    "VE-L005",
+    "VE-L006",
+    "VE-L020",
+    "VE-L041",
+    "VE-L100"
+  ],
   "links": {
     "repository": "https://github.com/techshamiks555/voice-to-emdr",
-    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/product"
+    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/product",
+    "demo": "https://github.com/techshamiks555/voice-to-emdr/blob/main/product/demo/demo.cast",
+    "workbench_video": "https://github.com/techshamiks555/voice-to-emdr/blob/main/product/demo/workbench.webm"
   }
 }

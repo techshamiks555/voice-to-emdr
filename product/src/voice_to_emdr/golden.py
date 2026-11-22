@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from loopkit.ledger import LedgerRow
+from loopkit.stats import clopper_pearson
 from mdrkit.case import ComplaintCase, get_fact
 from mdrkit.risk_table import load_table
 from mdrkit.synthetic import ScenarioCard, card_truth, generate_cards
@@ -147,3 +149,43 @@ def superseded_sheet(root: Path) -> str:
         lines.append(_row(cards[cid], g, "rejected: contradicts its card" if bad else "consistent"))
     lines += ["", f"Calls whose grounded facts contradict their card: {contradicted}", ""]
     return "\n".join(lines)
+
+
+def superseded_rows(root: Path) -> list[LedgerRow]:
+    """VE-L100: superseded model-caller golden calls whose grounded facts contradict the card."""
+    folder = root / SUPERSEDED
+    meta_path = folder / "meta.json"
+    if not meta_path.exists():
+        return []
+    meta = json.loads(meta_path.read_text())
+    cards = pool_cards()
+    flags = []
+    for cid in golden_cards():
+        path = folder / f"{cid}.json"
+        if path.exists():
+            case = ComplaintCase.model_validate(json.loads(path.read_text())["case"])
+            flags.append(bool(compare(cards[cid], case)["contradicted"]))
+    if not flags:
+        return []
+    ci = clopper_pearson(sum(flags), len(flags))
+    return [
+        LedgerRow(
+            id="VE-L100",
+            metric="golden calls with the simulated model caller whose grounded facts contradict "
+            f"their card (superseded build, {len(flags)} synthetic calls)",
+            value=round(ci.estimate, 4),
+            ci_low=round(ci.low, 4),
+            ci_high=round(ci.high, 4),
+            ci_method=ci.method,
+            n=len(flags),
+            run_date=meta["run_date"],
+            model_snapshot_id=meta["snapshot"],
+            temperature=meta["temperature"],
+            seed=meta["seed"],
+            config_hash=meta["config_hash"],
+            hardware=meta["hardware"],
+            raw_file=str(SUPERSEDED),
+            raw_row='"case"',
+            git_commit=meta["git_commit"],
+        )
+    ]

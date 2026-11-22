@@ -53,8 +53,10 @@ def print_run(run: Any) -> None:
     usage: dict[str, Any] = next((s.detail for s in run.stages if "input_tokens" in s.detail), {})
     if usage:
         print(
-            f"  model use: {usage.get('calls')} calls, {usage.get('input_tokens')} input and "
-            f"{usage.get('output_tokens')} output tokens on local models; cash cost 0 (no paid API)"
+            f"  model use: {usage.get('calls')} calls ({usage.get('cached')} from the cache), "
+            f"{usage.get('input_tokens')} input and {usage.get('output_tokens')} output tokens, "
+            f"{float(usage.get('model_seconds', 0.0)):.1f} s of model time as measured when each "
+            "reply was made, on local models; cash cost 0 (no paid API)"
         )
     r = run.result
     print(
@@ -200,10 +202,11 @@ def cmd_sweep(args: argparse.Namespace) -> int:
 
 def cmd_ledger(args: argparse.Namespace) -> int:
     from loopkit.ledger import write_ledger
+    from voice_to_emdr.golden import superseded_rows
     from voice_to_emdr.sweep import sweep_rows
 
     root = module_root()
-    rows = sweep_rows(root)
+    rows = sweep_rows(root) + superseded_rows(root)
     write_ledger(root / "ledger" / "ledger.jsonl", rows)
     for r in rows:
         print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n}")
@@ -215,7 +218,12 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("e2e", help="run one synthetic call through the whole flow")
     p.add_argument("--card", default="card-5-0007")
-    p.add_argument("--scripted-caller", action="store_true")
+    p.add_argument(
+        "--model-caller",
+        dest="scripted_caller",
+        action="store_false",
+        help="simulated model caller instead of the scripted caller that answers from the card",
+    )
     p.add_argument("--live", action="store_true", help="call models instead of replaying the cache")
     p.add_argument("--no-workbench", action="store_true")
     p.set_defaults(fn=cmd_e2e)

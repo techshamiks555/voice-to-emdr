@@ -1,0 +1,20 @@
+{
+  "config": {
+    "caller": "scripted",
+    "cards": "mdrkit.synthetic.generate_cards",
+    "live_code_suggestion": true,
+    "n": 120,
+    "scripted_caller": true,
+    "seed": 21,
+    "voice_replayed_from_cache": false,
+    "workbench": true
+  },
+  "config_hash": "ec16244750ef8687",
+  "git_commit": "d292e49d22be",
+  "hardware": "12th Gen Intel(R) Core(TM) i5-12500H (16 threads); 46.7 GiB RAM; CPU only; extraction model served by Ollama on CPU; Workbench and its database on the same CPU",
+  "n": 120,
+  "run_date": "2026-11-22T01:32:32Z",
+  "seed": 21,
+  "snapshot": "ollama/qwen3:4b@sha256:359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M",
+  "temperature": 0.0
+}

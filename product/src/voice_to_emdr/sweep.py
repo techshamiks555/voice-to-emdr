@@ -32,13 +32,14 @@ REPORTABLE = {"emergency_now", "five_day_review", "thirty_day"}
 DEADLINED = {"five_day_review", "thirty_day"}
 # Ledger id blocks of 40 per sweep, fixed so that adding a sweep never renumbers a row.
 BLOCKS = ("scripted-seed21", "dialogue-seed12")
+# The composition's own stages. The call stage's wall time is not reported: a reply served
+# from the cache takes milliseconds, so it would mix replayed and live calls; model time is
+# reported instead as the seconds each reply took when it was made.
 STAGES = (
-    ("voice_s", "voice intake stage (call and grounded extraction)"),
     ("suggest_s", "code suggestion (ontology-studio hybrid retrieval)"),
     ("triage_s", "rule-derived triage"),
     ("intake_s", "Workbench intake (recordkit version)"),
     ("sign_export_s", "scripted reviewer sign-in, signature and export to the eMDR mock"),
-    ("total_s", "whole run per call"),
 )
 
 
@@ -353,6 +354,21 @@ def sweep_rows(root: Path) -> list[LedgerRow]:
                         col,
                     )
                 )
+        # Added after reading the first sweep's results: where a disagreement with the card goes.
+        off = [i for i in items if not i["triage_agrees"]]
+        v, lo, hi, m = _share(sum(i["triage_category"] == "needs_human" for i in off), len(off))
+        entries.append(
+            (
+                "disagreements with the card's category that went to needs human "
+                "(added after the run)",
+                v,
+                lo,
+                hi,
+                m,
+                len(off),
+                "triage_category",
+            )
+        )
         for offset, (metric, value, lo, hi, method, n, key) in enumerate(entries):
             rows.append(
                 LedgerRow(

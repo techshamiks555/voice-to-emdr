@@ -12,7 +12,8 @@ risks:
       - test: packages/mdrkit/tests/test_rules.py
       - test: release-gate/tests/test_rules_gate.py
       - ledger: RG-L006
-      - planned: the product golden suite under the release gate's zero-miss rule
+      - test: product/tests/test_golden.py
+      - ledger: VE-L001
     status: open
   - id: R-02
     title: An AI-proposed code is not in the ontology
@@ -109,6 +110,8 @@ risks:
       - test: packages/recordkit/tests/test_records.py
       - test: enterprise-sandbox/tests/test_workbench.py
       - test: enterprise-sandbox/tests/test_serve.py
+      - ledger: VE-L003
+      - ledger: VE-L005
     status: open
   - id: R-10
     title: A published number has no evidence behind it
@@ -160,5 +163,21 @@ risks:
       - ledger: VI-L014
       - ledger: VI-L015
       - test: voice-intake/tests/test_report.py
-      - untested: no dialogue run with a caller that cannot leave its card (scripted, or a larger model from another family) has been made
+      - file: product/docs/golden-model-caller-review.md
+      - test: product/tests/test_golden.py
+      - ledger: VE-L001
+      - untested: voice-intake's own dialogue eval has not been run with a caller that cannot leave its card (the product's scripted sweep covers extraction and triage with template answers only)
+    status: open
+  - id: R-14
+    title: The grounding verifier accepts a value the caller never gave
+    owner: AI system owner
+    severity: 3
+    likelihood: 2
+    treatment: Deterministic verifier with known-answer tests for each rejection rule (verbatim quote, word timings, readable identifiers and dates, explicit yes or no, replies that do not know); golden calls are read against their cards and the review sheet is regenerated and checked in tests.
+    controls: ["A.6", "A.7", "8.2"]
+    checks:
+      - test: packages/mdrkit/tests/test_grounding_planner.py
+      - test: product/tests/test_golden.py
+      - file: product/docs/golden-review.md
+        covers: [product/cache/golden]
     status: open

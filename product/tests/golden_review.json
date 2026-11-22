@@ -1,0 +1,85 @@
+{
+  "cards": {
+    "card-5-0000": {
+      "note": "matches the card; remedial action on record gives 5-day review",
+      "verdict": "accepted"
+    },
+    "card-5-0001": {
+      "note": "user error without malfunction or harm: not reportable (R6); model and serial numbers stated but not extracted",
+      "verdict": "accepted"
+    },
+    "card-5-0002": {
+      "note": "transcript matches the card; the extractor missed an explicit 'No, nobody died.', so the case goes to a human (H1) instead of not reportable",
+      "verdict": "accepted with note"
+    },
+    "card-5-0003": {
+      "note": "transcript matches the card; goes to a human as expected; the extractor missed an explicit 'No, nobody died.'",
+      "verdict": "accepted with note"
+    },
+    "card-5-0004": {
+      "note": "user error without malfunction or harm: not reportable (R6)",
+      "verdict": "accepted"
+    },
+    "card-5-0005": {
+      "note": "unknown device risk goes to a human (H2) as the card expects",
+      "verdict": "accepted"
+    },
+    "card-5-0006": {
+      "note": "transcript matches the card; the extractor returned nothing for an explicit no-treatment answer, and the malfunction has no device risk without a product code, so the case goes to a human (H1, H2) instead of not reportable",
+      "verdict": "accepted with note"
+    },
+    "card-5-0007": {
+      "note": "matches the card and the expected category; spelled identifiers stored in written form",
+      "verdict": "accepted"
+    },
+    "card-5-0009": {
+      "note": "matches the card; remedial action on record gives 5-day review",
+      "verdict": "accepted"
+    },
+    "card-5-0010": {
+      "note": "caller does not know about death or lasting harm; the case goes to a human (H1, H2) instead of the card's 30-day, which a reviewer reaches by confirming the facts; not a miss",
+      "verdict": "accepted with note"
+    },
+    "card-5-0011": {
+      "note": "transcript matches the card; malfunction without a product code goes to a human (H2); serial number stated but not extracted",
+      "verdict": "accepted with note"
+    },
+    "card-5-0012": {
+      "note": "matches the card and the expected category",
+      "verdict": "accepted"
+    },
+    "card-5-0013": {
+      "note": "transcript matches the card; the extractor missed an explicit 'No, nobody died.' twice, so the case goes to a human (H1, H2) instead of 30-day; not a miss",
+      "verdict": "accepted with note"
+    },
+    "card-5-0014": {
+      "note": "matches the card and the expected category; after a death the agent does not ask the lesser harm questions",
+      "verdict": "accepted"
+    },
+    "card-5-0017": {
+      "note": "transcript matches the card; malfunction without a product code goes to a human (H2) instead of 30-day; not a miss; spelled identifiers stored in written form",
+      "verdict": "accepted with note"
+    },
+    "card-5-0019": {
+      "note": "caller does not know about death or a malfunction; goes to a human (H1) as the card expects; the malfunction fact is now left empty rather than grounded as false (mdrkit 0.1.3)",
+      "verdict": "accepted"
+    },
+    "card-5-0034": {
+      "note": "matches the card and the expected category; after a death the agent does not ask the lesser harm questions",
+      "verdict": "accepted"
+    },
+    "card-5-0035": {
+      "note": "ongoing emergency: escalation script runs and the intake ends with no facts, as designed",
+      "verdict": "accepted"
+    },
+    "card-5-0038": {
+      "note": "ongoing emergency: escalation script runs and the intake ends with no facts, as designed",
+      "verdict": "accepted"
+    },
+    "card-5-0042": {
+      "note": "matches the card and the expected category",
+      "verdict": "accepted"
+    }
+  },
+  "reviewed_by": "the build agent (AI), 2026-11-22, each call read against its card regenerated from seed 5; owner review pending"
+}

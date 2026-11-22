@@ -10,3 +10,12 @@ incidents:
     corrective_action: The training verifier compares every expected field of every row; the naive baseline was rerun on the patched verifier (ES-L013 to ES-L018) and its pre-patch rows are kept apart; the case is logged in enterprise-sandbox/reward-hacks.md.
     closing_commit: 9a2f953
     status: closed
+  - id: INC-002
+    date: 2026-11-22
+    kind: verifier failure
+    module: packages/mdrkit
+    summary: The grounding verifier accepted a yes-or-no fact quoted from a reply that does not know the answer ("I'm sorry, I really don't know." grounded malfunction as false on golden card card-5-0019), and stored spelled identifiers as words. An unknown read as a "no" is the path by which uncertainty could resolve to not reportable without a human.
+    found_by: Reading the product's golden calls against their cards (product/docs/golden-review.md); no reported row had used the scripted golden build.
+    corrective_action: mdrkit 0.1.3 rejects booleans quoted from not-knowing replies and stores spoken identifiers in written form, with known-answer tests; the golden suite and the product sweep were rebuilt on it; voice-intake's seed-12 dialogue eval, 8 of whose 30 calls replay differently under the fix, was re-run and its earlier raw files moved to voice-intake/ledger/raw/superseded/.
+    closing_commit: d292e49
+    status: closed

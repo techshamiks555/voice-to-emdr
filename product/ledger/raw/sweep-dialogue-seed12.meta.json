@@ -1,0 +1,20 @@
+{
+  "config": {
+    "live_code_suggestion": true,
+    "n": 30,
+    "pool_file": "dialogue-qwen3-4b-llama3.2-3b.jsonl",
+    "pool_sha256": "f1a24214c3fa762409f3eb59ffbd025f1cb3b1efbb38e105e98a612f9c87c46e",
+    "scripted_caller": false,
+    "seed": 12,
+    "voice_replayed_from_cache": true,
+    "workbench": true
+  },
+  "config_hash": "4c6659a7d3662949",
+  "git_commit": "d292e49d22be",
+  "hardware": "12th Gen Intel(R) Core(TM) i5-12500H (16 threads); 46.7 GiB RAM; CPU only; model replies from the committed caches (model seconds as recorded in the original run); Workbench and its database on the same CPU",
+  "n": 30,
+  "run_date": "2026-11-22T01:59:38Z",
+  "seed": 12,
+  "snapshot": "ollama/qwen3:4b@sha256:359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M vs ollama/llama3.2:3b@sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72#Q4_K_M",
+  "temperature": 0.0
+}

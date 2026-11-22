@@ -93,6 +93,8 @@ entries:
     status: implemented
     evidence:
       - test: packages/mdrkit/tests/test_rules.py
+      - test: product/tests/test_golden.py
+      - ledger: VE-L001
   - id: "8.3"
     kind: clause
     label: Running AI risk treatments in operation
@@ -215,6 +217,8 @@ entries:
       - test: enterprise-sandbox/tests/test_workbench.py
       - test: voice-intake/tests/test_dialogue.py
       - test: agent-harness/tests/test_mdr_mcp.py
+      - ledger: VE-L003
+      - ledger: VE-L005
   - id: A.10
     kind: annex_a
     label: Third parties and customers (suppliers of models, data and tools)

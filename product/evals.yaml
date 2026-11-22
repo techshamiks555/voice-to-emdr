@@ -1,9 +1,12 @@
-# Eval manifest read by release-gate. The golden suite is a regression gate, never a rate.
+# Eval manifest read by release-gate. The golden suite is a regression gate, never a rate;
+# rates come from the end-to-end sweeps, recomputed offline from their raw files.
 module: product
 ledger_prefix: VE
+ledger_commands:
+  - uv run --frozen v2e ledger
 suites:
   - name: golden-suite
-    description: Twenty hand-reviewed synthetic calls replayed from cached outputs; any reportable call triaged not reportable blocks the release.
+    description: Twenty synthetic calls reviewed against their cards and replayed from cached outputs; any reportable call triaged not reportable blocks the release.
     metrics: [no_missed_reportable]
     replay_command: uv run --frozen pytest -q tests/test_golden.py
     item_scores:
@@ -15,3 +18,13 @@ suites:
       - kind: zero_misses
         metric: no_missed_reportable
         note: a single missed reportable golden call blocks the release
+  - name: end-to-end-sweep
+    description: 120 seeded synthetic calls (seed 21, scripted caller, live extraction) through every stage, the Workbench included; misses out of reportable calls with an exact upper bound, fail-closed export, model use and stage latency.
+    metrics: [missed_reportable, unsigned_export_refused, model_seconds]
+    ledger_ids: [VE-L001, VE-L002, VE-L003, VE-L004, VE-L005, VE-L006, VE-L007, VE-L012, VE-L013, VE-L018, VE-L019]
+    gate:
+      - kind: slo_max
+        metric: missed_reportable
+        threshold: 0
+        ledger_id: VE-L001
+        note: any reportable sweep call triaged not reportable blocks the release

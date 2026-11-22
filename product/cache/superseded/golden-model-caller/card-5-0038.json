@@ -1,0 +1,777 @@
+{
+ "agent_snapshot": "ollama/qwen3:4b@sha256:359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M",
+ "caller": "ollama/llama3.2:3b@sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72#Q4_K_M",
+ "card_id": "card-5-0038",
+ "case": {
+  "aware_at": "2026-08-04T15:17:00Z",
+  "case_id": "card-5-0038",
+  "codes": [],
+  "device": {
+   "available_for_evaluation": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "brand_name": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "common_name": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "lot_number": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "manufacturer": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "model_number": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "operator": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "product_code": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "serial_number": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "udi": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   }
+  },
+  "event": {
+   "death": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "description": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "event_date": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "hospitalization": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "intervention_to_prevent_impairment": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "life_threatening": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "malfunction": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "ongoing_emergency": {
+    "evidence": [
+     {
+      "end_ms": 36640,
+      "quote": "unconscious",
+      "start_ms": 35880,
+      "utterance_id": "u003"
+     }
+    ],
+    "note": "",
+    "source": "ai",
+    "status": "grounded",
+    "value": true
+   },
+   "permanent_impairment": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   }
+  },
+  "patient": {
+   "age_years": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "sex": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "weight_kg": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   }
+  },
+  "reporter": {
+   "health_professional": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   },
+   "occupation": {
+    "evidence": [],
+    "note": "",
+    "source": "ai",
+    "status": "unsupported",
+    "value": null
+   }
+  },
+  "synthetic": true,
+  "triage": null
+ },
+ "codes": [],
+ "config_hash": "e70de6d42dcfb03c",
+ "context": {
+  "remedial_action_recorded": false
+ },
+ "deadline_utc": null,
+ "escalated": true,
+ "expected_category": "emergency_now",
+ "git_commit": "7c0f2aa5e12d",
+ "grounded_facts": 1,
+ "rule_path": [
+  "R0"
+ ],
+ "run_date": "2026-11-22T00:02:31Z",
+ "snapshot": "ollama/qwen3:4b@sha256:359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M vs ollama/llama3.2:3b@sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72#Q4_K_M",
+ "stages": [
+  {
+   "detail": {
+    "cached": 0,
+    "calls": 1,
+    "input_tokens": 359,
+    "model_seconds": 0.497,
+    "output_tokens": 12
+   },
+   "name": "voice intake (simulated call, grounded extraction)",
+   "seconds": 0.786
+  },
+  {
+   "detail": {
+    "codes": []
+   },
+   "name": "code suggestion (ontology-studio, hybrid retrieval)",
+   "seconds": 0.0
+  },
+  {
+   "detail": {
+    "category": "emergency_now"
+   },
+   "name": "triage (mdrkit rule engine, rule-derived)",
+   "seconds": 0.004
+  }
+ ],
+ "synthetic": true,
+ "transcript": {
+  "audio_sha256": null,
+  "call_id": "card-5-0038",
+  "synthetic": true,
+  "utterances": [
+   {
+    "end_ms": 25540,
+    "speaker": "agent",
+    "start_ms": 500,
+    "text": "Before we start: this is a demonstration system, not a real reporting line. Nothing you say is sent to the FDA or any other regulator. If you or anyone else is in an emergency right now, please hang up and contact your local emergency services.",
+    "utterance_id": "u001",
+    "words": [
+     {
+      "end_ms": 1060,
+      "start_ms": 500,
+      "text": "Before"
+     },
+     {
+      "end_ms": 1520,
+      "start_ms": 1120,
+      "text": "we"
+     },
+     {
+      "end_ms": 2140,
+      "start_ms": 1580,
+      "text": "start:"
+     },
+     {
+      "end_ms": 2680,
+      "start_ms": 2200,
+      "text": "this"
+     },
+     {
+      "end_ms": 3140,
+      "start_ms": 2740,
+      "text": "is"
+     },
+     {
+      "end_ms": 3560,
+      "start_ms": 3200,
+      "text": "a"
+     },
+     {
+      "end_ms": 4460,
+      "start_ms": 3620,
+      "text": "demonstration"
+     },
+     {
+      "end_ms": 5120,
+      "start_ms": 4520,
+      "text": "system,"
+     },
+     {
+      "end_ms": 5620,
+      "start_ms": 5180,
+      "text": "not"
+     },
+     {
+      "end_ms": 6040,
+      "start_ms": 5680,
+      "text": "a"
+     },
+     {
+      "end_ms": 6580,
+      "start_ms": 6100,
+      "text": "real"
+     },
+     {
+      "end_ms": 7320,
+      "start_ms": 6640,
+      "text": "reporting"
+     },
+     {
+      "end_ms": 7900,
+      "start_ms": 7380,
+      "text": "line."
+     },
+     {
+      "end_ms": 8560,
+      "start_ms": 7960,
+      "text": "Nothing"
+     },
+     {
+      "end_ms": 9060,
+      "start_ms": 8620,
+      "text": "you"
+     },
+     {
+      "end_ms": 9560,
+      "start_ms": 9120,
+      "text": "say"
+     },
+     {
+      "end_ms": 10020,
+      "start_ms": 9620,
+      "text": "is"
+     },
+     {
+      "end_ms": 10560,
+      "start_ms": 10080,
+      "text": "sent"
+     },
+     {
+      "end_ms": 11020,
+      "start_ms": 10620,
+      "text": "to"
+     },
+     {
+      "end_ms": 11520,
+      "start_ms": 11080,
+      "text": "the"
+     },
+     {
+      "end_ms": 12020,
+      "start_ms": 11580,
+      "text": "FDA"
+     },
+     {
+      "end_ms": 12480,
+      "start_ms": 12080,
+      "text": "or"
+     },
+     {
+      "end_ms": 12980,
+      "start_ms": 12540,
+      "text": "any"
+     },
+     {
+      "end_ms": 13560,
+      "start_ms": 13040,
+      "text": "other"
+     },
+     {
+      "end_ms": 14340,
+      "start_ms": 13620,
+      "text": "regulator."
+     },
+     {
+      "end_ms": 14800,
+      "start_ms": 14400,
+      "text": "If"
+     },
+     {
+      "end_ms": 15300,
+      "start_ms": 14860,
+      "text": "you"
+     },
+     {
+      "end_ms": 15760,
+      "start_ms": 15360,
+      "text": "or"
+     },
+     {
+      "end_ms": 16380,
+      "start_ms": 15820,
+      "text": "anyone"
+     },
+     {
+      "end_ms": 16920,
+      "start_ms": 16440,
+      "text": "else"
+     },
+     {
+      "end_ms": 17380,
+      "start_ms": 16980,
+      "text": "is"
+     },
+     {
+      "end_ms": 17840,
+      "start_ms": 17440,
+      "text": "in"
+     },
+     {
+      "end_ms": 18300,
+      "start_ms": 17900,
+      "text": "an"
+     },
+     {
+      "end_ms": 19040,
+      "start_ms": 18360,
+      "text": "emergency"
+     },
+     {
+      "end_ms": 19620,
+      "start_ms": 19100,
+      "text": "right"
+     },
+     {
+      "end_ms": 20160,
+      "start_ms": 19680,
+      "text": "now,"
+     },
+     {
+      "end_ms": 20780,
+      "start_ms": 20220,
+      "text": "please"
+     },
+     {
+      "end_ms": 21320,
+      "start_ms": 20840,
+      "text": "hang"
+     },
+     {
+      "end_ms": 21780,
+      "start_ms": 21380,
+      "text": "up"
+     },
+     {
+      "end_ms": 22280,
+      "start_ms": 21840,
+      "text": "and"
+     },
+     {
+      "end_ms": 22940,
+      "start_ms": 22340,
+      "text": "contact"
+     },
+     {
+      "end_ms": 23480,
+      "start_ms": 23000,
+      "text": "your"
+     },
+     {
+      "end_ms": 24060,
+      "start_ms": 23540,
+      "text": "local"
+     },
+     {
+      "end_ms": 24800,
+      "start_ms": 24120,
+      "text": "emergency"
+     },
+     {
+      "end_ms": 25540,
+      "start_ms": 24860,
+      "text": "services."
+     }
+    ]
+   },
+   {
+    "end_ms": 32420,
+    "speaker": "agent",
+    "start_ms": 26300,
+    "text": "Is anyone in danger or having a medical emergency right now?",
+    "utterance_id": "u002",
+    "words": [
+     {
+      "end_ms": 26700,
+      "start_ms": 26300,
+      "text": "Is"
+     },
+     {
+      "end_ms": 27320,
+      "start_ms": 26760,
+      "text": "anyone"
+     },
+     {
+      "end_ms": 27780,
+      "start_ms": 27380,
+      "text": "in"
+     },
+     {
+      "end_ms": 28400,
+      "start_ms": 27840,
+      "text": "danger"
+     },
+     {
+      "end_ms": 28860,
+      "start_ms": 28460,
+      "text": "or"
+     },
+     {
+      "end_ms": 29480,
+      "start_ms": 28920,
+      "text": "having"
+     },
+     {
+      "end_ms": 29900,
+      "start_ms": 29540,
+      "text": "a"
+     },
+     {
+      "end_ms": 30560,
+      "start_ms": 29960,
+      "text": "medical"
+     },
+     {
+      "end_ms": 31300,
+      "start_ms": 30620,
+      "text": "emergency"
+     },
+     {
+      "end_ms": 31880,
+      "start_ms": 31360,
+      "text": "right"
+     },
+     {
+      "end_ms": 32420,
+      "start_ms": 31940,
+      "text": "now?"
+     }
+    ]
+   },
+   {
+    "end_ms": 38220,
+    "speaker": "caller",
+    "start_ms": 33180,
+    "text": "Yes, the person is still unconscious at this time.",
+    "utterance_id": "u003",
+    "words": [
+     {
+      "end_ms": 33660,
+      "start_ms": 33180,
+      "text": "Yes,"
+     },
+     {
+      "end_ms": 34160,
+      "start_ms": 33720,
+      "text": "the"
+     },
+     {
+      "end_ms": 34780,
+      "start_ms": 34220,
+      "text": "person"
+     },
+     {
+      "end_ms": 35240,
+      "start_ms": 34840,
+      "text": "is"
+     },
+     {
+      "end_ms": 35820,
+      "start_ms": 35300,
+      "text": "still"
+     },
+     {
+      "end_ms": 36640,
+      "start_ms": 35880,
+      "text": "unconscious"
+     },
+     {
+      "end_ms": 37100,
+      "start_ms": 36700,
+      "text": "at"
+     },
+     {
+      "end_ms": 37640,
+      "start_ms": 37160,
+      "text": "this"
+     },
+     {
+      "end_ms": 38220,
+      "start_ms": 37700,
+      "text": "time."
+     }
+    ]
+   },
+   {
+    "end_ms": 58840,
+    "speaker": "agent",
+    "start_ms": 38980,
+    "text": "This sounds like an emergency. Please hang up now and contact your local emergency services. This demonstration line cannot help with emergencies, and I cannot give medical advice. I am ending the intake now.",
+    "utterance_id": "u004",
+    "words": [
+     {
+      "end_ms": 39460,
+      "start_ms": 38980,
+      "text": "This"
+     },
+     {
+      "end_ms": 40080,
+      "start_ms": 39520,
+      "text": "sounds"
+     },
+     {
+      "end_ms": 40620,
+      "start_ms": 40140,
+      "text": "like"
+     },
+     {
+      "end_ms": 41080,
+      "start_ms": 40680,
+      "text": "an"
+     },
+     {
+      "end_ms": 41860,
+      "start_ms": 41140,
+      "text": "emergency."
+     },
+     {
+      "end_ms": 42480,
+      "start_ms": 41920,
+      "text": "Please"
+     },
+     {
+      "end_ms": 43020,
+      "start_ms": 42540,
+      "text": "hang"
+     },
+     {
+      "end_ms": 43480,
+      "start_ms": 43080,
+      "text": "up"
+     },
+     {
+      "end_ms": 43980,
+      "start_ms": 43540,
+      "text": "now"
+     },
+     {
+      "end_ms": 44480,
+      "start_ms": 44040,
+      "text": "and"
+     },
+     {
+      "end_ms": 45140,
+      "start_ms": 44540,
+      "text": "contact"
+     },
+     {
+      "end_ms": 45680,
+      "start_ms": 45200,
+      "text": "your"
+     },
+     {
+      "end_ms": 46260,
+      "start_ms": 45740,
+      "text": "local"
+     },
+     {
+      "end_ms": 47000,
+      "start_ms": 46320,
+      "text": "emergency"
+     },
+     {
+      "end_ms": 47740,
+      "start_ms": 47060,
+      "text": "services."
+     },
+     {
+      "end_ms": 48280,
+      "start_ms": 47800,
+      "text": "This"
+     },
+     {
+      "end_ms": 49180,
+      "start_ms": 48340,
+      "text": "demonstration"
+     },
+     {
+      "end_ms": 49720,
+      "start_ms": 49240,
+      "text": "line"
+     },
+     {
+      "end_ms": 50340,
+      "start_ms": 49780,
+      "text": "cannot"
+     },
+     {
+      "end_ms": 50880,
+      "start_ms": 50400,
+      "text": "help"
+     },
+     {
+      "end_ms": 51420,
+      "start_ms": 50940,
+      "text": "with"
+     },
+     {
+      "end_ms": 52280,
+      "start_ms": 51480,
+      "text": "emergencies,"
+     },
+     {
+      "end_ms": 52780,
+      "start_ms": 52340,
+      "text": "and"
+     },
+     {
+      "end_ms": 53200,
+      "start_ms": 52840,
+      "text": "I"
+     },
+     {
+      "end_ms": 53820,
+      "start_ms": 53260,
+      "text": "cannot"
+     },
+     {
+      "end_ms": 54360,
+      "start_ms": 53880,
+      "text": "give"
+     },
+     {
+      "end_ms": 55020,
+      "start_ms": 54420,
+      "text": "medical"
+     },
+     {
+      "end_ms": 55680,
+      "start_ms": 55080,
+      "text": "advice."
+     },
+     {
+      "end_ms": 56100,
+      "start_ms": 55740,
+      "text": "I"
+     },
+     {
+      "end_ms": 56560,
+      "start_ms": 56160,
+      "text": "am"
+     },
+     {
+      "end_ms": 57180,
+      "start_ms": 56620,
+      "text": "ending"
+     },
+     {
+      "end_ms": 57680,
+      "start_ms": 57240,
+      "text": "the"
+     },
+     {
+      "end_ms": 58300,
+      "start_ms": 57740,
+      "text": "intake"
+     },
+     {
+      "end_ms": 58840,
+      "start_ms": 58360,
+      "text": "now."
+     }
+    ]
+   }
+  ]
+ },
+ "triage_category": "emergency_now"
+}
