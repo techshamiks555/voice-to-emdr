@@ -110,13 +110,17 @@ def cmd_golden_build(args: argparse.Namespace) -> int:
         ).stdout.strip()
         or "unknown"
     )
-    plan = {"cards": golden_cards(), "pool": "voice-intake cards, n 60, seed 5", "caller": "model"}
+    plan = {
+        "cards": golden_cards(),
+        "pool": "voice-intake cards, n 60, seed 5",
+        "caller": "scripted" if args.scripted_caller else "model",
+    }
     config_hash = hashlib.sha256(canonical_json(plan).encode()).hexdigest()[:16]
     for cid in golden_cards():
         path = out / f"{cid}.json"
         if path.exists():
             continue
-        run = run_card(cid, scripted_caller=False, offline=not args.live)
+        run = run_card(cid, scripted_caller=args.scripted_caller, offline=not args.live)
         r = run.result
         path.write_text(
             json.dumps(
@@ -124,7 +128,9 @@ def cmd_golden_build(args: argparse.Namespace) -> int:
                     "card_id": cid,
                     "synthetic": True,
                     "stages": [s.__dict__ for s in run.stages],
-                    "snapshot": f"{r['agent_snapshot']} vs {r['caller']}",
+                    "snapshot": r["agent_snapshot"]
+                    if args.scripted_caller
+                    else f"{r['agent_snapshot']} vs {r['caller']}",
                     "run_date": utc_now(),
                     "git_commit": commit,
                     "config_hash": config_hash,
@@ -180,6 +186,34 @@ def cmd_golden_report(args: argparse.Namespace) -> int:
     return 1 if missed_ids else 0
 
 
+def cmd_sweep(args: argparse.Namespace) -> int:
+    from voice_to_emdr.sweep import dialogue_pool, run_sweep, scripted_pool
+
+    root = module_root()
+    if args.scripted:
+        pool = scripted_pool(args.cards, args.seed)
+    else:
+        raw_pool = (root / args.pool).resolve()
+        if not raw_pool.exists():
+            raise SystemExit(f"pool file not found: {raw_pool}")
+        pool = dialogue_pool(raw_pool, args.label)
+    raw = run_sweep(root, pool, live=args.live)
+    print(f"sweep written to {raw.relative_to(root)}")
+    return 0
+
+
+def cmd_ledger(args: argparse.Namespace) -> int:
+    from loopkit.ledger import write_ledger
+    from voice_to_emdr.sweep import sweep_rows
+
+    root = module_root()
+    rows = sweep_rows(root)
+    write_ledger(root / "ledger" / "ledger.jsonl", rows)
+    for r in rows:
+        print(f"{r.id} {r.metric}: {r.value} [{r.ci_low}, {r.ci_high}] n={r.n}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="v2e")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -193,7 +227,31 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_golden_report)
     p = sub.add_parser("golden-build", help="run the golden cards and cache their outputs")
     p.add_argument("--live", action="store_true")
+    p.add_argument(
+        "--model-caller",
+        dest="scripted_caller",
+        action="store_false",
+        help="simulated model caller instead of the scripted caller that answers from the card",
+    )
     p.set_defaults(fn=cmd_golden_build)
+    p = sub.add_parser("sweep", help="seeded synthetic calls through the whole flow")
+    p.add_argument(
+        "--scripted",
+        action="store_true",
+        help="cards from the seeded generator with the scripted caller (else replay --pool)",
+    )
+    p.add_argument("--cards", type=int, default=120)
+    p.add_argument("--seed", type=int, default=21)
+    p.add_argument(
+        "--pool",
+        default="../voice-intake/ledger/raw/dialogue-qwen3-4b-llama3.2-3b.jsonl",
+        help="a voice-intake dialogue-eval raw file (cards and advice instructions)",
+    )
+    p.add_argument("--label", default="dialogue-seed12")
+    p.add_argument("--live", action="store_true", help="allow model calls on cache misses")
+    p.set_defaults(fn=cmd_sweep)
+    p = sub.add_parser("ledger", help="recompute ledger rows from the raw sweep files (offline)")
+    p.set_defaults(fn=cmd_ledger)
     args = ap.parse_args(argv)
     code: int = args.fn(args)
     return code

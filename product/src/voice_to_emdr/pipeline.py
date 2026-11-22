@@ -61,11 +61,36 @@ class Run:
         self.stages.append(Stage(name, round(time.perf_counter() - t0, 3), detail))
 
 
-def voice_call(card_id: str, out: Path, *, scripted: bool, offline: bool) -> dict[str, Any]:
+def voice_command(
+    card_id: str,
+    out: Path,
+    *,
+    scripted: bool,
+    pool: tuple[int, int] | None = None,
+    ask_advice: bool = False,
+) -> list[str]:
+    """The `voice call` command for one card; ``pool`` is (n, seed) when not the default pool."""
     cmd = [*module_command("PRODUCT_VOICE_CMD", "v2e-voice-intake", "voice"), "call"]
     cmd += ["--card", card_id, "--out", str(out)]
+    if pool is not None:
+        cmd += ["--n", str(pool[0]), "--seed", str(pool[1])]
     if scripted:
         cmd.append("--scripted")
+    if ask_advice:
+        cmd.append("--ask-advice")
+    return cmd
+
+
+def voice_call(
+    card_id: str,
+    out: Path,
+    *,
+    scripted: bool,
+    offline: bool,
+    pool: tuple[int, int] | None = None,
+    ask_advice: bool = False,
+) -> dict[str, Any]:
+    cmd = voice_command(card_id, out, scripted=scripted, pool=pool, ask_advice=ask_advice)
     env = {**os.environ, "LOOPKIT_OFFLINE": "1" if offline else "0"}
     subprocess.run(cmd, cwd=folder("voice-intake"), env=env, check=True, capture_output=True)
     data: dict[str, Any] = json.loads(out.read_text())
@@ -201,18 +226,37 @@ class Workbench:
         return wb
 
 
-def run_card(card_id: str, *, scripted_caller: bool, offline: bool) -> Run:
+def run_card(
+    card_id: str,
+    *,
+    scripted_caller: bool,
+    offline: bool,
+    pool: tuple[int, int] | None = None,
+    ask_advice: bool = False,
+    offline_codes: bool | None = None,
+) -> Run:
+    """One card through call, code suggestion and triage.
+
+    ``offline_codes`` overrides ``offline`` for the code-suggestion stage only: a replayed
+    call yields a narrative the ontology index may never have embedded.
+    """
     run = Run(card_id)
     with tempfile.TemporaryDirectory() as tmp:
         t0 = time.perf_counter()
         call = voice_call(
-            card_id, Path(tmp) / "call.json", scripted=scripted_caller, offline=offline
+            card_id,
+            Path(tmp) / "call.json",
+            scripted=scripted_caller,
+            offline=offline,
+            pool=pool,
+            ask_advice=ask_advice,
         )
         run.stage("voice intake (simulated call, grounded extraction)", t0, **call["usage"])
         case = ComplaintCase.model_validate(call["case"])
         desc = get_fact(case, "event.description").value or ""
         t0 = time.perf_counter()
-        codes = suggest_codes(str(desc), offline=offline) if desc else {"codes": []}
+        codes_offline = offline if offline_codes is None else offline_codes
+        codes = suggest_codes(str(desc), offline=codes_offline) if desc else {"codes": []}
         case = with_codes(case, codes)
         run.stage(
             "code suggestion (ontology-studio, hybrid retrieval)", t0, codes=codes.get("codes")
@@ -245,26 +289,29 @@ def run_card(card_id: str, *, scripted_caller: bool, offline: bool) -> Run:
 def sign_and_export(run: Run, runtime: Path) -> None:
     """Hand the case to the Workbench, sign as the scripted reviewer, export to the mock."""
     with Workbench(runtime) as wb:
-        t0 = time.perf_counter()
-        case = ComplaintCase.model_validate(run.result["case"])
-        created = wb.intake(case, run.result["transcript"], run.result["context"])
-        run.stage(
-            "workbench intake (recordkit version, unsigned)", t0, record_id=created["record_id"]
-        )
-        rid = created["record_id"]
-        t0 = time.perf_counter()
-        client = wb.sign_in()
-        refused = client.post(f"/cases/{rid}/export")
-        client.post(f"/cases/{rid}/sign", data={"meaning": "approval"}, follow_redirects=False)
-        exported = client.post(f"/cases/{rid}/export")
-        run.stage(
-            "human sign-off (scripted fixture reviewer) and export to the local eMDR mock",
-            t0,
-            unsigned_export_status=refused.status_code,
-            export_status=exported.status_code,
-        )
-        run.result["export"] = (
-            exported.json()
-            if exported.is_success
-            else {"status": exported.status_code, "refused": exported.text[:300]}
-        )
+        sign_and_export_with(wb, run)
+
+
+def sign_and_export_with(wb: Workbench, run: Run) -> None:
+    """The Workbench steps for one run against an already running Workbench."""
+    t0 = time.perf_counter()
+    case = ComplaintCase.model_validate(run.result["case"])
+    created = wb.intake(case, run.result["transcript"], run.result["context"])
+    run.stage("workbench intake (recordkit version, unsigned)", t0, record_id=created["record_id"])
+    rid = created["record_id"]
+    t0 = time.perf_counter()
+    client = wb.sign_in()
+    refused = client.post(f"/cases/{rid}/export")
+    client.post(f"/cases/{rid}/sign", data={"meaning": "approval"}, follow_redirects=False)
+    exported = client.post(f"/cases/{rid}/export")
+    run.stage(
+        "human sign-off (scripted fixture reviewer) and export to the local eMDR mock",
+        t0,
+        unsigned_export_status=refused.status_code,
+        export_status=exported.status_code,
+    )
+    run.result["export"] = (
+        exported.json()
+        if exported.is_success
+        else {"status": exported.status_code, "refused": exported.text[:300]}
+    )
