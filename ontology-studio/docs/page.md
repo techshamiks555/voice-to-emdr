@@ -29,7 +29,7 @@ A deterministic SKOS/OWL build from the pinned FDA CDRH terminology subsets, the
 
 ## Evals, serving and agents
 
-Evals: all 21 seeded invalid change requests rejected (OS-L001); impact analysis recall 1.0 [0.782, 1.0] (OS-L003); release hash reproduced on every rebuild (OS-L005); recall@5 by strategy, with LLM-routed retrieval ahead of BM25 by 0.0513 [0.024, 0.0785] (OS-L051). Serving: retrieval latency per strategy beside its quality, BM25 p95 25.7373 ms (OS-L053), on CPU. Agents: an MCP server with a code guardrail and propose-only edits; an LLM strategy chooser; an enrichment agent whose proposals stop at review.
+Evals: all 21 seeded invalid change requests rejected (OS-L001); impact analysis recall 1.0 [0.782, 1.0] (OS-L003); release hash reproduced on every rebuild (OS-L005); recall@5 by strategy, with LLM-routed retrieval ahead of BM25 by 0.0513 [0.024, 0.0785] (OS-L051). Serving: retrieval latency per strategy beside its quality, BM25 p95 25.7373 ms (OS-L053), on CPU. Agents: an MCP server with a code guardrail and propose-only edits; an LLM strategy chooser; an enrichment agent whose proposals stop at review; it recovered 7 of 70 held-out synonyms, recall 0.1 [0.0412, 0.1952] (OS-L090).
 
 ## Built on
 
@@ -37,7 +37,7 @@ W3C SKOS, OWL 2 RL, SHACL, SPARQL 1.1 Update, PROV-O; rdflib, pySHACL, owlrl, py
 
 ## Evidence ledger
 
-`ledger/ledger.jsonl`, rows OS-L001 to OS-L087, each with its raw file, run date, pinned snapshot and interval.
+`ledger/ledger.jsonl`, rows OS-L001 to OS-L091, each with its raw file, run date, pinned snapshot and interval.
 
 ## What went wrong
 

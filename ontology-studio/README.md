@@ -47,13 +47,13 @@ Term labels and definitions are read from the local download at build time and a
 
 **Serving.** Retrieval latency with the query vector cached, one request at a time on the build laptop CPU: BM25 p50 6.8945 ms (OS-L052) and p95 25.7373 ms (OS-L053); hybrid p95 50.3901 ms (OS-L057); hypergraph p95 55.406 ms (OS-L061). The LLM-routed strategy adds a live model call: p50 971.5785 ms (OS-L062) and p95 1841.5724 ms (OS-L063) with the chooser on CPU. Every latency above is reported beside its strategy's recall in the same ledger. The GPU was not used: CUDA initialisation failed on the build machine.
 
-**Agents.** The MCP server serves the agent harness; `check_codes` is the guardrail that rejects out-of-ontology codes in agent output; the LLM-routed retriever is a small agentic step; the enrichment agent files synonym change requests that stop at "awaiting review".
+**Agents.** The MCP server serves the agent harness; `check_codes` is the guardrail that rejects out-of-ontology codes in agent output; the LLM-routed retriever is a small agentic step; the enrichment agent files synonym change requests that stop at "awaiting review". Enrichment eval (run 2026-11-22, qwen3:8b on CPU, pinned by digest): with the synonyms of a seeded 10% of the concepts that have synonyms and definitions held out (70 concepts, 70 synonyms), the agent recovered 7, recall 0.1 [0.0412, 0.1952] (OS-L090); 7 of its 207 proposals matched a held-out synonym exactly after normalisation, precision 0.0338 [0.0137, 0.0684] (OS-L091). Exact matching counts a valid synonym that was not held out as a miss, so precision is a lower bound on usefulness that only a reviewer can settle; the 70 change requests wait for one.
 
 ## Built on
 
 - Standards: W3C SKOS, OWL 2 (RL profile), SHACL and SHACL Advanced Features, SPARQL 1.1 Update, PROV-O, RDF 1.1 datasets, JSON-LD 1.1; the Model Context Protocol (version 2026-07-28).
 - Data: NCI EVS FDA CDRH terminology subsets (NCIt content CC BY 4.0; the subset file states no licence of its own, so its terms are not verified and its labels are not redistributed), FDA MDR adverse event codes, IMDRF N43 annex structure (codes used as identifiers; the IMDRF website terms limit reuse of its files to non-commercial personal, research or internal use), eCFR 21 CFR Part 803 (public domain), openFDA device events (CC0, GMDN stripped).
-- Libraries: rdflib, pySHACL, owlrl, pyoxigraph, rank-bm25, the MCP Python SDK 2.3.0, FastAPI. Models: nomic-embed-text v1.5 (Apache-2.0) and Llama 3.2 3B (Llama 3.2 Community License), both local through Ollama; built with Llama. Licences are listed in [CITATIONS.md](CITATIONS.md).
+- Libraries: rdflib, pySHACL, owlrl, pyoxigraph, rank-bm25, the MCP Python SDK 2.3.0, FastAPI. Models: nomic-embed-text v1.5 (Apache-2.0), Llama 3.2 3B (Llama 3.2 Community License) and, for the enrichment agent, Qwen3 8B (Apache-2.0), all local through Ollama; built with Llama. Licences are listed in [CITATIONS.md](CITATIONS.md).
 - Prior art: HyperGraphRAG (Luo et al., arXiv 2503.21322), GraphRAG (Edge et al., arXiv 2404.16130), LightRAG (arXiv 2410.05779).
 - Closest existing tools and the overlap: Protege and WebProtege, and VocBench, edit OWL and SKOS ontologies with richer editing than this; ROBOT and the Ontology Development Kit build, check, diff and release ontologies, overlapping the build and release steps; Microsoft GraphRAG and LightRAG search graphs built from text. This module joins editing, release and search for one regulated terminology, and adds AI change proposals that stop at a human signature, impact analysis against downstream rules and contracts, and interval-backed comparisons of search strategies. GitHub has other projects named "ontology-studio" (for example uengine-oss/ontology-studio, agentic ontology building and search); this one is unrelated.
 
@@ -68,6 +68,7 @@ All rows are in [ledger/ledger.jsonl](ledger/ledger.jsonl), each with its raw fi
 | OS-L010 to OS-L051 | Search quality by strategy and question type, paired differences |
 | OS-L052 to OS-L063 | Retrieval latency by strategy |
 | OS-L080 to OS-L087 | Code suggestion on openFDA silver labels |
+| OS-L090, OS-L091 | Enrichment agent: held-out synonym recall and proposal precision |
 
 ## What went wrong
 
