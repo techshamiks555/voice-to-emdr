@@ -46,6 +46,7 @@ suites:
     ledger_ids: [FE-L100, FE-L101, FE-L123, FE-L124, FE-L125, FE-L126, FE-L127, FE-L128, FE-L129]
     item_scores:
       file: ledger/raw/coding-qwen3-4b-structured.jsonl
+      meta_file: ledger/raw/coding-qwen3-4b-structured.meta.json
       key: [report_number]
       score: parse_ok
       meta_required: [snapshot, config_hash, git_commit, run_date]
