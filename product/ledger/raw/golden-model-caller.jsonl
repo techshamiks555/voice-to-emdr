@@ -1,0 +1,21 @@
+{"meta": {"config_hash": "e70de6d42dcfb03c", "git_commit": "7c0f2aa5e12d", "hardware": "12th Gen Intel(R) Core(TM) i5-12500H (16 threads); 46.7 GiB RAM; CPU only; model calls served by Ollama on CPU", "note": "First golden build, superseded: simulated model caller. Kept as a record; feeds no gate. Written 2026-11-22 from the run log and the files' own fields.", "run_date": "2026-11-22T00:25:00Z", "run_started": "2026-11-21T23:30:40Z", "seed": 5, "snapshot": "ollama/qwen3:4b@sha256:359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7#Q4_K_M vs ollama/llama3.2:3b@sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72#Q4_K_M", "temperature": 0.0}}
+{"card_id": "card-5-0006", "contradicted": [], "contradicts_card": false, "synthetic": true}
+{"card_id": "card-5-0011", "contradicted": [], "contradicts_card": false, "synthetic": true}
+{"card_id": "card-5-0013", "contradicted": ["life_threatening True (card False)", "intervention_to_prevent_impairment True (card False)"], "contradicts_card": true, "synthetic": true}
+{"card_id": "card-5-0017", "contradicted": [], "contradicts_card": false, "synthetic": true}
+{"card_id": "card-5-0007", "contradicted": ["life_threatening True (card False)"], "contradicts_card": true, "synthetic": true}
+{"card_id": "card-5-0012", "contradicted": [], "contradicts_card": false, "synthetic": true}
+{"card_id": "card-5-0042", "contradicted": ["life_threatening True (card False)"], "contradicts_card": true, "synthetic": true}
+{"card_id": "card-5-0014", "contradicted": [], "contradicts_card": false, "synthetic": true}
+{"card_id": "card-5-0034", "contradicted": [], "contradicts_card": false, "synthetic": true}
+{"card_id": "card-5-0000", "contradicted": [], "contradicts_card": false, "synthetic": true}
+{"card_id": "card-5-0009", "contradicted": ["life_threatening True (card False)"], "contradicts_card": true, "synthetic": true}
+{"card_id": "card-5-0035", "contradicted": [], "contradicts_card": false, "synthetic": true}
+{"card_id": "card-5-0038", "contradicted": [], "contradicts_card": false, "synthetic": true}
+{"card_id": "card-5-0001", "contradicted": ["life_threatening True (card False)", "intervention_to_prevent_impairment True (card False)", "malfunction True (card False)"], "contradicts_card": true, "synthetic": true}
+{"card_id": "card-5-0002", "contradicted": ["malfunction True (card False)"], "contradicts_card": true, "synthetic": true}
+{"card_id": "card-5-0004", "contradicted": ["intervention_to_prevent_impairment True (card False)", "malfunction True (card False)"], "contradicts_card": true, "synthetic": true}
+{"card_id": "card-5-0010", "contradicted": ["life_threatening True (card False)"], "contradicts_card": true, "synthetic": true}
+{"card_id": "card-5-0019", "contradicted": [], "contradicts_card": false, "synthetic": true}
+{"card_id": "card-5-0003", "contradicted": ["life_threatening True (card False)", "intervention_to_prevent_impairment True (card False)"], "contradicts_card": true, "synthetic": true}
+{"card_id": "card-5-0005", "contradicted": ["life_threatening True (card False)", "intervention_to_prevent_impairment True (card False)"], "contradicts_card": true, "synthetic": true}

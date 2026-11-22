@@ -2,7 +2,7 @@
 
 ## Status
 
-Demo on bundled data, 2026-11-21. Part of the Voice-to-eMDR demonstration: all data is synthetic, it is not a medical device, and nothing is sent to any regulator.
+Demo on bundled data, 2026-11-22. Part of the Voice-to-eMDR demonstration: all data is synthetic, it is not a medical device, and nothing is sent to any regulator.
 
 ## Claim
 

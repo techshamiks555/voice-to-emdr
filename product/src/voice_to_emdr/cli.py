@@ -14,7 +14,13 @@ from typing import Any
 from loopkit.cache import canonical_json
 from loopkit.ledger import utc_now
 from mdrkit.risk_table import load_table
-from voice_to_emdr.golden import golden_cards, sheet, superseded_sheet
+from voice_to_emdr.golden import (
+    SUPERSEDED_RAW,
+    golden_cards,
+    sheet,
+    superseded_raw,
+    superseded_sheet,
+)
 from voice_to_emdr.pipeline import run_card, sign_and_export
 
 REPORTABLE = {"emergency_now", "five_day_review", "thirty_day"}
@@ -169,18 +175,19 @@ def cmd_golden_report(args: argparse.Namespace) -> int:
 def cmd_golden_sheet(args: argparse.Namespace) -> int:
     root = module_root()
     stale = 0
-    for name, text in (
-        ("golden-review.md", sheet(root)),
-        ("golden-model-caller-review.md", superseded_sheet(root)),
+    for rel, text in (
+        ("docs/golden-review.md", sheet(root)),
+        ("docs/golden-model-caller-review.md", superseded_sheet(root)),
+        (str(SUPERSEDED_RAW), superseded_raw(root)),
     ):
-        out = root / "docs" / name
+        out = root / rel
         if args.check:
             if not out.exists() or out.read_text() != text:
-                print(f"docs/{name} is stale: run `uv run v2e golden-sheet`")
+                print(f"{rel} is stale: run `uv run v2e golden-sheet`")
                 stale += 1
             continue
         out.write_text(text)
-        print(f"wrote docs/{name}")
+        print(f"wrote {rel}")
     return 1 if stale else 0
 
 

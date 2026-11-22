@@ -1,7 +1,7 @@
 {
   "claim": "LLM-routed retrieval reached recall@5 of 0.5641 [0.5256, 0.6026] on 624 deterministic questions over the device-problem ontology and 21 CFR 803 (OS-L020), run 2026-11-20 with nomic-embed-text and llama3.2:3b pinned by digest.",
   "id": "ontology-studio",
-  "last_updated": "2026-11-21",
+  "last_updated": "2026-11-22",
   "ledger_ids": [
     "OS-L001",
     "OS-L002",
@@ -11,7 +11,8 @@
     "OS-L010",
     "OS-L020",
     "OS-L051",
-    "OS-L085"
+    "OS-L085",
+    "OS-L090"
   ],
   "links": {
     "demo": "https://github.com/techshamiks555/voice-to-emdr/blob/main/ontology-studio/demo/demo.cast",

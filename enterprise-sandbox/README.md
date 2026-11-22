@@ -1,6 +1,6 @@
 # Enterprise Sandbox (`enterprise-sandbox/`)
 
-**Status: Demo on bundled data** (last updated 2026-11-21)
+**Status: Demo on bundled data** (last updated 2026-11-22)
 
 **Claim:** After reward-hack patch RH-001, a scripted policy that ignores SOAP schema drift earns a mean training reward of 0.4778 [0.2518, 0.7518] on the SOAP intake task instead of the full reward the first verifier gave it (ES-L016, against ES-L010), over 9 seeded episodes run 2026-11-20 with deterministic policies (no model).
 

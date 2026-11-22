@@ -151,22 +151,38 @@ def superseded_sheet(root: Path) -> str:
     return "\n".join(lines)
 
 
-def superseded_rows(root: Path) -> list[LedgerRow]:
-    """VE-L100: superseded model-caller golden calls whose grounded facts contradict the card."""
+SUPERSEDED_RAW = Path("ledger") / "raw" / "golden-model-caller.jsonl"
+
+
+def superseded_raw(root: Path) -> str:
+    """Per-call comparison of the superseded build with its cards, as a raw file for VE-L100."""
     folder = root / SUPERSEDED
-    meta_path = folder / "meta.json"
-    if not meta_path.exists():
-        return []
-    meta = json.loads(meta_path.read_text())
+    meta = json.loads((folder / "meta.json").read_text())
     cards = pool_cards()
-    flags = []
+    lines = [json.dumps({"meta": meta}, sort_keys=True)]
     for cid in golden_cards():
         path = folder / f"{cid}.json"
         if path.exists():
             case = ComplaintCase.model_validate(json.loads(path.read_text())["case"])
-            flags.append(bool(compare(cards[cid], case)["contradicted"]))
-    if not flags:
+            diff = compare(cards[cid], case)
+            rec = {
+                "card_id": cid,
+                "contradicted": diff["contradicted"],
+                "contradicts_card": bool(diff["contradicted"]),
+                "synthetic": True,
+            }
+            lines.append(json.dumps(rec, sort_keys=True))
+    return "\n".join(lines) + "\n"
+
+
+def superseded_rows(root: Path) -> list[LedgerRow]:
+    """VE-L100: superseded model-caller golden calls whose grounded facts contradict the card."""
+    raw = root / SUPERSEDED_RAW
+    if not raw.exists():
         return []
+    lines = [json.loads(x) for x in raw.read_text().splitlines() if x.strip()]
+    meta, items = lines[0]["meta"], lines[1:]
+    flags = [bool(i["contradicts_card"]) for i in items]
     ci = clopper_pearson(sum(flags), len(flags))
     return [
         LedgerRow(
@@ -184,8 +200,8 @@ def superseded_rows(root: Path) -> list[LedgerRow]:
             seed=meta["seed"],
             config_hash=meta["config_hash"],
             hardware=meta["hardware"],
-            raw_file=str(SUPERSEDED),
-            raw_row='"case"',
+            raw_file=str(SUPERSEDED_RAW),
+            raw_row='"contradicts_card"',
             git_commit=meta["git_commit"],
         )
     ]

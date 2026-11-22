@@ -2,7 +2,7 @@
 
 ## Status
 
-Runnable, 2026-11-21. Part of the Voice-to-eMDR demonstration: not a medical device; nothing is sent to any regulator.
+Runnable, 2026-11-22. Part of the Voice-to-eMDR demonstration: not a medical device; nothing is sent to any regulator.
 
 ## Claim
 

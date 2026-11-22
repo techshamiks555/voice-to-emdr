@@ -2,7 +2,7 @@
   {
     "claim": "LLM-routed retrieval reached recall@5 of 0.5641 [0.5256, 0.6026] on 624 deterministic questions over the device-problem ontology and 21 CFR 803 (OS-L020), run 2026-11-20 with nomic-embed-text and llama3.2:3b pinned by digest.",
     "id": "ontology-studio",
-    "last_updated": "2026-11-21",
+    "last_updated": "2026-11-22",
     "name": "Ontology Studio",
     "status": "Runnable"
   },
@@ -23,12 +23,12 @@
   {
     "claim": "After reward-hack patch RH-001, a scripted policy that ignores SOAP schema drift earns a mean training reward of 0.4778 [0.2518, 0.7518] on the SOAP intake task instead of the full reward the first verifier gave it (ES-L016, against ES-L010), over 9 seeded episodes run 2026-11-20 with deterministic policies (no model).",
     "id": "enterprise-sandbox",
-    "last_updated": "2026-11-21",
+    "last_updated": "2026-11-22",
     "name": "Enterprise Sandbox",
     "status": "Demo on bundled data"
   },
   {
-    "claim": "On 30 synthetic calls with a simulated caller, the extractor and grounding verifier captured 0.7415 [0.6376, 0.8311] of the critical facts on the hidden cards (VI-L001), run 2026-11-21 with qwen3:4b as extractor and llama3.2:3b as caller, both pinned by digest, at temperature zero.",
+    "claim": "On 30 synthetic calls with a simulated caller, the extractor and grounding verifier captured 0.7415 [0.6376, 0.8311] of the critical facts on the hidden cards (VI-L001), run 2026-11-22 (re-run under mdrkit 0.1.3; first run 2026-11-21) with qwen3:4b as extractor and llama3.2:3b as caller, both pinned by digest, at temperature zero.",
     "id": "voice-intake",
     "last_updated": "2026-11-22",
     "name": "Voice Intake",
@@ -42,10 +42,10 @@
     "status": "Runnable"
   },
   {
-    "claim": "No measured result yet. This module will measure end-to-end triage recall by category on seeded synthetic calls, reported as misses out of reportable cases with an upper bound.",
+    "claim": "End to end on seeded synthetic calls with a scripted caller, the rule engine triaged 0 of the 70 reportable calls as not reportable, exact upper bound 0.0419 (VE-L001), run 2026-11-22 with qwen3:4b pinned by digest extracting at temperature zero.",
     "id": "product",
-    "last_updated": "2026-11-20",
+    "last_updated": "2026-11-22",
     "name": "Voice-to-eMDR",
-    "status": "Design (not built)"
+    "status": "Demo on bundled data"
   }
 ]

@@ -1,6 +1,6 @@
 # Ontology Studio (`ontology-studio/`)
 
-**Status: Runnable** (last updated 2026-11-21)
+**Status: Runnable** (last updated 2026-11-22)
 
 **Claim:** LLM-routed retrieval reached recall@5 of 0.5641 [0.5256, 0.6026] on 624 deterministic questions over the device-problem ontology and 21 CFR 803 (OS-L020), run 2026-11-20 with nomic-embed-text and llama3.2:3b pinned by digest.
 
