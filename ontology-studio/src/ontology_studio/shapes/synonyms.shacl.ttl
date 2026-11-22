@@ -1,0 +1,75 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix v2e: <urn:v2e:onto:> .
+
+# Synonym checks after the OBO Academy synonym validation rules (duplicate label
+# synonym, duplicate scoped synonyms, duplicate exact synonym). Scoped synonyms use the
+# oboInOwl properties and always sit beside skos:altLabel; a synonym with no scope
+# property counts as exact. The cross-concept check is a warning, not a failure,
+# because an acronym can legitimately be an exact synonym of two concepts.
+#
+# This file is deliberately not part of the build's code digest: release 0.1.0 was
+# published with ontology.shacl.ttl pinned into its run identity, and these shapes only
+# harden the gates, like the reference gate in gates.py. They do not alter released
+# data, and the release data was checked clean against them before they were added.
+
+v2e:shape-SynonymNotPrefLabel a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT DISTINCT ?this WHERE {
+              ?this <http://www.w3.org/2004/02/skos/core#altLabel> ?l ;
+                    <http://www.w3.org/2004/02/skos/core#prefLabel> ?l .
+            }""" ;
+    ] ;
+    sh:property [
+        sh:path skos:altLabel ;
+        sh:maxCount 0 ;
+        sh:message "A synonym repeats the concept's own preferred label." ;
+    ] .
+
+v2e:shape-ConflictingSynonymScopes a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT DISTINCT ?this WHERE {
+              ?this ?p1 ?l ; ?p2 ?l .
+              FILTER(?p1 IN (<http://www.geneontology.org/formats/oboInOwl#hasExactSynonym>,
+                             <http://www.geneontology.org/formats/oboInOwl#hasNarrowSynonym>,
+                             <http://www.geneontology.org/formats/oboInOwl#hasBroadSynonym>,
+                             <http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym>))
+              FILTER(?p2 IN (<http://www.geneontology.org/formats/oboInOwl#hasExactSynonym>,
+                             <http://www.geneontology.org/formats/oboInOwl#hasNarrowSynonym>,
+                             <http://www.geneontology.org/formats/oboInOwl#hasBroadSynonym>,
+                             <http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym>))
+              FILTER(?p1 != ?p2)
+            }""" ;
+    ] ;
+    sh:property [
+        sh:path skos:altLabel ;
+        sh:maxCount 0 ;
+        sh:message "One synonym carries two different scopes on this concept." ;
+    ] .
+
+v2e:shape-SharedExactSynonym a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """
+            SELECT DISTINCT ?this WHERE {
+              ?this <http://www.w3.org/2004/02/skos/core#altLabel> ?l .
+              ?other <http://www.w3.org/2004/02/skos/core#altLabel> ?l .
+              FILTER(?this != ?other)
+              FILTER NOT EXISTS { ?this <http://www.geneontology.org/formats/oboInOwl#hasNarrowSynonym> ?l }
+              FILTER NOT EXISTS { ?this <http://www.geneontology.org/formats/oboInOwl#hasBroadSynonym> ?l }
+              FILTER NOT EXISTS { ?this <http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym> ?l }
+              FILTER NOT EXISTS { ?other <http://www.geneontology.org/formats/oboInOwl#hasNarrowSynonym> ?l }
+              FILTER NOT EXISTS { ?other <http://www.geneontology.org/formats/oboInOwl#hasBroadSynonym> ?l }
+              FILTER NOT EXISTS { ?other <http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym> ?l }
+            }""" ;
+    ] ;
+    sh:property [
+        sh:path skos:altLabel ;
+        sh:maxCount 0 ;
+        sh:severity sh:Warning ;
+        sh:message "Two concepts share a synonym that counts as exact on both; check the scopes." ;
+    ] .

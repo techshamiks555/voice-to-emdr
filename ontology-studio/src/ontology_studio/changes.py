@@ -15,9 +15,20 @@ import json
 from typing import Annotated, Literal
 
 import pyoxigraph as ox
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ontology_studio.build import DCT, GRAPH, IMDRF, OWL, PROV, PROVENANCE_GRAPH, SKOS, V2E
+
+OIO = "http://www.geneontology.org/formats/oboInOwl#"
+
+# OBO-style synonym scopes (OBO Academy, "Synonym Properties"). The scoped property is
+# asserted beside skos:altLabel, which stays the union every index and display reads.
+SYNONYM_SCOPES = {
+    "exact": OIO + "hasExactSynonym",
+    "narrow": OIO + "hasNarrowSynonym",
+    "broad": OIO + "hasBroadSynonym",
+    "related": OIO + "hasRelatedSynonym",
+}
 
 
 class Evidence(BaseModel):
@@ -47,6 +58,13 @@ class SetLabel(_Op):
     label: str
     kind: Literal["pref", "alt"] = "pref"
     lang: str = "en"
+    scope: Literal["exact", "narrow", "broad", "related"] | None = None
+
+    @model_validator(mode="after")
+    def _scope_only_on_synonyms(self) -> SetLabel:
+        if self.scope is not None and self.kind != "alt":
+            raise ValueError("a synonym scope applies to kind 'alt' only")
+        return self
 
 
 class RemoveAltLabel(_Op):
@@ -192,13 +210,18 @@ def compile_update(cr: ChangeRequest) -> str:
                 delete_any(c, SKOS + "prefLabel", f'FILTER(LANG(?o) = "{op.lang}")')
                 insert([f"<{c}> <{SKOS}prefLabel> {_str(op.label, op.lang)} ."])
             else:
-                insert([f"<{c}> <{SKOS}altLabel> {_str(op.label, op.lang)} ."])
+                triples = [f"<{c}> <{SKOS}altLabel> {_str(op.label, op.lang)} ."]
+                if op.scope:
+                    triples.append(
+                        f"<{c}> <{SYNONYM_SCOPES[op.scope]}> {_str(op.label, op.lang)} ."
+                    )
+                insert(triples)
         elif isinstance(op, RemoveAltLabel):
             c = iri_for(op.code)
-            parts.append(
-                f"DELETE WHERE {{ GRAPH ?g {{ <{c}> <{SKOS}altLabel> "
-                f"{_str(op.label, op.lang)} }} }}"
-            )
+            for pred in (SKOS + "altLabel", *SYNONYM_SCOPES.values()):
+                parts.append(
+                    f"DELETE WHERE {{ GRAPH ?g {{ <{c}> <{pred}> {_str(op.label, op.lang)} }} }}"
+                )
         elif isinstance(op, SetDefinition):
             c = iri_for(op.code)
             delete_any(c, SKOS + "definition", f'FILTER(LANG(?o) = "{op.lang}")')

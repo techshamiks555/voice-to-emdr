@@ -2,9 +2,10 @@ import json
 
 import pyoxigraph as ox
 import pytest
+from pydantic import ValidationError
 
 from ontology_studio.build import PROV, PROVENANCE_GRAPH, V2E, build, default_inputs
-from ontology_studio.changes import ChangeRequest, compile_update
+from ontology_studio.changes import ChangeRequest, SetLabel, apply_change, compile_update
 from ontology_studio.gates import run_gates
 from ontology_studio.impact import check_contracts, load_contracts
 from ontology_studio.release import ids_pack
@@ -76,6 +77,32 @@ SEEDED_INVALID = {
         {"op": "add_concept", "code": "A0599", "pref_label": "x", "definition": ""}
     ],
     "replacement does not exist": [{"op": "deprecate", "code": "A0506", "replaced_by": "A0598"}],
+    "synonym equals the preferred label": [
+        {
+            "op": "add_concept",
+            "code": "A0596",
+            "pref_label": "Seeded synonym gate",
+            "definition": "A seeded concept whose synonym repeats its label.",
+            "broader": ["A14"],
+            "alt_labels": ["Seeded synonym gate"],
+        }
+    ],
+    "conflicting synonym scopes": [
+        {
+            "op": "set_label",
+            "code": "A1405",
+            "label": "seeded scoped",
+            "kind": "alt",
+            "scope": "exact",
+        },
+        {
+            "op": "set_label",
+            "code": "A1405",
+            "label": "seeded scoped",
+            "kind": "alt",
+            "scope": "broad",
+        },
+    ],
 }
 
 
@@ -133,6 +160,91 @@ def test_move_impact_includes_descendants_and_contract_parents(module_root):
     assert "A140505" in v.impact.codes
     assert "synthetic-scenarios:A140505" in v.impact.contracts
     assert "shape-NoBroaderCycle" in v.impact.shapes
+
+
+def test_scoped_synonym_compiles_both_properties_and_passes(module_root):
+    st = Studio(module_root)
+    st.init()
+    c = cr(
+        "cr-scope",
+        {
+            "op": "set_label",
+            "code": "A1405",
+            "label": "Synthetic wrong rate",
+            "kind": "alt",
+            "scope": "narrow",
+        },
+    )
+    text = compile_update(c)
+    assert "altLabel" in text and "hasNarrowSynonym" in text
+    v = st.validate(c)
+    assert v.passed and not v.gates.warnings
+
+
+def test_shared_unscoped_synonym_warns_but_passes(module_root):
+    st = Studio(module_root)
+    st.init()
+    v = st.validate(
+        cr(
+            "cr-shared",
+            {"op": "set_label", "code": "A1405", "label": "seeded shared acronym", "kind": "alt"},
+            {"op": "set_label", "code": "A0908", "label": "seeded shared acronym", "kind": "alt"},
+        )
+    )
+    assert v.passed
+    assert any("share a synonym" in m for m in v.gates.warnings.get("shacl", []))
+
+
+def test_shared_synonym_with_narrow_scope_does_not_warn(module_root):
+    st = Studio(module_root)
+    st.init()
+    v = st.validate(
+        cr(
+            "cr-shared-scoped",
+            {
+                "op": "set_label",
+                "code": "A1405",
+                "label": "seeded shared term",
+                "kind": "alt",
+                "scope": "narrow",
+            },
+            {"op": "set_label", "code": "A0908", "label": "seeded shared term", "kind": "alt"},
+        )
+    )
+    assert v.passed and not v.gates.warnings
+
+
+def test_remove_alt_label_removes_scoped_synonym(module_root):
+    st = Studio(module_root)
+    st.init()
+    base = st.store_for("0.1.0")
+    added = apply_change(
+        base,
+        cr(
+            "cr-add-scoped",
+            {
+                "op": "set_label",
+                "code": "A1405",
+                "label": "seeded scoped",
+                "kind": "alt",
+                "scope": "broad",
+            },
+        ),
+    )
+    ask = """ASK { <urn:v2e:imdrf:A1405> ?p "seeded scoped"@en .
+             FILTER(?p IN (<http://www.w3.org/2004/02/skos/core#altLabel>,
+                           <http://www.geneontology.org/formats/oboInOwl#hasBroadSynonym>)) }"""
+    assert added.query(ask, use_default_graph_as_union=True)
+    removed = apply_change(
+        added,
+        cr("cr-rm-scoped", {"op": "remove_alt_label", "code": "A1405", "label": "seeded scoped"}),
+    )
+    assert not removed.query(ask, use_default_graph_as_union=True)
+
+
+def test_synonym_scope_requires_alt_kind():
+    with pytest.raises(ValidationError, match="alt"):
+        SetLabel(code="A14", label="x", kind="pref", scope="exact")
 
 
 def test_sparql_update_escapes_literals():

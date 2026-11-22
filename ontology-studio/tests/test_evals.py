@@ -20,10 +20,10 @@ def test_gate_eval_rejects_every_seeded_invalid_request(module_root):
     results = evals.run_gate_eval(st, raw, META)
     invalid = [r for r in results if r["expected"] == "reject"]
     valid = [r for r in results if r["expected"] == "accept"]
-    assert len(invalid) == 21 and all(r["rejected"] for r in invalid)
-    assert not any(r["rejected"] for r in valid)
+    assert len(invalid) == 27 and all(r["rejected"] for r in invalid)
+    assert len(valid) == 12 and not any(r["rejected"] for r in valid)
     rows = {r.id: r for r in evals.ledger_rows(module_root, "0.1.0")}
-    assert rows["OS-L001"].value == 1.0 and rows["OS-L001"].n == 21
+    assert rows["OS-L001"].value == 1.0 and rows["OS-L001"].n == 27
     assert rows["OS-L002"].value == 0.0 and rows["OS-L002"].ci_high > 0
     assert "Synthetic" not in raw.read_text()  # codes and outcomes only
 

@@ -49,6 +49,7 @@ class Validation:
             "cr_id": self.cr.cr_id,
             "passed": self.passed,
             "gate_failures": self.gates.failures,
+            "gate_warnings": self.gates.warnings,
             "impact": self.impact.as_dict(),
             "diff": self.diff.as_dict(),
             "base_version": self.base_version,

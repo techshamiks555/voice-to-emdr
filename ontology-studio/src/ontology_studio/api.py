@@ -77,6 +77,8 @@ def create_app(service: Service) -> FastAPI:
             cr = p["change_request"]
             impact = v["impact"]
             gates = str(v["gate_failures"]) if v["gate_failures"] else "all gates pass"
+            if v.get("gate_warnings"):
+                gates += f"; warnings: {v['gate_warnings']}"
             rows.append(
                 "<tr>"
                 f"<td>{html.escape(cr['cr_id'])}</td>"

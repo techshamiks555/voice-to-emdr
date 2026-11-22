@@ -1,6 +1,6 @@
 """Build and edit evals on the real release: change gates, impact analysis, reproducibility.
 
-- Gate eval: seeded invalid change requests of seven kinds, on seeded real codes, must
+- Gate eval: seeded invalid change requests of nine kinds, on seeded real codes, must
   all be rejected; seeded valid requests must pass (false rejects are counted).
 - Impact eval: seeded changes are applied to a candidate; the consumer contracts that
   actually fail are compared with the contracts the impact analysis predicted.
@@ -81,6 +81,30 @@ def seeded_gate_cases(studio: Studio, per_kind: int = 3, seed: int = SEED) -> li
             "missing_replacement": [
                 {"op": "deprecate", "code": any_code, "replaced_by": f"A97{i:02d}01"}
             ],
+            "synonym_equals_label": [
+                {
+                    "op": "set_label",
+                    "code": any_code,
+                    "label": rows[any_code]["prefLabel"][0],
+                    "kind": "alt",
+                }
+            ],
+            "conflicting_synonym_scopes": [
+                {
+                    "op": "set_label",
+                    "code": any_code,
+                    "label": f"seeded scoped synonym {i}",
+                    "kind": "alt",
+                    "scope": "exact",
+                },
+                {
+                    "op": "set_label",
+                    "code": any_code,
+                    "label": f"seeded scoped synonym {i}",
+                    "kind": "alt",
+                    "scope": "broad",
+                },
+            ],
         }
         for kind, ops in invalid.items():
             cases.append({"case": f"{kind}-{i}", "kind": kind, "expected": "reject", "ops": ops})
@@ -103,6 +127,15 @@ def seeded_gate_cases(studio: Studio, per_kind: int = 3, seed: int = SEED) -> li
             if child not in contract_codes
             else [
                 {"op": "set_label", "code": child, "label": f"seeded synonym b{i}", "kind": "alt"}
+            ],
+            "add_scoped_synonym": [
+                {
+                    "op": "set_label",
+                    "code": any_code,
+                    "label": f"seeded exact synonym {i}",
+                    "kind": "alt",
+                    "scope": "exact",
+                }
             ],
         }
         for kind, ops in valid.items():

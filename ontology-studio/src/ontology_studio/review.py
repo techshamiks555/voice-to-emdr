@@ -108,6 +108,7 @@ def submit(records: Records, v: Validation) -> uuid.UUID:
         new_value={
             "passed": v.gates.passed,
             "failures": v.gates.failures,
+            "warnings": v.gates.warnings,
             "next_version": v.next_version,
             "breaking": v.breaking,
         },

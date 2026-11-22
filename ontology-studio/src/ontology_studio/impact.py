@@ -31,10 +31,16 @@ from ontology_studio.changes import (
     SetLabel,
 )
 
+SYNONYM_SHAPES = [
+    "shape-SynonymNotPrefLabel",
+    "shape-ConflictingSynonymScopes",
+    "shape-SharedExactSynonym",
+]
+
 SHAPES_BY_OP = {
-    AddConcept: ["shape-ConceptCore", "shape-UniqueNotation"],
-    SetLabel: ["shape-ConceptCore"],
-    RemoveAltLabel: ["shape-ConceptCore"],
+    AddConcept: ["shape-ConceptCore", "shape-UniqueNotation", *SYNONYM_SHAPES],
+    SetLabel: ["shape-ConceptCore", *SYNONYM_SHAPES],
+    RemoveAltLabel: ["shape-ConceptCore", *SYNONYM_SHAPES],
     SetDefinition: ["shape-ConceptCore"],
     Deprecate: ["shape-DeprecationHasReplacement", "shape-ConceptCore"],
     Move: ["shape-NoBroaderCycle", "shape-ConceptCore"],

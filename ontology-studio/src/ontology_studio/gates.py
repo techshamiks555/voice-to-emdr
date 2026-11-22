@@ -1,7 +1,8 @@
 """Deterministic gates every build and every change request must pass.
 
-1. SHACL: the shapes in ``shapes/ontology.shacl.ttl`` over the union of all graphs
-   (pySHACL in advanced mode for the SPARQL-based constraints).
+1. SHACL: the shapes in ``shapes/ontology.shacl.ttl`` and ``shapes/synonyms.shacl.ttl``
+   over the union of all graphs (pySHACL in advanced mode for the SPARQL-based
+   constraints). Warning-severity results are surfaced but do not fail the gate.
 2. Reasoner: OWL 2 RL closure (owlrl) over the OWL-modelled part of the ontology (the
    project's own 21 CFR 803 classes and any OWL axioms); any inconsistency fails. The
    SKOS terminology is checked by SHACL, not by the reasoner.
@@ -32,10 +33,14 @@ AGENT_ERROR = rdflib.URIRef("http://www.daml.org/2002/03/agents/agent-ont#error"
 class GateReport:
     passed: bool
     failures: dict[str, list[str]] = field(default_factory=dict)
+    warnings: dict[str, list[str]] = field(default_factory=dict)
 
     def add(self, gate: str, message: str) -> None:
         self.failures.setdefault(gate, []).append(message)
         self.passed = False
+
+    def warn(self, gate: str, message: str) -> None:
+        self.warnings.setdefault(gate, []).append(message)
 
 
 SHAPES_PREFIX = "urn:v2e:graph:shapes/"
@@ -62,10 +67,11 @@ def union_graph(
 
 def shapes_graph() -> rdflib.Graph:
     g = rdflib.Graph()
-    g.parse(
-        data=resources.files("ontology_studio").joinpath("shapes/ontology.shacl.ttl").read_text(),
-        format="turtle",
-    )
+    for name in ("shapes/ontology.shacl.ttl", "shapes/synonyms.shacl.ttl"):
+        g.parse(
+            data=resources.files("ontology_studio").joinpath(name).read_text(),
+            format="turtle",
+        )
     return g
 
 
@@ -79,16 +85,19 @@ def shacl_gate(
     conforms, results, _ = pyshacl.validate(
         data, shacl_graph=shapes, advanced=True, inference=None, allow_warnings=True
     )
-    if conforms:
-        return
     if not isinstance(results, rdflib.Graph):
-        report.add("shacl", f"validation could not run: {results}")
+        if not conforms:
+            report.add("shacl", f"validation could not run: {results}")
         return
     sh = rdflib.Namespace("http://www.w3.org/ns/shacl#")
     for res in results.subjects(rdflib.RDF.type, sh.ValidationResult):
         focus = results.value(res, sh.focusNode)
         msg = results.value(res, sh.resultMessage)
-        report.add("shacl", f"{focus}: {msg}")
+        severity = results.value(res, sh.resultSeverity)
+        if severity in (sh.Warning, sh.Info):
+            report.warn("shacl", f"{focus}: {msg}")
+        else:
+            report.add("shacl", f"{focus}: {msg}")
 
 
 OWL_PREDICATES = {
