@@ -20,6 +20,15 @@ dependencies = [
 [project.scripts]
 gate = "release_gate.cli:main"
 
+[dependency-groups]
+# Test and lint tools, so `uv sync` in this folder (inside the umbrella or in a split copy)
+# can run the quickstart and the module CI. Pinned as in the umbrella's dev group.
+dev = [
+  "pytest==9.2.0",
+  "pytest-timeout==2.4.0",
+  "ruff==0.17.6",
+]
+
 [build-system]
 requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"

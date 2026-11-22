@@ -1450,6 +1450,13 @@ dependencies = [
     { name = "v2e-mdrkit" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-timeout" },
+    { name = "ruff" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115,<1" },
@@ -1460,6 +1467,13 @@ requires-dist = [
     { name = "uvicorn", specifier = ">=0.32,<1" },
     { name = "v2e-loopkit", editable = "packages/loopkit" },
     { name = "v2e-mdrkit", editable = "packages/mdrkit" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-timeout", specifier = "==2.4.0" },
+    { name = "ruff", specifier = "==0.17.6" },
 ]
 
 [[package]]
@@ -1482,6 +1496,13 @@ dependencies = [
     { name = "v2e-recordkit" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-timeout" },
+    { name = "ruff" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115,<1" },
@@ -1499,6 +1520,13 @@ requires-dist = [
     { name = "v2e-recordkit", editable = "packages/recordkit" },
 ]
 
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-timeout", specifier = "==2.4.0" },
+    { name = "ruff", specifier = "==0.17.6" },
+]
+
 [[package]]
 name = "v2e-finetune-eval"
 version = "0.0.1"
@@ -1510,12 +1538,26 @@ dependencies = [
     { name = "v2e-mdrkit" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-timeout" },
+    { name = "ruff" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "numpy", specifier = ">=2.2,<3" },
     { name = "pyarrow", specifier = ">=18,<30" },
     { name = "v2e-loopkit", editable = "packages/loopkit" },
     { name = "v2e-mdrkit", editable = "packages/mdrkit" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-timeout", specifier = "==2.4.0" },
+    { name = "ruff", specifier = "==0.17.6" },
 ]
 
 [[package]]
@@ -1575,6 +1617,13 @@ dependencies = [
     { name = "v2e-recordkit" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-timeout" },
+    { name = "ruff" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115,<1" },
@@ -1593,6 +1642,13 @@ requires-dist = [
     { name = "v2e-recordkit", editable = "packages/recordkit" },
 ]
 
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-timeout", specifier = "==2.4.0" },
+    { name = "ruff", specifier = "==0.17.6" },
+]
+
 [[package]]
 name = "v2e-product"
 version = "0.0.1"
@@ -1609,6 +1665,13 @@ browser = [
     { name = "playwright" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-timeout" },
+    { name = "ruff" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.28,<1" },
@@ -1618,6 +1681,13 @@ requires-dist = [
     { name = "v2e-recordkit", editable = "packages/recordkit" },
 ]
 provides-extras = ["browser"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-timeout", specifier = "==2.4.0" },
+    { name = "ruff", specifier = "==0.17.6" },
+]
 
 [[package]]
 name = "v2e-recordkit"
@@ -1645,6 +1715,13 @@ dependencies = [
     { name = "v2e-recordkit" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-timeout" },
+    { name = "ruff" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115,<1" },
@@ -1655,6 +1732,13 @@ requires-dist = [
     { name = "uvicorn", specifier = ">=0.32,<1" },
     { name = "v2e-loopkit", editable = "packages/loopkit" },
     { name = "v2e-recordkit", editable = "packages/recordkit" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-timeout", specifier = "==2.4.0" },
+    { name = "ruff", specifier = "==0.17.6" },
 ]
 
 [[package]]
@@ -1675,6 +1759,13 @@ speech = [
     { name = "piper-tts" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-timeout" },
+    { name = "ruff" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115,<1" },
@@ -1686,6 +1777,13 @@ requires-dist = [
     { name = "v2e-mdrkit", editable = "packages/mdrkit" },
 ]
 provides-extras = ["speech"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-timeout", specifier = "==2.4.0" },
+    { name = "ruff", specifier = "==0.17.6" },
+]
 
 [[package]]
 name = "virtualenv"
