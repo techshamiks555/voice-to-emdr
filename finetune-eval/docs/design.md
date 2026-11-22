@@ -15,7 +15,7 @@ Two model questions sit under the intake product. Can a small local model judge 
 
 ## Budgets
 
-- Model time: 8 hours on the build laptop CPU; judge sample of 90 items in 540 calls per judge; coding at 100 reports per configuration (60 for the 8B model).
+- Model time: 8 hours on the build laptop CPU; judge sample of 90 items in 540 calls per judge; coding at 60 reports per configuration (40 for the 8B model). The plan said 100 and 60; the coding runs were cut after the first long job failed and had to be redone inside the remaining budget.
 - Training: up to 10 GPU hours when a CUDA GPU is available (none in this build).
 - Error: report every agreement figure with its interval; with 90 items, differences smaller than the interval width are not claimed.
 

@@ -5,6 +5,7 @@ Dated entries for all modules, newest first. Dates are UTC.
 ## 2026-11-22
 
 - voice-intake: Demo on bundled data. Fixed-words call loop with mdrkit's planner, schema-constrained extraction grounded against the transcript and word timings, distress and advice guards, identifier read-back, Piper speech and faster-whisper transcription; dialogue eval against a simulated caller (VI-L001 to VI-L015), speech eval (VI-L100 to VI-L108) and per-stage latency (VI-L140 to VI-L149); replay from the committed cache; demo recording. Found after the run and reported as rows: the simulated caller left its card in 20 of 30 calls (VI-L014), so capture and triage agreement are lower bounds.
+- finetune-eval: Runnable (evaluation and serving reports; training scripts not run). Coding eval on scrubbed openFDA 2025 Q1 reports with silver IMDRF codes and twenty retrieved candidates: five served configurations scored before their latency (FE-L100 to FE-L136); qwen3:4b with structured output is the only configuration whose paired gain over retrieval top-1 excludes zero (FE-L126). Eval manifest gains the coding suites; demo recording; compacted coding caches.
 - Governance: risk R-13 (eval instruments misreporting quality) with its untested treatment; model cards for every model the ledgers name (Qwen3 4B and 8B, Qwen2.5 14B, Llama 3.1 8B, faster-whisper small.en, Piper voices).
 
 ## 2026-11-21

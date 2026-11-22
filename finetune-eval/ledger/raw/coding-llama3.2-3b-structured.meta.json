@@ -1,0 +1,16 @@
+{
+  "config": {
+    "candidates": "artifacts/candidates-test-2025q1.jsonl",
+    "candidates_sha256": "b43a9a5ce793dcfd4f2d8a86312a1981a7dcd5b09a020568e8e417eaff7d1d1c",
+    "max_tokens": 60,
+    "mode": "structured",
+    "model": "llama3.2-3b",
+    "n": 60,
+    "temperature": 0.0
+  },
+  "config_hash": "5c97a28571c1a69c",
+  "git_commit": "7c0f2aa5e12d",
+  "hardware": "12th Gen Intel(R) Core(TM) i5-12500H (16 threads); 46.7 GiB RAM; CPU only; model calls served by Ollama on CPU",
+  "run_date": "2026-11-21T07:15:06Z",
+  "snapshot": "ollama/llama3.2:3b@sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72#Q4_K_M"
+}

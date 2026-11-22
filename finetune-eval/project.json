@@ -1,12 +1,26 @@
 {
   "id": "finetune-eval",
   "name": "Fine-Tune and Eval",
-  "status": "Design (not built)",
-  "last_updated": "2026-11-20",
-  "claim": "No measured result yet. This module will measure judge agreement (Gwet's AC2 and Krippendorff's alpha) against MT-Bench human judgments, and coding F1 for each serving configuration.",
-  "ledger_ids": [],
+  "status": "Runnable",
+  "last_updated": "2026-11-22",
+  "claim": "As a pairwise judge, qwen3:4b agreed with MT-Bench human votes at Krippendorff's alpha 0.3791 [0.2165, 0.5241] (FE-L007), run 2026-11-21 with qwen3:4b pinned by digest at temperature zero.",
+  "ledger_ids": [
+    "FE-L006",
+    "FE-L007",
+    "FE-L001",
+    "FE-L014",
+    "FE-L123",
+    "FE-L126",
+    "FE-L127",
+    "FE-L130",
+    "FE-L133",
+    "FE-L134",
+    "FE-L200",
+    "FE-L300"
+  ],
   "links": {
     "repository": "https://github.com/techshamiks555/finetune-eval",
-    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/finetune-eval"
+    "umbrella_folder": "https://github.com/techshamiks555/voice-to-emdr/tree/main/finetune-eval",
+    "demo": "https://github.com/techshamiks555/voice-to-emdr/blob/main/finetune-eval/demo/demo.cast"
   }
 }

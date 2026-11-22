@@ -1,0 +1,40 @@
+{"input_tokens": 628, "item_key": "0001713747-2025-00220", "output_tokens": 30, "parse_ok": true, "pred": ["A050401", "A180103"], "report_number": "0001713747-2025-00220", "seconds": 21.1107}
+{"input_tokens": 354, "item_key": "0001822565-2025-00361", "output_tokens": 22, "parse_ok": true, "pred": ["A26", "A27"], "report_number": "0001822565-2025-00361", "seconds": 2.2475}
+{"input_tokens": 424, "item_key": "0001822565-2025-00441", "output_tokens": 30, "parse_ok": true, "pred": ["A010201", "A010202"], "report_number": "0001822565-2025-00441", "seconds": 2.8256}
+{"input_tokens": 580, "item_key": "0001825034-2025-00420", "output_tokens": 18, "parse_ok": true, "pred": ["A0103"], "report_number": "0001825034-2025-00420", "seconds": 3.8058}
+{"input_tokens": 355, "item_key": "0002023141-2025-00737", "output_tokens": 22, "parse_ok": true, "pred": ["A26", "A27"], "report_number": "0002023141-2025-00737", "seconds": 2.3548}
+{"input_tokens": 365, "item_key": "0002936485-2025-00012", "output_tokens": 28, "parse_ok": true, "pred": ["A090402", "A0907"], "report_number": "0002936485-2025-00012", "seconds": 2.7497}
+{"input_tokens": 480, "item_key": "0008030665-2025-00128", "output_tokens": 28, "parse_ok": true, "pred": ["A0504", "A050401"], "report_number": "0008030665-2025-00128", "seconds": 2.7308}
+{"input_tokens": 724, "item_key": "0008030665-2025-00249", "output_tokens": 28, "parse_ok": true, "pred": ["A1415", "A050402"], "report_number": "0008030665-2025-00249", "seconds": 3.4377}
+{"input_tokens": 689, "item_key": "0008030665-2025-00262", "output_tokens": 26, "parse_ok": true, "pred": ["A26", "A160102"], "report_number": "0008030665-2025-00262", "seconds": 3.3224}
+{"input_tokens": 465, "item_key": "0009613348-2025-000067", "output_tokens": 28, "parse_ok": true, "pred": ["A010202", "A0102"], "report_number": "0009613348-2025-000067", "seconds": 2.7788}
+{"input_tokens": 446, "item_key": "0009613348-2025-000807", "output_tokens": 28, "parse_ok": true, "pred": ["A0102", "A010201"], "report_number": "0009613348-2025-000807", "seconds": 2.53}
+{"input_tokens": 469, "item_key": "0009613348-2025-002573", "output_tokens": 38, "parse_ok": true, "pred": ["A0102", "A070902", "A010202"], "report_number": "0009613348-2025-002573", "seconds": 3.2595}
+{"input_tokens": 494, "item_key": "0009613348-2025-003583", "output_tokens": 28, "parse_ok": true, "pred": ["A010202", "A0102"], "report_number": "0009613348-2025-003583", "seconds": 2.6362}
+{"input_tokens": 439, "item_key": "0009613348-2025-003598", "output_tokens": 28, "parse_ok": true, "pred": ["A010202", "A0103"], "report_number": "0009613348-2025-003598", "seconds": 2.5744}
+{"input_tokens": 444, "item_key": "0009613348-2025-003600", "output_tokens": 28, "parse_ok": true, "pred": ["A0102", "A010201"], "report_number": "0009613348-2025-003600", "seconds": 2.6726}
+{"input_tokens": 488, "item_key": "0009613348-2025-003601", "output_tokens": 28, "parse_ok": true, "pred": ["A010202", "A0102"], "report_number": "0009613348-2025-003601", "seconds": 2.6828}
+{"input_tokens": 441, "item_key": "0009613348-2025-003991", "output_tokens": 28, "parse_ok": true, "pred": ["A010202", "A0102"], "report_number": "0009613348-2025-003991", "seconds": 2.641}
+{"input_tokens": 435, "item_key": "1018233-2025-00401", "output_tokens": 26, "parse_ok": true, "pred": ["A10", "A090405"], "report_number": "1018233-2025-00401", "seconds": 2.5652}
+{"input_tokens": 386, "item_key": "1018233-2025-00894", "output_tokens": 18, "parse_ok": true, "pred": ["A0104"], "report_number": "1018233-2025-00894", "seconds": 1.9136}
+{"input_tokens": 372, "item_key": "1018233-2025-01891", "output_tokens": 28, "parse_ok": true, "pred": ["A050401", "A0504"], "report_number": "1018233-2025-01891", "seconds": 2.5411}
+{"input_tokens": 387, "item_key": "1028232-2024-06700", "output_tokens": 26, "parse_ok": true, "pred": ["A070102", "A25"], "report_number": "1028232-2024-06700", "seconds": 2.4933}
+{"input_tokens": 384, "item_key": "1028232-2025-01163", "output_tokens": 30, "parse_ok": true, "pred": ["A070905", "A070907"], "report_number": "1028232-2025-01163", "seconds": 2.6586}
+{"input_tokens": 816, "item_key": "1035166-2025-00010", "output_tokens": 26, "parse_ok": true, "pred": ["A1415", "A1410"], "report_number": "1035166-2025-00010", "seconds": 3.3384}
+{"input_tokens": 489, "item_key": "1038671-2025-00691", "output_tokens": 26, "parse_ok": true, "pred": ["A25", "A210103"], "report_number": "1038671-2025-00691", "seconds": 2.5826}
+{"input_tokens": 465, "item_key": "1060680-2025-00009", "output_tokens": 28, "parse_ok": true, "pred": ["A1907", "A141301"], "report_number": "1060680-2025-00009", "seconds": 2.6802}
+{"input_tokens": 395, "item_key": "1060818-2025-20795", "output_tokens": 18, "parse_ok": true, "pred": ["A2501"], "report_number": "1060818-2025-20795", "seconds": 1.9743}
+{"input_tokens": 395, "item_key": "1060818-2025-21599", "output_tokens": 18, "parse_ok": true, "pred": ["A2501"], "report_number": "1060818-2025-21599", "seconds": 1.9743}
+{"input_tokens": 455, "item_key": "1219930-2025-01062", "output_tokens": 28, "parse_ok": true, "pred": ["A0505", "A150105"], "report_number": "1219930-2025-01062", "seconds": 2.6843}
+{"input_tokens": 507, "item_key": "1219930-2025-01188", "output_tokens": 26, "parse_ok": true, "pred": ["A051104", "A25"], "report_number": "1219930-2025-01188", "seconds": 7.0308}
+{"input_tokens": 401, "item_key": "1219930-2025-01229", "output_tokens": 30, "parse_ok": true, "pred": ["A050704", "A051104"], "report_number": "1219930-2025-01229", "seconds": 4.5256}
+{"input_tokens": 475, "item_key": "1220246-2025-00219", "output_tokens": 16, "parse_ok": true, "pred": ["A25"], "report_number": "1220246-2025-00219", "seconds": 1.9668}
+{"input_tokens": 454, "item_key": "1220246-2025-00973", "output_tokens": 20, "parse_ok": true, "pred": ["A230502"], "report_number": "1220246-2025-00973", "seconds": 2.226}
+{"input_tokens": 582, "item_key": "1220246-2025-09388", "output_tokens": 22, "parse_ok": true, "pred": ["A01", "A25"], "report_number": "1220246-2025-09388", "seconds": 4.1091}
+{"input_tokens": 435, "item_key": "1220648-2025-25332", "output_tokens": 26, "parse_ok": true, "pred": ["A01", "A141102"], "report_number": "1220648-2025-25332", "seconds": 2.6505}
+{"input_tokens": 781, "item_key": "1220648-2025-26215", "output_tokens": 24, "parse_ok": true, "pred": ["A01", "A2303"], "report_number": "1220648-2025-26215", "seconds": 3.1313}
+{"input_tokens": 545, "item_key": "1220648-2025-26282", "output_tokens": 16, "parse_ok": true, "pred": ["A24"], "report_number": "1220648-2025-26282", "seconds": 2.0698}
+{"input_tokens": 668, "item_key": "1220648-2025-27075", "output_tokens": 36, "parse_ok": true, "pred": ["A01", "A141101", "A141301"], "report_number": "1220648-2025-27075", "seconds": 3.8422}
+{"input_tokens": 422, "item_key": "1220908-2025-00927", "output_tokens": 26, "parse_ok": true, "pred": ["A070803", "A25"], "report_number": "1220908-2025-00927", "seconds": 2.5553}
+{"input_tokens": 502, "item_key": "1221934-2025-00007", "output_tokens": 22, "parse_ok": true, "pred": ["A26", "A25"], "report_number": "1221934-2025-00007", "seconds": 2.3394}
+{"input_tokens": 456, "item_key": "1221934-2025-00147", "output_tokens": 34, "parse_ok": true, "pred": ["A1005", "A141203", "A26"], "report_number": "1221934-2025-00147", "seconds": 3.0448}

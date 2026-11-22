@@ -7,11 +7,11 @@
     "status": "Runnable"
   },
   {
-    "claim": "No measured result yet. This module will measure judge agreement (Gwet's AC2 and Krippendorff's alpha) against MT-Bench human judgments, and coding F1 for each serving configuration.",
+    "claim": "As a pairwise judge, qwen3:4b agreed with MT-Bench human votes at Krippendorff's alpha 0.3791 [0.2165, 0.5241] (FE-L007), run 2026-11-21 with qwen3:4b pinned by digest at temperature zero.",
     "id": "finetune-eval",
-    "last_updated": "2026-11-20",
+    "last_updated": "2026-11-22",
     "name": "Fine-Tune and Eval",
-    "status": "Design (not built)"
+    "status": "Runnable"
   },
   {
     "claim": "All twelve escape probes against the locked tool sandbox were blocked, a share of 1.0 [0.7791, 1.0] (AH-L150), run 2026-11-21 with podman 3.4.4 and no model involved.",

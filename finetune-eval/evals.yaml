@@ -40,3 +40,26 @@ suites:
     metrics: [manufacturer_only_accuracy]
     ledger_ids: [FE-L200, FE-L201]
     gate: []
+  - name: coding-structured
+    description: IMDRF device-problem coding by qwen3:4b with structured output on 2025 Q1 test reports; a change must not lose parseable outputs on the same reports, and no predicted code may be outside the IMDRF code list.
+    metrics: [parse_ok, invalid_code_share]
+    ledger_ids: [FE-L100, FE-L101, FE-L123, FE-L124, FE-L125, FE-L126, FE-L127, FE-L128, FE-L129]
+    item_scores:
+      file: ledger/raw/coding-qwen3-4b-structured.jsonl
+      key: [report_number]
+      score: parse_ok
+      meta_required: [snapshot, config_hash, git_commit, run_date]
+    gate:
+      - kind: paired_bootstrap
+        metric: parse_ok
+        direction: higher_is_better
+      - kind: slo_max
+        metric: invalid_code_share
+        threshold: 0
+        ledger_id: FE-L125
+        note: a predicted code outside the IMDRF list blocks the release
+  - name: coding-other-configurations
+    description: The other served configurations (llama3.2:3b free and structured, qwen3:4b free, qwen3:8b structured); reported with their latency, not gated.
+    metrics: [hier_f1]
+    ledger_ids: [FE-L102, FE-L105, FE-L106, FE-L109, FE-L112, FE-L113, FE-L116, FE-L119, FE-L120, FE-L130, FE-L133, FE-L134]
+    gate: []
