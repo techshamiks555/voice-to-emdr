@@ -19,6 +19,7 @@ uv sync
 uv run onto fetch
 uv run onto build
 uv run onto check
+uv run onto lookup A140801
 LOOPKIT_OFFLINE=1 uv run onto bench --runs 1 --out .runtime/search-replay.jsonl
 uv run onto ledger
 ```

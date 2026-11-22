@@ -14,7 +14,7 @@ standard_page: https://www.iso.org/standard/42001
 entries:
   - id: "4"
     kind: clause
-    label: Context, interested parties and scope of the management system
+    label: Why the system exists, who has a stake in it, and what these rules cover
     applicable: true
     reason: The project defines what the AI system is for and what is out of bounds.
     status: implemented
@@ -23,7 +23,7 @@ entries:
       - file: README.md
   - id: "5"
     kind: clause
-    label: Leadership, AI policy and roles
+    label: Who leads, the written AI policy, and who does what
     applicable: true
     reason: One owner answers for the system; the policy and roles are written down.
     status: partial
@@ -59,7 +59,7 @@ entries:
       - file: enterprise-sandbox/governance/impact-assessment.md
   - id: "6.2"
     kind: clause
-    label: Measurable AI objectives and plans to meet them
+    label: Goals with numbers, and how they will be met
     applicable: true
     reason: Objectives are tied to automated checks and ledger rows.
     status: partial
@@ -67,7 +67,7 @@ entries:
       - file: enterprise-sandbox/governance/objectives.md
   - id: "6.3"
     kind: clause
-    label: Planning changes to the management system
+    label: How changes to these rules are planned
     applicable: true
     reason: Model, prompt, index and ontology changes go through gates and human sign-off.
     status: partial
@@ -77,7 +77,7 @@ entries:
       - ledger: OS-L001
   - id: "7"
     kind: clause
-    label: Support, competence, communication and documented information
+    label: People, skills, communication and the written records behind the system
     applicable: true
     reason: Records, decisions and citations are kept as documented information.
     status: implemented
@@ -87,7 +87,7 @@ entries:
       - test: packages/recordkit/tests/test_records.py
   - id: "8.2"
     kind: clause
-    label: Running AI risk assessments in operation
+    label: Risk checks while the system runs
     applicable: true
     reason: Every case is triaged by the rule engine, with uncertainty routed to a human.
     status: implemented
@@ -97,16 +97,18 @@ entries:
       - ledger: VE-L001
   - id: "8.3"
     kind: clause
-    label: Running AI risk treatments in operation
+    label: Risk treatments applied while the system runs
     applicable: true
     reason: Grounding, human sign-off and fail-closed export run on every case.
     status: implemented
     evidence:
       - test: packages/mdrkit/tests/test_grounding_planner.py
       - test: packages/recordkit/tests/test_records.py
+      - ledger: VE-L003
+      - ledger: VE-L005
   - id: "8.4"
     kind: clause
-    label: Running AI system impact assessments in operation
+    label: Impact checks while the system runs
     applicable: true
     reason: Review triggers in the impact assessment fire on model, data or rule changes.
     status: planned
@@ -114,7 +116,7 @@ entries:
       - file: enterprise-sandbox/governance/impact-assessment.md
   - id: "9"
     kind: clause
-    label: Monitoring, measurement, internal audit and management review
+    label: Measuring how it works, auditing it and reviewing the results
     applicable: true
     reason: Published numbers are measured with intervals; an internal audit closes the build.
     status: partial
@@ -125,7 +127,7 @@ entries:
       - manual: The internal audit at the end of the build samples control-map entries and risk treatments and records findings in governance/audit-<date>.md.
   - id: "10"
     kind: clause
-    label: Improvement, nonconformities and corrective actions
+    label: Fixing what fails and recording how it was fixed
     applicable: true
     reason: Gate and verifier failures are logged with corrective actions and closing commits.
     status: implemented
@@ -134,7 +136,7 @@ entries:
       - file: CHANGELOG.md
   - id: A.2
     kind: annex_a
-    label: AI policy
+    label: The written AI policy and its upkeep
     applicable: true
     reason: The project has a written AI policy.
     status: partial
@@ -142,7 +144,7 @@ entries:
       - file: enterprise-sandbox/governance/policy.md
   - id: A.3
     kind: annex_a
-    label: Internal organisation and roles
+    label: Who answers for what inside the project
     applicable: true
     reason: Roles separate proposing, reviewing and approving.
     status: implemented
@@ -151,7 +153,7 @@ entries:
       - test: packages/recordkit/tests/test_records.py
   - id: A.4
     kind: annex_a
-    label: Resources for AI systems (data, tools, compute, people)
+    label: "What the system needs to run: data, tools, compute and people"
     applicable: true
     reason: Hardware, models and data sources are recorded and pinned.
     status: implemented
@@ -161,7 +163,7 @@ entries:
       - test: packages/loopkit/tests/test_client_cache.py
   - id: A.5
     kind: annex_a
-    label: Assessing impacts of AI systems
+    label: Working out who could be helped or harmed by the system
     applicable: true
     reason: The impact assessment covers callers, patients and reviewers.
     status: partial
@@ -169,7 +171,7 @@ entries:
       - file: enterprise-sandbox/governance/impact-assessment.md
   - id: A.6
     kind: annex_a
-    label: AI system life cycle (design, verification, release, operation)
+    label: Build, test, release and run stages
     applicable: true
     reason: Every component is built, tested and released through gates.
     status: partial
@@ -187,7 +189,7 @@ entries:
       - test: agent-harness/tests/test_sandbox.py
   - id: A.7
     kind: annex_a
-    label: Data for AI systems (provenance, quality, preparation)
+    label: Dataset pinning, provenance, cleaning and preparation
     applicable: true
     reason: Datasets are pinned, GMDN content is stripped and narratives are scrubbed.
     status: implemented
@@ -198,7 +200,7 @@ entries:
       - file: enterprise-sandbox/governance/cards/data.md
   - id: A.8
     kind: annex_a
-    label: Information for interested parties
+    label: What people outside the build are told about the system
     applicable: true
     reason: READMEs state status labels, limits, authorship and that this is a demonstration.
     status: implemented
@@ -207,7 +209,7 @@ entries:
       - ci_job: test
   - id: A.9
     kind: annex_a
-    label: Responsible use of AI systems
+    label: Keeping people in charge of what the AI does
     applicable: true
     reason: The AI never signs; triage comes from rules; humans sign every outcome.
     status: implemented
@@ -221,7 +223,7 @@ entries:
       - ledger: VE-L005
   - id: A.10
     kind: annex_a
-    label: Third parties and customers (suppliers of models, data and tools)
+    label: Outside suppliers of models, data and tools
     applicable: true
     reason: Third-party models, datasets and packages are pinned and their licences recorded.
     status: partial

@@ -127,3 +127,33 @@ def test_latency_percentiles_single_and_multi_run():
     assert multi[95.0].estimate > multi[50.0].estimate
     const = stats.latency_percentiles([[10.0] * 20, [10.0] * 20], seed=0)
     assert const[95.0].low == const[95.0].high == 10.0
+
+
+def test_ratio_bootstrap_estimate_is_the_ratio_of_sums_and_constant_ratios_collapse():
+    from loopkit.stats import ratio_bootstrap_ci
+
+    ci = ratio_bootstrap_ci([1, 2, 3], [2, 4, 6], seed=1)
+    assert ci.estimate == pytest.approx(0.5)
+    assert (ci.low, ci.high) == (pytest.approx(0.5), pytest.approx(0.5))
+    mixed = ratio_bootstrap_ci([0, 3, 1, 0], [2, 3, 4, 1], seed=1)
+    assert mixed.estimate == pytest.approx(0.4)
+    assert mixed.low <= 0.4 <= mixed.high
+    assert mixed == ratio_bootstrap_ci([0, 3, 1, 0], [2, 3, 4, 1], seed=1)
+    with pytest.raises(ValueError):
+        ratio_bootstrap_ci([0, 0], [0, 0], seed=1)
+
+
+def test_correlation_bootstrap_known_answers():
+    from loopkit.stats import correlation_bootstrap_ci
+
+    a = [0, 1, 0, 1, 1, 0, 1, 0]
+    same = correlation_bootstrap_ci(a, a, seed=3)
+    assert same.estimate == pytest.approx(1.0)
+    assert same.low == pytest.approx(1.0) and same.high == pytest.approx(1.0)
+    flipped = correlation_bootstrap_ci(a, [1 - v for v in a], seed=3)
+    assert flipped.estimate == pytest.approx(-1.0) and flipped.high == pytest.approx(-1.0)
+    x = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]
+    y = [0.0, 2.0, 1.0, 4.0, 3.0, 6.0, 5.0, 7.0]
+    ci = correlation_bootstrap_ci(x, y, seed=3)
+    assert ci.estimate == pytest.approx(np.corrcoef(x, y)[0, 1])
+    assert ci.low <= ci.estimate <= ci.high

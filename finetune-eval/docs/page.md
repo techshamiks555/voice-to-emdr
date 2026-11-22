@@ -43,7 +43,9 @@ The first long coding job failed in a second on a data path once the module had 
 
 ## Skills shown
 
-LLM-as-judge, evaluation frameworks, rubrics, structured output, parameter-efficient fine-tuning, preference optimization, GRPO, concept ablation fine-tuning (scripts and precondition check; no training run).
+LLM-as-judge, evaluation frameworks, rubrics, structured output.
+
+Scripted, not run (no GPU in this build): parameter-efficient fine-tuning, preference optimization, GRPO, concept ablation fine-tuning (the CAFT precondition check did run).
 
 ## Links
 

@@ -28,3 +28,12 @@ incidents:
     corrective_action: The manifest names the sidecar file (meta_file); a gate check of the work tree against main passes; the three demo cases were refrozen after the fix.
     closing_commit: 1975cfe
     status: closed
+  - id: INC-004
+    date: 2026-11-21
+    kind: verifier failure
+    module: packages/mdrkit
+    summary: The grounding verifier accepted any verbatim quote for a yes-or-no fact, so an extractor that flipped the polarity of a reply ("No, nobody died." grounded as true) would have been accepted. Logged on 2026-11-22 after the internal audit noted it was missing; it was found and fixed on 2026-11-21, before any reported row used the verifier.
+    found_by: Reading the extractor's replies during the voice-intake schema fix (DECISIONS.md, 2026-11-21).
+    corrective_action: A boolean whose quote opens with an explicit yes or no must agree with it, with known-answer tests in packages/mdrkit/tests/test_grounding_planner.py.
+    closing_commit: 1ecebba
+    status: closed

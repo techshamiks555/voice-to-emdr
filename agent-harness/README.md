@@ -1,6 +1,6 @@
 # Agent Harness (`agent-harness/`)
 
-**Status: Demo on bundled data** (last updated 2026-11-21)
+**Status: Demo on bundled data** (last updated 2026-11-22)
 
 **Claim:** All twelve escape probes against the locked tool sandbox were blocked, a share of 1.0 [0.7791, 1.0] (AH-L150), run 2026-11-21 with podman 3.4.4 and no model involved.
 
@@ -45,7 +45,7 @@ See [docs/design.md](docs/design.md) for budgets, rejected alternatives and risk
 
 **Serving.** The gateway against a local stub backend, five runs of `200` requests: p50 0.8921 ms called directly (AH-L101), 6.7685 ms through the gateway with a cache miss (AH-L104) and 2.4051 ms with a cache hit (AH-L107); p95 with a cache miss 10.1859 ms (AH-L105). Every request returned `HTTP 200` (AH-L103). The overhead is mostly the durable cache write and the trace span, each flushed to disk per request.
 
-**Agents.** The ReAct loop is the agent; the MCP host connects it to the sandbox's per-episode server, ontology-studio's server and the mdrkit server. Sub-agents for intake, coding and submission are composed in the product.
+**Agents.** The ReAct loop is the agent; the MCP host connects it to the sandbox's per-episode server, ontology-studio's server and the mdrkit server. No sub-agents are built. The product does not use this harness in this build: it composes voice-intake's agent, ontology-studio's code suggester and the Workbench directly through their interfaces.
 
 ## Built on
 

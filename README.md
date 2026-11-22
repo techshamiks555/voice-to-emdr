@@ -80,24 +80,26 @@ flowchart TD
 <!-- diagram:data-flow:start -->
 ```mermaid
 flowchart LR
-  subgraph offline[Build and release, offline]
+  subgraph offline[Build, evaluation and release, offline]
     data[("Pinned public data: openFDA, eCFR, MT-Bench; GMDN stripped, PII scrubbed")]
     onto["ontology-studio: signed ontology releases"]
     fe["finetune-eval: judge validation, coding evals, training scripts"]
+    ah["agent-harness: ReAct loop, MCP host, locked sandbox, LLM gateway; trials on sandbox tasks, not in the call path"]
     gate{{"release-gate: paired tests, golden suite, SLOs, aims check, approver signs"}}
     data --> onto
     data --> fe
     onto --> gate
     fe --> gate
+    ah --> gate
   end
   subgraph online[One call, local only]
-    vi["voice-intake: fixed texts, planner, Piper TTS, faster-whisper STT"]
-    ah["agent-harness: ReAct loop, MCP host, sandbox, LLM gateway"]
-    mdr["mdrkit: case model, grounding, 803 rules"]
+    vi["voice-intake: fixed texts, planner, local-model extraction; Piper TTS and faster-whisper STT in the audio loop"]
+    sug["ontology-studio: code suggestions as AI proposals"]
+    mdr["mdrkit: grounding, 803 rules, triage and deadline"]
     wb["enterprise-sandbox Workbench: reviewer signs"]
     mock[("eMDR gateway mock")]
-    vi --> ah
-    ah --> mdr
+    vi --> sug
+    sug --> mdr
     mdr --> wb
     wb --> mock
   end
@@ -108,9 +110,11 @@ flowchart LR
     legacy[("Legacy systems: SOAP, REST, SFTP feed, quality DB, OIDC")]
   end
   fda(["FDA: not connected"])
+  onto -. pinned release .-> sug
   wb --> rk
-  vi --> worm
+  wb --> worm
   worm -.-> s3
+  wb -. sign-in .-> legacy
   ah --> legacy
   gate -. promote or roll back .-> online
   mock -. never sent .-x fda
@@ -165,7 +169,7 @@ Core packages in [`packages/`](packages/): `loopkit` (statistics, ledger, cached
 
 ## Governance
 
-Governance evidence lives in [`enterprise-sandbox/governance/`](enterprise-sandbox/governance/), aligned with ISO/IEC 42001, self-assessed; it is not certified. In place: policy, scope, roles, objectives, risk criteria and impact assessment (drafts awaiting owner approval), a risk register, a control map over clauses 4-10 and Annex A objectives A.2-A.10 (identifiers only, not checked against the standard text), an incident log (two closed verifier failures), and `make aims-check`, which fails on missing or stale evidence and writes a draft Statement of Applicability.
+Governance evidence lives in [`enterprise-sandbox/governance/`](enterprise-sandbox/governance/), aligned with ISO/IEC 42001, self-assessed; it is not certified. In place: policy, scope, roles, objectives, risk criteria and impact assessment (drafts awaiting owner approval), a risk register, a control map over clauses 4-10 and Annex A objectives A.2-A.10 (identifiers only, not checked against the standard text), an incident log (closed verifier failures and a closed gate failure, each with its corrective action and closing commit), and `make aims-check`, which fails on missing or stale evidence and writes a draft Statement of Applicability.
 
 ## Status labels
 

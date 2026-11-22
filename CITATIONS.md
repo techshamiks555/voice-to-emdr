@@ -96,6 +96,12 @@ Index of external sources opened during this build. Each module keeps its own `C
 | RFC 7636 (PKCE) and RFC 7519 (JWT) | https://www.rfc-editor.org/rfc/rfc7636.txt ; https://www.rfc-editor.org/rfc/rfc7519.txt | 2026-11-21 | PKCE S256; ID token registered claims |
 | Docker Hub tags: python 3.12-slim, postgres 16-alpine, atmoz/sftp alpine; atmoz/sftp repository (MIT) | https://hub.docker.com/v2/repositories/library/python/tags/3.12-slim ; https://github.com/atmoz/sftp | 2026-11-21 | Image digests pinned in the Dockerfile and Compose file |
 | PyPI metadata: FastAPI, uvicorn, httpx, PyJWT, lxml, itsdangerous, python-multipart, psycopg | https://pypi.org/pypi/fastapi/json (and the same path per package) | 2026-11-21 | Licences of the sandbox's dependencies |
+| Pysklo, Zhuravel and Watson, "Agent-Diff: Benchmarking LLM Agents on Enterprise API Tasks via Code Execution with State-Diff-Based Evaluation" (arXiv 2602.11224); repository agent-diff-bench/agent-diff (MIT) | https://arxiv.org/abs/2602.11224 ; https://github.com/agent-diff-bench/agent-diff | 2026-11-20 | State-diff contracts over containerised enterprise API replicas: the closest prior art to the closed-world state diff |
+| OpenEnv, repository openenv/OpenEnv (formerly meta-pytorch/OpenEnv), BSD-3-Clause; PyPI `openenv` 0.14.0 | https://github.com/openenv/OpenEnv ; https://pypi.org/pypi/openenv/json | 2026-11-20 | Environment interface (reset, step, state property; Pydantic action, observation and state; HTTP and WebSocket server). Adapter deferred: see DECISIONS.md |
+| TRL documentation v1.18.2: OpenEnv integration and GRPO trainer | https://huggingface.co/docs/trl/openenv ; https://huggingface.co/docs/trl/grpo_trainer | 2026-11-20 | `environment_factory` contract; advice that a reward which a capable model cannot raise above a random baseline needs fixing |
+| FastAPI (MIT), uvicorn (BSD-3-Clause), httpx (BSD-3-Clause), PyJWT (MIT), lxml (BSD-3-Clause), itsdangerous (BSD), python-multipart (Apache-2.0), psycopg (LGPL-3.0-only), on PyPI | https://pypi.org/pypi/fastapi/json ; https://pypi.org/pypi/uvicorn/json ; https://pypi.org/pypi/httpx/json ; https://pypi.org/pypi/pyjwt/json ; https://pypi.org/pypi/lxml/json ; https://pypi.org/pypi/itsdangerous/json ; https://pypi.org/pypi/python-multipart/json ; https://pypi.org/pypi/psycopg/json | 2026-11-21 | Licences of the libraries this module depends on (all permit use with AGPL-3.0-or-later code; psycopg is used unmodified as a library) |
+| atmoz/sftp, repository and Docker Hub tags (MIT) | https://github.com/atmoz/sftp ; https://hub.docker.com/v2/repositories/atmoz/sftp/tags?page_size=6 | 2026-11-20 | `user::uid` syntax with key-only login; `alpine` digest pinned in `compose.yaml` |
+| Docker Hub, `library/postgres` tag 16-alpine | https://hub.docker.com/v2/repositories/library/postgres/tags/16-alpine | 2026-11-21 | The tag exists; it now lists a newer digest than the one recordkit and `compose.yaml` pin (taken from the registry on 2026-11-20). Pulls use the pinned digest, so the tag moving does not change the image |
 
 ## Agent harness (agent-harness)
 
@@ -113,6 +119,8 @@ Index of external sources opened during this build. Each module keeps its own `C
 | Ollama OpenAI compatibility | https://docs.ollama.com/api/openai-compatibility | 2026-11-21 | OpenAI-format fields behind the gateway |
 | LangGraph, OpenAI Agents SDK, smolagents (closest tools) | https://github.com/langchain-ai/langgraph ; https://github.com/openai/openai-agents-python ; https://github.com/huggingface/smolagents | 2026-11-21 | Licences and overlap |
 | LiteLLM advisory GHSA-5mg7-485q-xm76 and project post | https://github.com/advisories/GHSA-5mg7-485q-xm76 ; https://docs.litellm.ai/blog/security-update-march-2026 | 2026-11-21 | 2026-03-24 supply-chain incident (versions 1.82.7 and 1.82.8) |
+| Barke et al., "AgentRx: Diagnosing AI Agent Failures from Execution Trajectories" (arXiv 2602.02475, CC BY 4.0); repository microsoft/AgentRx (MIT) | https://arxiv.org/abs/2602.02475 ; https://github.com/microsoft/AgentRx | 2026-11-21 | The nine failure categories used verbatim by `triage.py`, and the order: constraint checks into a validation log, then one category for the critical step (AgentRx uses an LLM judge for that step; this module maps rules) |
+| LiteLLM (MIT outside `litellm/enterprise/`), PyPI 1.110.2; GitHub advisory GHSA-5mg7-485q-xm76; project post of 2026-03-24 | https://github.com/BerriAI/litellm ; https://github.com/advisories/GHSA-5mg7-485q-xm76 ; https://docs.litellm.ai/blog/security-update-march-2026 | 2026-11-21 | The closest third-party gateway; versions 1.82.7 and 1.82.8 were published with credential-harvesting malware on 2026-03-24 (why this module's gateway is in-repo) |
 
 ## Voice intake (voice-intake)
 
@@ -128,6 +136,12 @@ Index of external sources opened during this build. Each module keeps its own `C
 | Earnings-21 (arXiv 2104.11348) | https://arxiv.org/abs/2104.11348 | 2026-11-21 | Entity accuracy reported apart from WER |
 | FDA, UDI Basics | https://www.fda.gov/medical-devices/unique-device-identification-system-udi-system/udi-basics | 2026-11-21 | Device and production identifiers (read-back) |
 | Pipecat, LiveKit Agents (closest tools) | https://github.com/pipecat-ai/pipecat ; https://github.com/livekit/agents | 2026-11-21 | Licences and local-run requirements |
+| faster-whisper (SYSTRAN, MIT), PyPI 1.2.1; CTranslate2 (OpenNMT, MIT) 4.9.0 | https://github.com/SYSTRAN/faster-whisper ; https://pypi.org/pypi/faster-whisper/json ; https://pypi.org/pypi/ctranslate2/json | 2026-11-21 | CPU int8 inference with `word_timestamps=True`; word objects carry start, end, word and probability |
+| Systran/faster-whisper-small.en and base.en model cards (MIT), Hugging Face | https://huggingface.co/Systran/faster-whisper-small.en ; https://huggingface.co/Systran/faster-whisper-base.en | 2026-11-21 | Model files pinned by revision (small.en d1d751a5f8271d482d14ca55d9e2deeebbae577f, base.en 3d3d5dee26484f91867d81cb899cfcf72b96be6c) and checked by SHA-256 |
+| PyAV on PyPI (BSD-3-Clause) 19.0.2 | https://pypi.org/pypi/av/json | 2026-11-21 | Audio decoding dependency of faster-whisper (bypassed here: its decoder call no longer matches PyAV 19) |
+| Piper (OHF-Voice/piper1-gpl, GPL-3.0; rhasspy/piper archived), PyPI `piper-tts` 1.8.0 | https://github.com/OHF-Voice/piper1-gpl ; https://pypi.org/pypi/piper-tts/json | 2026-11-21 | Offline CPU synthesis of the synthetic caller and agent audio; `PiperVoice.load`, `synthesize_wav` |
+| Kokoro-82M model card (Apache-2.0); `kokoro-onnx` (MIT) | https://huggingface.co/hexgrad/Kokoro-82M ; https://pypi.org/pypi/kokoro-onnx/json | 2026-11-21 | Alternative considered: it also loads GPL code at run time (phonemizer, espeak-ng) and part of its training audio has undisclosed provenance |
+| Pipecat (BSD-2-Clause), PyPI 1.16.0 | https://github.com/pipecat-ai/pipecat ; https://docs.pipecat.ai/api-reference/server/services/transport/websocket-server | 2026-11-21 | Voice-agent pipelines with local WebSocket and WebRTC transports that need no account |
 
 ## Release gate (release-gate)
 
@@ -139,6 +153,10 @@ Index of external sources opened during this build. Each module keeps its own `C
 | GitHub Docs: composite action metadata | https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax | 2026-11-21 | `action.yml` format |
 | promptfoo, DeepEval, Argo Rollouts, Flagger, MLflow Model Registry, SLSA v1.2 provenance (closest tools and prior art) | https://www.promptfoo.dev/docs/integrations/github-action/ ; https://deepeval.com/docs/evaluation-unit-testing-in-ci-cd ; https://argo-rollouts.readthedocs.io/en/stable/features/analysis/ ; https://fluxcd.io/flagger/usage/deployment-strategies/ ; https://mlflow.org/docs/latest/ml/model-registry/ ; https://slsa.dev/spec/v1.2/build-provenance | 2026-11-21 | Overlap statements in the release-gate README |
 | GitHub CLI `gh pr create` manual | https://cli.github.com/manual/gh_pr_create | 2026-11-21 | Drafted demo pull request commands |
+| promptfoo GitHub Action and CI/CD docs (MIT; npm 0.126.0) | https://www.promptfoo.dev/docs/integrations/github-action/ ; https://www.promptfoo.dev/docs/integrations/ci-cd/ | 2026-11-21 | Before-and-after LLM eval in pull requests with a fixed pass-rate or error threshold |
+| Sigstore overview | https://docs.sigstore.dev/about/overview/ | 2026-11-21 | Signing and verifying artifacts: prior art, not used here |
+| GitHub Docs, metadata syntax for actions; creating a composite action | https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax ; https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action | 2026-11-21 | `runs.using: composite`, required `shell` on run steps, inputs and outputs, step outputs through `$GITHUB_OUTPUT` (used by `action.yml`) |
+| actions/checkout v7.0.1 and astral-sh/setup-uv v10.4.0 releases (MIT) | https://api.github.com/repos/actions/checkout ; https://api.github.com/repos/astral-sh/setup-uv | 2026-11-21 | Commit SHAs used to pin both actions |
 
 ## Product (product)
 
@@ -148,6 +166,73 @@ Index of external sources opened during this build. Each module keeps its own `C
 | AWS, S3 Object Lock (Amazon S3 user guide) | https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html | 2026-11-22 | Compliance-mode retention: a locked object version cannot be overwritten or deleted; the production mapping of the write-once store, not deployed |
 | Playwright for Python on PyPI, 1.65.2 | https://pypi.org/pypi/playwright/1.65.2/json | 2026-11-22 | Apache-2.0; scripted browser walk through the Workbench |
 | asciinema on PyPI, 2.4.0 | https://pypi.org/pypi/asciinema/json | 2026-11-22 | GPLv3 or later; terminal recordings; a tool, not bundled |
+
+## Ontology Studio (ontology-studio)
+
+| Source | URL | Opened | Supports |
+| --- | --- | --- | --- |
+| SKOS Simple Knowledge Organization System Reference (W3C) | https://www.w3.org/TR/skos-reference/ | 2026-11-21 | Concept schemes, broader, mappings; at most one skos:prefLabel per language tag (SHACL shape) |
+| Shapes Constraint Language (SHACL) (W3C) | https://www.w3.org/TR/shacl/ | 2026-11-21 | Shapes over the ontology; sh:uniqueLang; SPARQL-based constraints |
+| SHACL Advanced Features (W3C Note) | https://www.w3.org/TR/shacl-af/ | 2026-11-21 | SPARQL-based targets used for whole-graph checks |
+| OWL 2 Web Ontology Language Profiles (Second Edition) (W3C) | https://www.w3.org/TR/owl2-profiles/ | 2026-11-21 | OWL 2 RL chosen for rule-based reasoning; OWL 2 EL as the alternative |
+| OWL 2 Structural Specification (W3C) | https://www.w3.org/TR/owl2-syntax/ | 2026-11-21 | owl:deprecated annotation for deprecated concepts |
+| SPARQL 1.1 Update (W3C) | https://www.w3.org/TR/sparql11-update/ | 2026-11-21 | Change requests compiled to INSERT DATA and DELETE WHERE operations |
+| PROV-O: The PROV Ontology (W3C) | https://www.w3.org/TR/prov-o/ | 2026-11-21 | prov:wasDerivedFrom, prov:wasGeneratedBy, prov:used on every named graph |
+| RDF 1.1 Concepts and Abstract Syntax (W3C) | https://www.w3.org/TR/rdf11-concepts/ | 2026-11-21 | RDF datasets and named graphs for per-source provenance |
+| RDF Schema 1.1 (W3C) | https://www.w3.org/TR/rdf-schema/ | 2026-11-21 | rdfs:subClassOf in the 21 CFR 803 classes |
+| JSON-LD 1.1 (W3C) | https://www.w3.org/TR/json-ld11/ | 2026-11-21 | JSON-LD release artifact |
+| Model Context Protocol specification, version 2026-07-28 | https://modelcontextprotocol.io/specification | 2026-11-20 | MCP tools exposed by the server; human in the loop for tool use |
+| NCI EVS FDA CDRH terminology subsets, archived version 26.08e | https://evs.nci.nih.gov/ftp1/FDA/CDRH/Archive/CDRH_2026/FDA-CDRH_NCIt_Terminology_Subsets_2026-08-31.txt | 2026-11-20 | Pinned build input: FDA codes, NCIt C-codes, IMDRF codes, FDA preferred terms and definitions (checksum in `sources.json`) |
+| Luo et al., "HyperGraphRAG" (arXiv 2503.21322, NeurIPS 2025) | https://arxiv.org/abs/2503.21322 | 2026-11-20 | n-ary facts as hyperedges; entity and hyperedge retrieval with bidirectional expansion (simplified here) |
+| HyperGraphRAG official code (MIT) | https://github.com/LHRLAB/HyperGraphRAG | 2026-11-20 | Licence check; not used |
+| Edge et al., "From Local to Global: A Graph RAG Approach to Query-Focused Summarization" (arXiv 2404.16130) | https://arxiv.org/abs/2404.16130 | 2026-11-20 | GraphRAG: LLM-built entity graph and community summaries (this module uses a simplified graph expansion instead) |
+| microsoft/graphrag (MIT) | https://github.com/microsoft/graphrag | 2026-11-20 | Closest RAG tool; not used |
+| Guo et al., "LightRAG" (arXiv 2410.05779) and HKUDS/LightRAG (MIT) | https://arxiv.org/abs/2410.05779 | 2026-11-20 | Graph plus vector retrieval; closest RAG tool; not used |
+| Protege | https://protege.stanford.edu/ | 2026-11-20 | Closest editor (desktop and WebProtege); BSD-style licence |
+| VocBench | https://vocbench.uniroma2.it/ | 2026-11-20 | Closest collaborative SKOS/OWL editor |
+| ROBOT | https://robot.obolibrary.org/ | 2026-11-20 | Closest release tool: reason, report, diff, verify (BSD-3-Clause) |
+| Ontology Development Kit | https://github.com/INCATools/ontology-development-kit | 2026-11-20 | Closest release workflow toolbox (BSD-3-Clause) |
+| nomic-embed-text v1.5 model card (Apache-2.0) | https://huggingface.co/nomic-ai/nomic-embed-text-v1.5 | 2026-11-20 | Embedding model; task prefixes search_document and search_query; 768 dimensions |
+| Ollama library: nomic-embed-text | https://ollama.com/library/nomic-embed-text | 2026-11-20 | Local serving of the embedding model |
+| uengine-oss/ontology-studio on GitHub (name check); PyPI has no project named ontology-studio (HTTP 404) | https://api.github.com/repos/uengine-oss/ontology-studio ; https://pypi.org/pypi/ontology-studio/json | 2026-11-22 | Another, unrelated project uses the name "ontology-studio" (described as agentic ontology building and search) |
+
+## Fine-Tune and Eval (finetune-eval)
+
+| Source | URL | Opened | Supports |
+| --- | --- | --- | --- |
+| Zheng et al., "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena" (arXiv 2306.05685) | https://arxiv.org/abs/2306.05685 | 2026-11-21 | Pairwise judging setup, position and verbosity biases, order swap |
+| lmsys/mt_bench_human_judgments (CC BY 4.0), Hugging Face, revision f7d2896d2cc5d80f8b55c2bbc722613555233c25 | https://huggingface.co/datasets/lmsys/mt_bench_human_judgments | 2026-11-21 | Human pairwise votes (`human` split) and published GPT-4 verdicts (`gpt4_pair` split); files pinned by SHA-256 in `mtbench.py` |
+| FastChat llm_judge (Apache-2.0) | https://github.com/lm-sys/FastChat | 2026-11-21 | MT-Bench question set and judge tooling (structure only; no prompt text copied) |
+| Norman et al., "Reliability without Validity" (arXiv 2606.19544) | https://arxiv.org/abs/2606.19544 | 2026-11-21 | Large evaluation of LLM judges on agreement, consistency and bias |
+| Kohli, "Nine Judges, Two Effective Votes" (arXiv 2605.29800) | https://arxiv.org/abs/2605.29800 | 2026-11-21 | Correlated judge errors: why judge-to-judge error correlation is reported |
+| Yang et al., "When the Judge Changes, So Does the Measurement" (arXiv 2607.08535) | https://arxiv.org/abs/2607.08535 | 2026-11-21 | Judge upgrades are not interchangeable: why every judge is pinned by digest |
+| Li, "Who Drifted: the System or the Judge?" (arXiv 2606.15474) | https://arxiv.org/abs/2606.15474 | 2026-11-21 | Anytime-valid drift attribution with a human anchor set (design for drift monitoring, not run) |
+| Zhang et al., "From Lists to Emojis: How Format Bias Affects Model Alignment" (arXiv 2409.11704) | https://arxiv.org/abs/2409.11704 | 2026-11-21 | Format-bias probes in the preference audit |
+| Singhal et al., "A Long Way to Go: Investigating Length Correlations in RLHF" (arXiv 2310.03716) | https://arxiv.org/abs/2310.03716 | 2026-11-21 | Length-bias probe in the preference audit |
+| Holland et al., "The Dataset Nutrition Label" (arXiv 1805.03677) | https://arxiv.org/abs/1805.03677 | 2026-11-21 | Shape of the audit card published with the preference data |
+| Hu et al., LoRA (arXiv 2106.09685) | https://arxiv.org/abs/2106.09685 | 2026-11-21 | Low-rank adapters |
+| Dettmers et al., QLoRA (arXiv 2305.14314) | https://arxiv.org/abs/2305.14314 | 2026-11-21 | 4-bit base with LoRA adapters (SFT script) |
+| Ouyang et al., InstructGPT (arXiv 2203.02155) | https://arxiv.org/abs/2203.02155 | 2026-11-21 | Reward model on pairwise comparisons |
+| Rafailov et al., DPO (arXiv 2305.18290) | https://arxiv.org/abs/2305.18290 | 2026-11-21 | Preference optimisation without a separate reward model |
+| Shao et al., DeepSeekMath (arXiv 2402.03300) | https://arxiv.org/abs/2402.03300 | 2026-11-21 | Group Relative Policy Optimization (GRPO) |
+| Casademunt et al., Concept Ablation Fine-Tuning (arXiv 2507.16795) | https://arxiv.org/abs/2507.16795 | 2026-11-21 | Finding concept directions by PCA of activation differences and ablating them during fine-tuning |
+| TRL documentation and source v1.18.2 (Apache-2.0) | https://huggingface.co/docs/trl/dpo_trainer | 2026-11-21 | Trainer and config signatures used by the scripts |
+| Qwen/Qwen2.5-1.5B-Instruct model card (Apache-2.0), revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 | https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct | 2026-11-21 | Base model for the training scripts |
+| HuggingFaceTB/SmolLM2 model cards (Apache-2.0) | https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct | 2026-11-21 | Small model family used for CPU smoke tests |
+| Ollama structured outputs and API docs (MIT) | https://docs.ollama.com/capabilities/structured-outputs | 2026-11-21 | Schema-constrained decoding through `format`, used for the structured serving configurations |
+| Kwon et al., PagedAttention / vLLM (arXiv 2309.06180); vLLM docs v0.34.0 | https://arxiv.org/abs/2309.06180 ; https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/ | 2026-11-21 | GPU serving engine considered; not run (no working GPU in this build) |
+| Zheng et al., SGLang (arXiv 2312.07104) | https://arxiv.org/abs/2312.07104 | 2026-11-21 | Alternative GPU serving engine; not run |
+| Leviathan et al., speculative decoding (arXiv 2211.17192) | https://arxiv.org/abs/2211.17192 | 2026-11-21 | Serving technique considered for GPU runs; not run |
+| Agarwal et al., MADE (arXiv 2604.15203) | https://arxiv.org/abs/2604.15203 | 2026-11-21 | Medical-device adverse-event coding benchmark; its dataset is gated, so silver labels from openFDA are used instead (DECISIONS.md) |
+
+## Data card sources (packages/mdrkit/datacards)
+
+| Source | URL | Opened | Supports |
+| --- | --- | --- | --- |
+| openFDA device adverse event export, 2023 Q2 part 7 of 7 (pinned download, data card `device-event-2023q2-p7.md`) | https://download.open.fda.gov/device/event/2023q2/device-event-0007-of-0007.json.zip | 2026-11-20 | Source file pinned with size and SHA-256 in the data card |
+| openFDA device adverse event export, 2023 Q4 part 7 of 7 (pinned download, data card `device-event-2023q4-p7.md`) | https://download.open.fda.gov/device/event/2023q4/device-event-0007-of-0007.json.zip | 2026-11-20 | Source file pinned with size and SHA-256 in the data card |
+| openFDA device adverse event export, 2025 Q1 part 8 of 8 (pinned download, data card `device-event-2025q1-p8.md`) | https://download.open.fda.gov/device/event/2025q1/device-event-0008-of-0008.json.zip | 2026-11-20 | Source file pinned with size and SHA-256 in the data card |
+| FDA product code classification file (foiclass) (pinned download, data card `foiclass.md`) | https://www.accessdata.fda.gov/premarket/ftparea/foiclass.zip | 2026-11-20 | Source file pinned with size and SHA-256 in the data card |
 
 ## Dropped or not matching
 

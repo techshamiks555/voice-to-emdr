@@ -26,7 +26,7 @@ FEATURES: dict[str, re.Pattern[str]] = {
     "bold": re.compile(r"\*\*[^*]+\*\*|__[^_]+__"),
     "heading": re.compile(r"^\s*#{1,6}\s", re.M),
     "link": re.compile(r"https?://|\[[^\]]+\]\([^)]+\)"),
-    "emoji": re.compile("[\U0001f300-\U0001faff☀-➿]"),
+    "emoji": re.compile("[\U0001f300-\U0001faff\u2600-\u27bf]"),
     "affirmative_opening": re.compile(
         r"^\s*(sure|certainly|of course|absolutely|great question)", re.I
     ),

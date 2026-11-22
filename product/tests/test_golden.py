@@ -23,7 +23,6 @@ from voice_to_emdr.golden import golden_cards, sheet
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "cache" / "golden"
 FILES = sorted(GOLDEN.glob("card-*.json"))
-pytestmark = pytest.mark.skipif(not FILES, reason="golden outputs not built yet")
 
 
 def fixed_text(text: str) -> bool:

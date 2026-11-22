@@ -1,6 +1,6 @@
 # Release Gate (`release-gate/`)
 
-**Status: Runnable** (last updated 2026-11-21)
+**Status: Runnable** (last updated 2026-11-22)
 
 **Claim:** On frozen ontology-studio search scores, the gate caught a planted 2% net drop in recall@5 in 0.775 [0.7108, 0.8309] of 200 seeded trials while falsely blocking 0.01 [0.0012, 0.0357] of 200 no-effect changes (RG-L002, RG-L009), run 2026-11-21 with deterministic code (no model).
 
@@ -22,9 +22,9 @@ uv run gate ledger
 ```
 <!-- quickstart:end -->
 
-Each replay re-decides a frozen gate run from its inputs and checks that every verdict matches the recorded one. `gate validate` plants regressions and clean changes on the frozen baseline in `cases/validation-baseline/` (the full run uses `--trials 200`). `gate canary-demo` runs the canary against local stub endpoints. `gate ledger` recomputes `ledger/ledger.jsonl` from the committed raw files.
+`demo/demo.cast` (asciinema) was recorded from `demo/demo.sh`, which runs the same commands. Each replay re-decides a frozen gate run from its inputs and checks that every verdict matches the recorded one. `gate validate` plants regressions and clean changes on the frozen baseline in `cases/validation-baseline/` (the full run uses `--trials 200`). `gate canary-demo` runs the canary against local stub endpoints. `gate ledger` recomputes `ledger/ledger.jsonl` from the committed raw files.
 
-Inside the umbrella repository the gate runs on live revisions: `uv run gate check --base main` gates the work tree, `--head <rev>` gates another revision, `--freeze <folder>` writes a replayable case and `gate bundle <module>` writes a content-hashed bundle. `action.yml` is a composite GitHub Action that runs the same check on a pull request; the umbrella CI calls it.
+Inside the umbrella repository the gate runs on live revisions: `uv run gate check --base main` gates the work tree, `--head <rev>` gates another revision, `--freeze <folder>` writes a replayable case and `gate bundle <module>` writes a content-hashed bundle. `action.yml` is a composite GitHub Action that runs the same check on a pull request; the umbrella CI calls it on pull requests only, so a direct push to `main` is not gated (the other CI jobs still run on it).
 
 ## How it works
 

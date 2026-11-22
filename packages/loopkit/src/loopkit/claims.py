@@ -23,7 +23,7 @@ from loopkit.ledger import LEDGER_ID, LEDGER_PATH, PREFIX_BY_MODULE, LedgerRow, 
 
 _ALLOW = [
     r"\b\d{1,2} CFR (Part )?\d+(\.\d+)?(\([a-z0-9]+\))*",
-    r"§+\s*\d+(\.\d+)?(\([a-z0-9]+\))*",
+    r"\u00a7+\s*\d+(\.\d+)?(\([a-z0-9]+\))*",
     r"\b(803|820|11|807|806)\.\d+(\([a-z0-9]+\))*",
     r"\bParts? \d+(,? (and )?\d+)*",
     r"\b(ISO/IEC|ISO|IEC|IMDRF/AE WG/N)\s?\d+(-\d+)?(:\d{4})?",

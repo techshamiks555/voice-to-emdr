@@ -10,9 +10,34 @@ import numpy as np
 
 from finetune_eval import coding
 from loopkit.ledger import LedgerRow, upsert_rows
-from loopkit.stats import latency_percentiles
+from loopkit.stats import (
+    Interval,
+    bootstrap_ci,
+    latency_percentiles,
+    ratio_bootstrap_ci,
+    zero_count_upper_bound,
+)
 
 SEED = 20261120
+
+
+def invalid_share(preds: list[list[str]], known: set[str]) -> Interval:
+    """Share of predicted codes outside the code list, with an interval.
+
+    Codes are nested in reports, so a nonzero share gets a cluster bootstrap over reports;
+    zero invalid codes get the exact upper bound for zero events over the predicted codes;
+    with no predicted code at all there is no information and the interval is [0, 1].
+    """
+    bad = [sum(1 for c in p if c not in known) for p in preds]
+    tot = [len(p) for p in preds]
+    if sum(tot) == 0:
+        return Interval(0.0, 0.0, 1.0, "no predicted codes, no information", 0)
+    if sum(bad) == 0:
+        ub = zero_count_upper_bound(sum(tot))
+        return Interval(0.0, 0.0, ub.high, ub.method + " over predicted codes", sum(tot))
+    return ratio_bootstrap_ci(bad, tot, seed=SEED)
+
+
 START = 100
 
 
@@ -104,15 +129,20 @@ def ledger_rows(root: Path, examples: list[coding.Example], known: set[str]) -> 
         '"candidates"',
         snapshot=snap0,
     )
+    ceiling = ratio_bootstrap_ci(
+        [sum(1 for g in e.gold if g in e.candidates) for e in examples],
+        [len(e.gold) for e in examples],
+        seed=SEED,
+    )
     add(
         first_meta,
         cand_file,
         "share of silver gold codes present in the 20 candidates "
         "(ceiling for candidate-choosing systems)",
-        coding.candidate_ceiling(examples),
-        None,
-        None,
-        "count",
+        ceiling.estimate,
+        ceiling.low,
+        ceiling.high,
+        f"{ceiling.method} over {ceiling.n} reports",
         sum(len(e.gold) for e in examples),
         '"gold"',
         snapshot=snap0,
@@ -150,17 +180,17 @@ def ledger_rows(root: Path, examples: list[coding.Example], known: set[str]) -> 
             e.n,
             '"pred"',
         )
-        sc = coding.score(preds, golds, known)
         parse_fail = float(np.mean([not rows[x.report_number]["parse_ok"] for x in subset]))
+        inv = invalid_share(preds, known)
         add(
             meta,
             rel,
             f"coding invalid-code share among predicted codes, {name}",
-            sc.invalid_rate,
-            None,
-            None,
-            "count",
-            len(subset),
+            inv.estimate,
+            inv.low,
+            inv.high,
+            inv.method,
+            inv.n,
             '"pred"',
             notes=f"unparseable replies: {parse_fail:.4f}",
         )
@@ -197,14 +227,17 @@ def ledger_rows(root: Path, examples: list[coding.Example], known: set[str]) -> 
             )
         toks = sum(rows[x.report_number]["output_tokens"] for x in subset)
         secs = sum(rows[x.report_number]["seconds"] for x in subset)
+        per_k = bootstrap_ci(
+            np.asarray([rows[x.report_number]["seconds"] * 1000 for x in subset]), seed=SEED
+        )
         add(
             meta,
             rel,
             f"coding model seconds per 1,000 reports, {name}",
-            secs / len(subset) * 1000,
-            None,
-            None,
-            "sum over reports, scaled",
+            per_k.estimate,
+            per_k.low,
+            per_k.high,
+            f"mean over reports, scaled; {per_k.method}",
             len(subset),
             '"seconds"',
             unit="s",

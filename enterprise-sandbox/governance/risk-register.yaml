@@ -36,6 +36,7 @@ risks:
     checks:
       - test: packages/mdrkit/tests/test_data_synthetic.py
       - file: packages/mdrkit/datacards/device-event-2025q1-p8.md
+      - test: packages/loopkit/tests/test_client_cache.py
     status: open
   - id: R-04
     title: Prompt injection through caller speech or tool results
@@ -66,7 +67,7 @@ risks:
     owner: AI system owner
     severity: 2
     likelihood: 2
-    treatment: Judge validated against human gold labels with agreement statistics; drift monitored with an e-process.
+    treatment: Judge agreement with human gold labels is measured with chance-corrected statistics (FE-L001 to FE-L014); no judge scores system output until it meets a stated threshold; drift monitoring with an e-process is planned.
     controls: ["9", "A.6"]
     checks:
       - ledger: FE-L001
@@ -180,4 +181,15 @@ risks:
       - test: product/tests/test_golden.py
       - file: product/docs/golden-review.md
         covers: [product/cache/golden]
+    status: open
+  - id: R-15
+    title: One person edits a case version and gives it its only approval
+    owner: AI system owner
+    severity: 2
+    likelihood: 2
+    treatment: In this single-owner build the owner is both reviewer and approver, so the database does not refuse an approval from the account that made the last human edit. Lowering a triage outcome already needs a second signature from a different account. A separation rule (approval by a different account than the last human editor) would need a records trigger and a test.
+    controls: ["A.3", "A.9"]
+    checks:
+      - test: packages/recordkit/tests/test_records.py
+      - untested: no trigger refuses an approval from the account that made the last human edit
     status: open

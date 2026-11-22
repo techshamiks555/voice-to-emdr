@@ -46,6 +46,7 @@ Every source below was opened during the build (dates UTC). The root `CITATIONS.
 | Ontology Development Kit | https://github.com/INCATools/ontology-development-kit | 2026-11-20 | Closest release workflow toolbox (BSD-3-Clause) |
 | nomic-embed-text v1.5 model card (Apache-2.0) | https://huggingface.co/nomic-ai/nomic-embed-text-v1.5 | 2026-11-20 | Embedding model; task prefixes search_document and search_query; 768 dimensions |
 | Ollama library: nomic-embed-text | https://ollama.com/library/nomic-embed-text | 2026-11-20 | Local serving of the embedding model |
+| uengine-oss/ontology-studio on GitHub (name check); PyPI has no project named ontology-studio (HTTP 404) | https://api.github.com/repos/uengine-oss/ontology-studio ; https://pypi.org/pypi/ontology-studio/json | 2026-11-22 | Another, unrelated project uses the name "ontology-studio" (described as agentic ontology building and search) |
 
 ## Libraries (licences checked on PyPI and by installing, 2026-11-20)
 

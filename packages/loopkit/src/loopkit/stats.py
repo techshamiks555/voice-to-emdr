@@ -98,6 +98,86 @@ def bootstrap_ci(
     )
 
 
+def ratio_bootstrap_ci(
+    numerators: ArrayLike,
+    denominators: ArrayLike,
+    *,
+    seed: int,
+    n_resamples: int = MIN_RESAMPLES,
+    alpha: float = 0.05,
+    min_resamples: int = MIN_RESAMPLES,
+) -> Interval:
+    """Percentile bootstrap for a ratio of sums, resampling whole units.
+
+    For a share counted over items nested in units (codes within reports), the units are
+    the independent draws; resampling them keeps the correlation within a unit, which an
+    interval over items would ignore (a cluster bootstrap).
+    """
+    _check_resamples(n_resamples, min_resamples)
+    num, den = _as_1d(numerators), _as_1d(denominators)
+    if num.size != den.size:
+        raise ValueError("numerators and denominators differ in length")
+    if den.sum() <= 0:
+        raise ValueError("denominators sum to zero")
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, num.size, size=(n_resamples, num.size))
+    d = den[idx].sum(axis=1)
+    keep = d > 0
+    boot = num[idx].sum(axis=1)[keep] / d[keep]
+    lo, hi = _percentile_bounds(boot, alpha)
+    return Interval(
+        float(num.sum() / den.sum()),
+        lo,
+        hi,
+        "cluster percentile bootstrap (ratio of sums)",
+        int(num.size),
+        alpha,
+        n_resamples,
+        seed,
+    )
+
+
+def correlation_bootstrap_ci(
+    a: ArrayLike,
+    b: ArrayLike,
+    *,
+    seed: int,
+    n_resamples: int = MIN_RESAMPLES,
+    alpha: float = 0.05,
+    min_resamples: int = MIN_RESAMPLES,
+) -> Interval:
+    """Pearson correlation with a percentile bootstrap over paired items.
+
+    Resamples in which either variable has no variance have no correlation and are
+    dropped; the interval is computed from the rest.
+    """
+    _check_resamples(n_resamples, min_resamples)
+    x, y = _as_1d(a), _as_1d(b)
+    if x.size != y.size:
+        raise ValueError("a and b differ in length")
+    if x.std() == 0 or y.std() == 0:
+        raise ValueError("a variable has no variance")
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, x.size, size=(n_resamples, x.size))
+    xs, ys = x[idx], y[idx]
+    xc = xs - xs.mean(axis=1, keepdims=True)
+    yc = ys - ys.mean(axis=1, keepdims=True)
+    den = np.sqrt((xc**2).sum(axis=1) * (yc**2).sum(axis=1))
+    keep = den > 0
+    boot = (xc * yc).sum(axis=1)[keep] / den[keep]
+    lo, hi = _percentile_bounds(boot, alpha)
+    return Interval(
+        float(np.corrcoef(x, y)[0, 1]),
+        lo,
+        hi,
+        "percentile bootstrap (paired items)",
+        int(x.size),
+        alpha,
+        n_resamples,
+        seed,
+    )
+
+
 def paired_bootstrap(
     a: ArrayLike,
     b: ArrayLike,

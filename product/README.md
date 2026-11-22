@@ -74,7 +74,7 @@ Reading the rebuilt calls against their cards then found two defects in mdrkit's
 
 ## Skills shown
 
-Voice agents, transcript grounding, human-in-the-loop review, electronic signatures, audit trail, evaluation frameworks, release gating.
+Voice agents, transcript grounding, human-in-the-loop review, electronic signatures, audit trail, evaluation frameworks.
 
 ---
 

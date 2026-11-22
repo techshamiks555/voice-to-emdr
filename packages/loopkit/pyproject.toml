@@ -1,6 +1,6 @@
 [project]
 name = "v2e-loopkit"
-version = "0.1.1"
+version = "0.1.2"
 description = "Statistics, ledger, cached model client and trace export for the Voice-to-eMDR modules"
 readme = "README.md"
 license = "AGPL-3.0-or-later"

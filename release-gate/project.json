@@ -2,7 +2,7 @@
   "id": "release-gate",
   "name": "Release Gate",
   "status": "Runnable",
-  "last_updated": "2026-11-21",
+  "last_updated": "2026-11-22",
   "claim": "On frozen ontology-studio search scores, the gate caught a planted 2% net drop in recall@5 in 0.775 [0.7108, 0.8309] of 200 seeded trials while falsely blocking 0.01 [0.0012, 0.0357] of 200 no-effect changes (RG-L002, RG-L009), run 2026-11-21 with deterministic code (no model).",
   "ledger_ids": [
     "RG-L001",

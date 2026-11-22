@@ -11,7 +11,12 @@ import numpy as np
 from finetune_eval import judge
 from finetune_eval.mtbench import Item
 from loopkit.ledger import LedgerRow, upsert_rows
-from loopkit.stats import bootstrap_ci, paired_bootstrap
+from loopkit.stats import (
+    bootstrap_ci,
+    clopper_pearson,
+    correlation_bootstrap_ci,
+    paired_bootstrap,
+)
 
 SEED = 20261120
 
@@ -42,6 +47,7 @@ def judge_summary(
         "items": len(first),
         "agreement": agree,
         "run_to_run_identical": float(np.mean(stable)),
+        "run_to_run_identical_count": int(sum(stable)),
         "position": pos,
         "longer_win_rate": (longer, n_long),
         "formatted_win_rate": (fmt, n_fmt),
@@ -140,15 +146,16 @@ def ledger_rows(
             ci.n,
             '"swap": true',
         )
+        stab = clopper_pearson(s["run_to_run_identical_count"], s["items"])
         add(
             meta,
             raw,
             f"judge {name}: share of items with identical verdicts across "
             f"{len(s['seeds'])} runs at temperature 0",
-            s["run_to_run_identical"],
-            None,
-            None,
-            "count",
+            stab.estimate,
+            stab.low,
+            stab.high,
+            stab.method,
             s["items"],
             '"seed"',
         )
@@ -198,15 +205,18 @@ def ledger_rows(
         keys = sorted(set(sa["labels"]) & set(sb["labels"]))
         truth = judge.human_majority(votes, set(keys))
         dep = judge.error_dependence(sa["labels"], sb["labels"], truth)
+        err_a = [float(sa["labels"][k] != truth[k]) for k in keys if k in truth]
+        err_b = [float(sb["labels"][k] != truth[k]) for k in keys if k in truth]
+        rho = correlation_bootstrap_ci(err_a, err_b, seed=SEED)
         add(
             ma,
             ra,
             f"error correlation between judges {names[0]} and {names[1]} "
             "(against the human majority)",
-            dep["error_correlation"],
-            None,
-            None,
-            "Pearson correlation of error indicators",
+            rho.estimate,
+            rho.low,
+            rho.high,
+            f"Pearson correlation of error indicators, {rho.method}",
             dep["n_items"],
             '"item"',
             notes=f"effective independent judges for the pair: {dep['effective_judges']:.2f}",

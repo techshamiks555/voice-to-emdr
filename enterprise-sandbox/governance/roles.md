@@ -11,4 +11,4 @@ Status: draft, awaiting owner approval. Aligned with ISO/IEC 42001, self-assesse
 | Rule engine | Deterministic code in `packages/mdrkit` | Sole source of the triage category and deadline |
 | Models | Pinned local open-weight models | Propose extractions, codes and phrasing; every proposal is checked by code and reviewed by a human |
 
-Separation: an account that proposes a change cannot also give its only approval. The database refuses signatures from AI or system actors.
+Separation, as enforced: the database refuses signatures from AI or system actors; lowering a triage outcome needs a second signature from a different account; ontology changes the agent proposes stop at awaiting review, and breaking changes need two signatures. Not enforced: a person who edits a case version can also give that version its only approval, because in this single-owner build the owner is both reviewer and approver (risk R-15, untested).
