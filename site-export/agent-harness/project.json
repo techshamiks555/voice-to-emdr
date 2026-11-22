@@ -1,7 +1,7 @@
 {
   "claim": "All twelve escape probes against the locked tool sandbox were blocked, a share of 1.0 [0.7791, 1.0] (AH-L150), run 2026-11-21 with podman 3.4.4 and no model involved.",
   "id": "agent-harness",
-  "last_updated": "2026-11-21",
+  "last_updated": "2026-11-22",
   "ledger_ids": [
     "AH-L150",
     "AH-L151",

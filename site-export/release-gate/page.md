@@ -2,17 +2,23 @@
 
 ## Status
 
-Runnable, 2026-11-21. Part of the Voice-to-eMDR demonstration: not a medical device; nothing is sent to any regulator.
+Runnable, 2026-11-22. Part of the Voice-to-eMDR demonstration: not a medical device; nothing is sent to any regulator.
 
 ## Claim
 
 On frozen ontology-studio search scores, the gate caught a planted 2% net drop in recall@5 in 0.775 [0.7108, 0.8309] of 200 seeded trials while falsely blocking 0.01 [0.0012, 0.0357] of 200 no-effect changes (RG-L002, RG-L009), run 2026-11-21 with deterministic code (no model).
 
+## Demo
+
+`demo/demo.cast` (asciinema), recorded from `demo/demo.sh`: the three frozen demo decisions replayed (a clean change passes, a seeded search regression and a change with missing governance evidence are blocked), a short gate validation run and the canary demo, in which a faulty candidate is rolled back and a healthy one stops at awaiting approval.
+
 ## Run it
 
 ```bash
 uv sync
+uv run gate replay cases/demo-clean
 uv run gate replay cases/demo-regression
+uv run gate replay cases/demo-missing-evidence
 uv run gate validate --trials 20 --out .runtime/validation.jsonl
 uv run gate canary-demo --out .runtime/canary.jsonl
 uv run gate ledger

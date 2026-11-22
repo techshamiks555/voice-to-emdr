@@ -44,7 +44,7 @@ The first golden suite used a simulated model caller, and 10 of its 20 calls con
 
 ## Skills shown
 
-Voice agents, transcript grounding, human-in-the-loop review, electronic signatures, audit trail, evaluation frameworks, release gating.
+Voice agents, transcript grounding, human-in-the-loop review, electronic signatures, audit trail, evaluation frameworks.
 
 ## Links
 

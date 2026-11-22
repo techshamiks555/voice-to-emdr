@@ -18,6 +18,7 @@ After reward-hack patch RH-001, a scripted policy that ignores SOAP schema drift
 uv sync
 uv run sandbox episode --policy naive --task soap_intake --seed 0 --difficulty 2
 uv run sandbox episode --policy oracle --task soap_intake --seed 0 --difficulty 2
+uv run sandbox episode --policy random --task rest_sync --seed 0 --difficulty 1
 uv run sandbox ledger
 ```
 

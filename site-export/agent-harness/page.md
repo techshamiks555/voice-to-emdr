@@ -2,7 +2,7 @@
 
 ## Status
 
-Demo on bundled data, 2026-11-21. Part of the Voice-to-eMDR demonstration: synthetic task data; not a medical device; nothing is sent to any regulator.
+Demo on bundled data, 2026-11-22. Part of the Voice-to-eMDR demonstration: synthetic task data; not a medical device; nothing is sent to any regulator.
 
 ## Claim
 
@@ -16,9 +16,11 @@ All twelve escape probes against the locked tool sandbox were blocked, a share o
 
 ```bash
 uv sync
+uv run harness prompts
 uv run harness ledger
 uv run harness triage
 uv run harness gateway-bench --runs 1 --requests 50 --out .runtime/gateway-bench.jsonl
+uv run pytest -q tests/test_loop.py tests/test_gateway.py tests/test_triage.py tests/test_context.py
 ```
 
 ## How it works
