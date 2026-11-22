@@ -96,7 +96,7 @@ def test_rows_count_the_right_calls(tmp_path):
     assert (missed.value, missed.n) == (pytest.approx(1 / 3, abs=1e-4), 3)
     agree = by_metric(rows, "triage category agrees")
     assert (agree.value, agree.n) == (0.25, 4)
-    accepted = by_metric(rows, "calls triaged reportable whose signed version")
+    accepted = by_metric(rows, "calls triaged 30-day or 5-day whose signed version")
     assert (accepted.value, accepted.n) == (1.0, 1)
     refused = by_metric(rows, "calls triaged not reportable or needs human whose")
     assert (refused.value, refused.n) == (1.0, 3)

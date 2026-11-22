@@ -29,6 +29,7 @@ from voice_to_emdr.pipeline import Workbench, run_card, sign_and_export_with
 
 SEED = 20261122
 REPORTABLE = {"emergency_now", "five_day_review", "thirty_day"}
+DEADLINED = {"five_day_review", "thirty_day"}
 # Ledger id blocks of 40 per sweep, fixed so that adding a sweep never renumbers a row.
 BLOCKS = ("scripted-seed21", "dialogue-seed12")
 STAGES = (
@@ -298,11 +299,13 @@ def sweep_rows(root: Path) -> list[LedgerRow]:
                 "unsigned_export_status",
             )
         )
-        flagged = [i for i in items if i["triage_category"] in REPORTABLE]
+        # An emergency call ends at the escalation script with no report facts, so its record
+        # cannot be exported until a person completes it; it is counted in neither row.
+        flagged = [i for i in items if i["triage_category"] in DEADLINED]
         v, lo, hi, m = _share(sum(200 <= i["export_status"] < 300 for i in flagged), len(flagged))
         entries.append(
             (
-                "calls triaged reportable whose signed version the local eMDR mock accepted",
+                "calls triaged 30-day or 5-day whose signed version the eMDR mock accepted",
                 v,
                 lo,
                 hi,

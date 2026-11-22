@@ -140,6 +140,15 @@ Index of external sources opened during this build. Each module keeps its own `C
 | promptfoo, DeepEval, Argo Rollouts, Flagger, MLflow Model Registry, SLSA v1.2 provenance (closest tools and prior art) | https://www.promptfoo.dev/docs/integrations/github-action/ ; https://deepeval.com/docs/evaluation-unit-testing-in-ci-cd ; https://argo-rollouts.readthedocs.io/en/stable/features/analysis/ ; https://fluxcd.io/flagger/usage/deployment-strategies/ ; https://mlflow.org/docs/latest/ml/model-registry/ ; https://slsa.dev/spec/v1.2/build-provenance | 2026-11-21 | Overlap statements in the release-gate README |
 | GitHub CLI `gh pr create` manual | https://cli.github.com/manual/gh_pr_create | 2026-11-21 | Drafted demo pull request commands |
 
+## Product (product)
+
+| Source | URL | Opened | Supports |
+| --- | --- | --- | --- |
+| Veeva Vault QMS product page (closest tool class) | https://www.veeva.com/products/vault-qms/ | 2026-11-22 | Commercial QMS handling complaints with other quality processes; AI agent prototypes for complaint intake |
+| AWS, S3 Object Lock (Amazon S3 user guide) | https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html | 2026-11-22 | Compliance-mode retention: a locked object version cannot be overwritten or deleted; the production mapping of the write-once store, not deployed |
+| Playwright for Python on PyPI, 1.65.2 | https://pypi.org/pypi/playwright/1.65.2/json | 2026-11-22 | Apache-2.0; scripted browser walk through the Workbench |
+| asciinema on PyPI, 2.4.0 | https://pypi.org/pypi/asciinema/json | 2026-11-22 | GPLv3 or later; terminal recordings; a tool, not bundled |
+
 ## Dropped or not matching
 
 - OpenTelemetry GenAI pages on opentelemetry.io (https://opentelemetry.io/docs/specs/semconv/gen-ai/): now say the conventions moved; replaced by the pinned repository commit above.
@@ -154,3 +163,4 @@ Index of external sources opened during this build. Each module keeps its own `C
 - SLSA provenance v1.0 is retired; v1.2 is cited instead.
 - Castro, Gomez and Tejada (2009) and Strumbelj and Kononenko (2014): bibliographic records confirmed, abstracts not opened (publisher pages refused); Strumbelj and Kononenko (2010, JMLR) is cited instead.
 - MAST and HarnessFix repositories: no licence file; their code is not used.
+- FDA eSubmitter (https://www.fda.gov/industry/fda-esubmitter): fda.gov refused automated fetches on 2026-11-22 (HTTP 404 on every page, including the home page); not cited.

@@ -9,7 +9,12 @@ A proposed fact is grounded only when every piece of its evidence checks out:
    ``tolerance_ms``;
 4. for identifiers and dates, the value itself can be read from the quote (spoken digits
    and phonetic letters are normalised first), so a model cannot attach a real quote to a
-   made-up lot number.
+   made-up lot number;
+5. a yes-or-no fact is never read from a reply that says the caller does not know, so an
+   unknown cannot become a "no".
+
+A grounded identifier given in spoken form ("M X five five seven nine") is stored in
+written form ("MX5579"), with the spoken form kept in ``note``.
 
 A fact that fails is marked ``unsupported`` and its value is cleared: it reaches the
 reviewer empty, never guessed. The failure reason stays in ``note``.
@@ -180,6 +185,24 @@ def check_evidence(ev: Evidence, utt: Utterance | None, tolerance_ms: int) -> Ev
 
 _YES = {"yes", "yeah", "yep"}
 _NO = {"no", "nope"}
+_DOES_NOT_KNOW = re.compile(
+    r"\b(?:(?:do|did|does)\s+not|don'?t|didn'?t|doesn'?t|dont)\s+(?:really\s+)?"
+    r"(?:know|remember|recall)\b"
+    r"|\b(?:can'?t|cannot|can\s+not)\s+(?:remember|recall|say|tell)\b"
+    r"|\bnot\s+(?:sure|certain)\b|\bunsure\b|\bno\s+idea\b"
+)
+
+
+def does_not_know(quote: str) -> bool:
+    """True when the quoted reply says the caller does not know or cannot recall."""
+    return bool(_DOES_NOT_KNOW.search(quote.lower().replace("\u2019", "'")))
+
+
+def _spoken_form(value: str) -> bool:
+    """An identifier written as words: several tokens, at least one a digit or letter word."""
+    toks = re.findall(r"[A-Za-z]+|\d+", value)
+    words = {w for w in {*_NUMBER_WORDS, *_PHONETIC} if len(w) > 1}
+    return len(toks) > 1 and any(t.lower() in words for t in toks)
 
 
 def _value_supported(value: Any, kind: str, identifier: bool, quotes: str, ref_year: int) -> bool:
@@ -224,8 +247,18 @@ def verify_fact(
         if not res.ok:
             return fail(res.reason)
     quotes = " ".join(ev.quote for ev in g.evidence)
+    if spec.value_type == "boolean" and does_not_know(quotes):
+        return fail("the quoted reply does not know the answer")
     if not _value_supported(g.value, spec.value_type, spec.identifier, quotes, ref_year):
         return fail("value cannot be read from the quoted words")
+    if spec.identifier and spec.value_type == "text" and _spoken_form(str(g.value)):
+        return g.model_copy(
+            update={
+                "status": "grounded",
+                "value": spoken_identifier(str(g.value)),
+                "note": f"written form of the spoken identifier '{g.value}'",
+            }
+        )
     return g.model_copy(update={"status": "grounded", "note": ""})
 
 

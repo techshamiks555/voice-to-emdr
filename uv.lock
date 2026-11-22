@@ -1539,7 +1539,7 @@ requires-dist = [
 
 [[package]]
 name = "v2e-mdrkit"
-version = "0.1.2"
+version = "0.1.3"
 source = { editable = "packages/mdrkit" }
 dependencies = [
     { name = "lxml" },

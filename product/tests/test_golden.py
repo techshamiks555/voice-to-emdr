@@ -1,10 +1,11 @@
-"""Golden regression suite: 20 hand-reviewed synthetic calls, replayed from cached outputs.
+"""Golden regression suite: 20 synthetic calls reviewed against their cards, replayed from cache.
 
 Each cached file holds the call transcript, the grounded case and the outcome produced by
-a real run (`v2e golden-build --live`). The suite re-derives triage from the cached case
-with the rule engine and fails on any missed reportable call, any emergency call without
-the escalation script, and any agent words outside the fixed texts. It is a regression
-gate, not a rate: miss rates come from the larger seeded runs in voice-intake.
+a real run (`v2e golden-build --live`, scripted caller, live extraction model). The suite
+re-derives triage from the cached case with the rule engine and fails on any missed
+reportable call, any emergency call without the escalation script, any agent words
+outside the fixed texts, and a review sheet that no longer matches the cache. It is a
+regression gate, not a rate: miss rates come from the seeded end-to-end sweeps (VE rows).
 """
 
 import json
@@ -16,9 +17,11 @@ from mdrkit.case import ComplaintCase
 from mdrkit.planner import CLOSING, DISCLAIMER, ESCALATION, NO_ADVICE, READBACK, TEMPLATES
 from mdrkit.risk_table import load_table
 from mdrkit.rules import EnterpriseContext, triage
-from voice_to_emdr.cli import REPORTABLE, golden_cards
+from voice_to_emdr.cli import REPORTABLE
+from voice_to_emdr.golden import golden_cards, sheet
 
-GOLDEN = Path(__file__).resolve().parent.parent / "cache" / "golden"
+ROOT = Path(__file__).resolve().parent.parent
+GOLDEN = ROOT / "cache" / "golden"
 FILES = sorted(GOLDEN.glob("card-*.json"))
 pytestmark = pytest.mark.skipif(not FILES, reason="golden outputs not built yet")
 
@@ -52,3 +55,12 @@ def test_golden_call(path):
     assert all(fixed_text(t) for t in agent), "agent words outside the fixed texts"
     if g["expected_category"] == "emergency_now":
         assert g["escalated"] and agent[-1] == ESCALATION
+
+
+def test_every_golden_call_has_a_review_verdict_and_the_sheet_is_current():
+    review = json.loads((ROOT / "tests" / "golden_review.json").read_text())
+    assert sorted(review["cards"]) == sorted(golden_cards())
+    assert all(v["verdict"] in ("accepted", "accepted with note") for v in review["cards"].values())
+    assert (ROOT / "docs" / "golden-review.md").read_text() == sheet(ROOT), (
+        "stale review sheet: run `uv run v2e golden-sheet`"
+    )

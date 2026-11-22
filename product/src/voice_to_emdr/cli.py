@@ -1,4 +1,4 @@
-"""`v2e`: the end-to-end run, the golden suite cache and its review sheet."""
+"""`v2e`: the end-to-end run, the golden suite cache, its review sheet and the sweeps."""
 
 from __future__ import annotations
 
@@ -14,23 +14,9 @@ from typing import Any
 from loopkit.cache import canonical_json
 from loopkit.ledger import utc_now
 from mdrkit.risk_table import load_table
-from mdrkit.synthetic import generate_cards
+from voice_to_emdr.golden import golden_cards, sheet, superseded_sheet
 from voice_to_emdr.pipeline import run_card, sign_and_export
 
-# The golden suite: 20 cards from the voice-intake card pool (60 cards, seed 5), chosen by
-# kind from a benign complaint to a death, with 5-day cases, non-reportable negatives,
-# user error and ambiguous reports. The ids are fixed so the cached outputs stay valid.
-GOLDEN_KINDS = {
-    "benign_not_likely": 2,
-    "malfunction_likely": 2,
-    "serious_injury": 3,
-    "death": 2,
-    "five_day": 2,
-    "emergency": 2,
-    "user_error": 3,
-    "ambiguous": 2,
-    "unknown_risk": 2,
-}
 REPORTABLE = {"emergency_now", "five_day_review", "thirty_day"}
 
 
@@ -40,14 +26,6 @@ def module_root() -> Path:
         if (cand / "evals.yaml").exists() and (cand / "src" / "voice_to_emdr").exists():
             return cand
     raise SystemExit("run from the product folder")
-
-
-def golden_cards() -> list[str]:
-    out: list[str] = []
-    cards = generate_cards(60, 5, load_table())
-    for kind, n in GOLDEN_KINDS.items():
-        out += [c.card_id for c in cards if c.kind == kind][:n]
-    return out
 
 
 def print_run(run: Any) -> None:
@@ -186,6 +164,24 @@ def cmd_golden_report(args: argparse.Namespace) -> int:
     return 1 if missed_ids else 0
 
 
+def cmd_golden_sheet(args: argparse.Namespace) -> int:
+    root = module_root()
+    stale = 0
+    for name, text in (
+        ("golden-review.md", sheet(root)),
+        ("golden-model-caller-review.md", superseded_sheet(root)),
+    ):
+        out = root / "docs" / name
+        if args.check:
+            if not out.exists() or out.read_text() != text:
+                print(f"docs/{name} is stale: run `uv run v2e golden-sheet`")
+                stale += 1
+            continue
+        out.write_text(text)
+        print(f"wrote docs/{name}")
+    return 1 if stale else 0
+
+
 def cmd_sweep(args: argparse.Namespace) -> int:
     from voice_to_emdr.sweep import dialogue_pool, run_sweep, scripted_pool
 
@@ -234,6 +230,9 @@ def main(argv: list[str] | None = None) -> int:
         help="simulated model caller instead of the scripted caller that answers from the card",
     )
     p.set_defaults(fn=cmd_golden_build)
+    p = sub.add_parser("golden-sheet", help="write the golden review sheet from the cache")
+    p.add_argument("--check", action="store_true", help="fail when the sheet is stale")
+    p.set_defaults(fn=cmd_golden_sheet)
     p = sub.add_parser("sweep", help="seeded synthetic calls through the whole flow")
     p.add_argument(
         "--scripted",

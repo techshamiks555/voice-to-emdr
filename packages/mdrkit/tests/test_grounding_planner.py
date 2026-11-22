@@ -100,6 +100,51 @@ def test_dates_and_booleans():
     assert g.status == "unsupported" and "cannot be read" in g.note
 
 
+def quoted(text, start=20000):
+    """A one-utterance transcript and the evidence quoting all of it."""
+    u = utt("u5", "caller", text, start)
+    return Transcript(call_id="c1", utterances=[*TR.utterances, u]), ev(
+        "u5", text, start, u.words[-1].end_ms
+    )
+
+
+def test_a_boolean_quoted_from_a_reply_that_does_not_know_is_unsupported():
+    for text in (
+        "I'm sorry, I really don't know.",
+        "No idea, sorry.",
+        "I do not know if it failed.",
+        "I can't remember that.",
+        "I'm not sure.",
+    ):
+        tr, evidence = quoted(text)
+        for value in (True, False):
+            g = get_fact(
+                verify_case(with_fact("event.malfunction", value, evidence), tr),
+                "event.malfunction",
+            )
+            assert g.status == "unsupported" and g.value is None, (text, value)
+            assert "does not know" in g.note
+    tr, evidence = quoted("The pump stopped and nobody knew why.")
+    g = get_fact(
+        verify_case(with_fact("event.malfunction", True, evidence), tr), "event.malfunction"
+    )
+    assert g.status == "grounded"
+
+
+def test_spoken_identifiers_are_stored_in_written_form():
+    case = with_fact(
+        "device.lot_number", "four seven two alpha", ev("u2", "four seven two alpha", 6400, 7750)
+    )
+    g = get_fact(verify_case(case, TR), "device.lot_number")
+    assert g.status == "grounded" and g.value == "472A"
+    assert "four seven two alpha" in g.note
+    tr, evidence = quoted("It is LT-21675 on the box.")
+    g = get_fact(
+        verify_case(with_fact("device.lot_number", "LT-21675", evidence), tr), "device.lot_number"
+    )
+    assert g.status == "grounded" and g.value == "LT-21675" and g.note == ""
+
+
 def test_human_confirmed_facts_are_not_touched():
     case = ComplaintCase(case_id="c1", aware_at=AWARE)
     case = set_fact(case, "event.death", Grounded(value=True, source="human", status="confirmed"))
