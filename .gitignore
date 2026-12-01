@@ -1,3 +1,4 @@
+.gitignore
 .private/
 .claude/
 AGENTS.md
@@ -17,4 +18,3 @@ build/
 *.egg-info/
 .runtime/
 **/cache/**/live.jsonl
-modules_description.txt
