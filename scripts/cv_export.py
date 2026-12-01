@@ -2,8 +2,7 @@
 
 One entry per module: name, status label, the claim (which already cites its ledger
 rows), the ledger rows behind it with run date and snapshot, and the repository links.
-The project header comes in two versions, with and without a note on AI assistance, for
-the owner to pick. Owner details (name, location, profile links) are read from the
+Owner details (name, location, profile links) are read from the
 untracked file .private/cv/owner.json when it exists; fields not set there are left out.
 `make claims-check` reads the output, so every number in it must map to a ledger row.
 The output stays in .private/ and is never committed.
@@ -54,7 +53,6 @@ def main() -> int:
         f"{project} Built with AI coding agents under my direction and review; I set the "
         "design, the evaluation method and the acceptance checks.",
         "",
-        "Project header, version B (without the note):",
         "",
         project,
         "",
