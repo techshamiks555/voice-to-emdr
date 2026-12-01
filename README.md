@@ -2,7 +2,7 @@
 
 A regulatory intake and triage prototype for medical-device complaints, built from six self-contained modules and three core packages. The LLM proposes, deterministic code decides, a human signs.
 
-**Status of the product: Demo on bundled data** (last updated 2026-11-22). Module labels are in the table below; each is set by evidence.
+**Status of the product: Demo on bundled data**. Module labels are in the table below; each is set by evidence.
 
 This is a demonstration. It is not a medical device, it is not a regulatory submission tool, and it is not fit for real adverse-event reporting. Nothing is sent to the FDA or any other regulator: the eMDR gateway is a local mock. All data is public-domain, openly licensed or synthetic, and synthetic data is labelled as synthetic.
 
@@ -158,18 +158,18 @@ flowchart TD
 
 | Module | What it covers | Status |
 | --- | --- | --- |
-| [Ontology Studio](ontology-studio/) | Build, edit and search the device-problem ontology: SKOS, OWL, SHACL, SPARQL; RAG, GraphRAG, HyperGraphRAG. LLM-routed retrieval recall@5 0.5641 [0.5256, 0.6026] on 624 questions (OS-L020); all 27 seeded invalid changes rejected (OS-L001) | Runnable |
-| [Fine-Tune and Eval](finetune-eval/) | Judge validation against MT-Bench human votes with chance-corrected agreement, preference-data audit, coding eval with every serving configuration scored before its latency; QLoRA, DPO, GRPO and CAFT scripts (not run, no GPU). qwen3:4b as judge alpha 0.3791 [0.2165, 0.5241] (FE-L007); qwen3:4b structured coding gain over retrieval 0.1122 [0.0286, 0.2] (FE-L126) at p50 990.3 ms (FE-L127) | Runnable |
-| [Agent Harness](agent-harness/) | Plain-code ReAct loop with pre-call checks and spotlighted tool output, MCP host, OpenAI-compatible gateway, locked tool sandbox, AgentRx-category triage. All 12 escape probes blocked, 1.0 [0.7791, 1.0] (AH-L150); the local 14B agent passed one of four sandbox trials (AH-L001) | Demo on bundled data |
-| [Enterprise Sandbox](enterprise-sandbox/) | Synthetic legacy enterprise (SOAP drift, broken REST cursor, file deltas, undocumented database, OIDC), Quality Workbench with fail-closed export, RL environment with a training verifier and a stricter hidden check, governance aligned with ISO/IEC 42001 (self-assessed). Reward hack RH-001 patched: the naive policy's SOAP reward fell to 0.4778 [0.2518, 0.7518] (ES-L016) | Demo on bundled data |
-| [Voice Intake](voice-intake/) | Fixed-words call loop with planner-driven questions, schema-constrained extraction grounded against transcript and word timings, Piper speech, faster-whisper transcription with word timestamps, simulated-caller dialogue eval. Critical facts captured on 30 synthetic calls 0.7415 [0.6376, 0.8311] (VI-L001); 0 of 694 agent utterances outside the fixed texts (VI-L005); the simulated caller left its card in 20 of 30 calls (VI-L014), so capture is a lower bound | Demo on bundled data |
-| [Release Gate](release-gate/) | Eval-manifest gate with paired tests, metadata, zero-miss, SLO and governance rules; replayable decisions; hashed bundles; canary with automatic rollback; signed promotion. A planted 2% recall drop caught in 0.775 [0.7108, 0.8309] of trials with 0.01 [0.0012, 0.0357] false blocks (RG-L002, RG-L009) | Runnable |
+| [Ontology Studio](ontology-studio/) | Build, edit and search the device-problem ontology: SKOS, OWL, SHACL, SPARQL; RAG, GraphRAG, HyperGraphRAG. LLM-routed retrieval. | Runnable |
+| [Fine-Tune and Eval](finetune-eval/) | Judge validation against MT-Bench human votes with chance-corrected agreement, preference-data audit, coding eval with every serving configuration scored before its latency; QLoRA, DPO, GRPO and CAFT scripts. qwen3:4b as judge. | Runnable |
+| [Agent Harness](agent-harness/) | Plain-code ReAct loop with pre-call checks and spotlighted tool output, MCP host, OpenAI-compatible gateway, locked tool sandbox, AgentRx-category triage. All 12 escape probes blocked. the local 14B agent passed one of four sandbox trials. | Demo on bundled data |
+| [Enterprise Sandbox](enterprise-sandbox/) | Synthetic legacy enterprise (SOAP drift, broken REST cursor, file deltas, undocumented database, OIDC), Quality Workbench with fail-closed export, RL environment with a training verifier and a stricter hidden check, governance aligned with ISO/IEC 42001 (self-assessed). | Demo on bundled data |
+| [Voice Intake](voice-intake/) | Fixed-words call loop with planner-driven questions, schema-constrained extraction grounded against transcript and word timings, Piper speech, faster-whisper transcription with word timestamps, simulated-caller dialogue eval. Critical facts captured on 30 synthetic calls; 0 of 694 agent utterances outside the fixed texts; the simulated caller left its card in 20 of 30 calls, so capture is a lower bound | Demo on bundled data |
+| [Release Gate](release-gate/) | Eval-manifest gate with paired tests, metadata, zero-miss, SLO and governance rules; replayable decisions; hashed bundles; canary with automatic rollback; signed promotion. | Runnable |
 
 Core packages in [`packages/`](packages/): `loopkit` (statistics, ledger, cached model client, traces), `mdrkit` (case model, grounding, 803 rules and triage, follow-up planner, data tools), `recordkit` (Part 11-style records: versions, append-only audit trail, e-signatures, write-once artifacts). Part 11-style means modeled on 21 CFR 11.10(e), 11.50 and 11.70; the records layer is not validated and makes no compliance claim.
 
 ## Governance
 
-Governance evidence lives in [`enterprise-sandbox/governance/`](enterprise-sandbox/governance/), aligned with ISO/IEC 42001, self-assessed; it is not certified. In place: policy, scope, roles, objectives, risk criteria and impact assessment (drafts awaiting owner approval), a risk register, a control map over clauses 4-10 and Annex A objectives A.2-A.10 (identifiers only, not checked against the standard text), an incident log (closed verifier failures and a closed gate failure, each with its corrective action and closing commit), and `make aims-check`, which fails on missing or stale evidence and writes a draft Statement of Applicability.
+Governance evidence lives in [`enterprise-sandbox/governance/`](enterprise-sandbox/governance/), aligned with ISO/IEC 42001, self-assessed; it is not certified. In place: policy, scope, roles, objectives, risk criteria and impact assessment, a risk register, a control map over clauses 4-10 and Annex A objectives A.2-A.10 (identifiers only, not checked against the standard text), an incident log (closed verifier failures and a closed gate failure, each with its corrective action and closing commit), and `make aims-check`, which fails on missing or stale evidence and writes a draft Statement of Applicability.
 
 ## Status labels
 
